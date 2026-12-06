@@ -1,4 +1,4 @@
-Status: Valid | Updated: 2026-12-04
+Status: Valid | Updated: 2026-12-06
 
 # Third-party software
 
@@ -3227,7 +3227,7 @@ limitations under the License.
 - equivalent 1.0.2 – <https://github.com/indexmap-rs/equivalent>
 - euclid 0.22.14 – <https://github.com/servo/euclid>
 - flate2 1.1.10 – <https://github.com/rust-lang/flate2-rs>
-- form_urlencoded 1.2.2 – <https://github.com/servo/rust-url>
+- form_urlencoded 1.2.3 – <https://github.com/servo/rust-url>
 - hashbrown 0.16.1 – <https://github.com/rust-lang/hashbrown>
 - hashbrown 0.17.1 – <https://github.com/rust-lang/hashbrown>
 - idna 1.1.0 – <https://github.com/servo/rust-url/>
@@ -3263,7 +3263,7 @@ limitations under the License.
 - unicode-properties 0.1.5 – <https://github.com/unicode-rs/unicode-properties>
 - unicode-segmentation 1.13.3 – <https://github.com/unicode-rs/unicode-segmentation>
 - unicode-width 0.2.3 – <https://github.com/unicode-rs/unicode-width>
-- url 2.5.8 – <https://github.com/servo/rust-url>
+- url 2.5.9 – <https://github.com/servo/rust-url>
 - uuid 1.26.1 – <https://github.com/uuid-rs/uuid>
 
 ~~~~
@@ -4901,7 +4901,7 @@ limitations under the License.
 - naga-types 30.0.1 – <https://github.com/gfx-rs/wgpu>
 - naga 30.0.1 – <https://github.com/gfx-rs/wgpu>
 - num-conv 0.2.2 – <https://github.com/jhpratt/num-conv>
-- pin-project-lite 0.2.17 – <https://github.com/taiki-e/pin-project-lite>
+- pin-project-lite 0.2.19 – <https://github.com/taiki-e/pin-project-lite>
 - proc-macro2 1.0.107 – <https://github.com/dtolnay/proc-macro2>
 - profiling 1.0.18 – <https://github.com/aclysma/profiling>
 - quote 1.0.47 – <https://github.com/dtolnay/quote>
