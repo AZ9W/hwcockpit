@@ -923,7 +923,11 @@ mod tests {
         let program = folder.join(SERVICE_PROGRAM);
         std::fs::write(&program, b"not a program").expect("a file");
         let said = changeable(&folder, &program).expect("another account's");
-        assert!(said.contains("belongs to"), "{said}");
+        // Elevated, what this test makes belongs to the administrators, and
+        // there is no other account here to make it.
+        if !hwcockpit_platform::is_elevated().unwrap_or(false) {
+            assert!(said.contains("belongs to"), "{said}");
+        }
 
         let missing = changeable(&system, &system.join("no-such-program.exe"));
         assert!(

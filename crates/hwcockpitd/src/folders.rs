@@ -413,9 +413,9 @@ mod tests {
     /// Secures as [`secure`] does, with the data directory as an earlier start
     /// of the service left it: made here, protected, before anything else -
     /// `secure` answers `Created` for it -, and the service's own from then on.
-    /// A test runs without elevation, so a folder that is there belongs to its
-    /// own account, which `secure` takes for another account's and leaves
-    /// alone; this one was made protected, and is answered as kept rather than
+    /// Without elevation a folder that is there belongs to the test's own
+    /// account, which `secure` takes for another account's and leaves alone;
+    /// this one was made protected, and is answered as kept rather than
     /// judged again.
     fn with_our_root(root: &Path) -> impl Fn(&Path, Readers) -> Result<Secured, PlatformError> {
         assert_eq!(
@@ -453,6 +453,11 @@ mod tests {
     /// the folder that account made.
     #[test]
     fn a_state_or_backups_folder_made_again_by_another_account_leaves_the_run_reading() {
+        // Elevated, what this test makes belongs to the administrators, and
+        // there is no other account here to make it.
+        if hwcockpit_platform::is_elevated().unwrap_or(false) {
+            return;
+        }
         for name in ["state", "backups"] {
             let scratch = Scratch::new();
             let root = scratch.path().join("HardwareCockpit");
@@ -489,6 +494,11 @@ mod tests {
     /// everything else.
     #[test]
     fn a_log_or_audit_folder_made_again_by_another_account_gets_no_file() {
+        // Elevated, what this test makes belongs to the administrators, and
+        // there is no other account here to make it.
+        if hwcockpit_platform::is_elevated().unwrap_or(false) {
+            return;
+        }
         for name in ["logs", "audit"] {
             let scratch = Scratch::new();
             let root = scratch.path().join("HardwareCockpit");
@@ -558,6 +568,11 @@ mod tests {
     /// aside whole, with what is in it, and made afresh.
     #[test]
     fn a_data_directory_another_account_made_is_moved_aside_whole() {
+        // Elevated, what this test makes belongs to the administrators, and
+        // there is no other account here to make it.
+        if hwcockpit_platform::is_elevated().unwrap_or(false) {
+            return;
+        }
         let scratch = Scratch::new();
         let root = scratch.path().join("HardwareCockpit");
         std::fs::create_dir_all(root.join("state")).expect("made the ordinary way");
@@ -579,6 +594,11 @@ mod tests {
     /// have given - does not refuse the move, and is left as it was.
     #[test]
     fn a_name_taken_beforehand_does_not_stop_the_move() {
+        // Elevated, what this test makes belongs to the administrators, and
+        // there is no other account here to make it.
+        if hwcockpit_platform::is_elevated().unwrap_or(false) {
+            return;
+        }
         let scratch = Scratch::new();
         let root = scratch.path().join("HardwareCockpit");
         std::fs::create_dir(&root).expect("made the ordinary way");
@@ -617,6 +637,11 @@ mod tests {
     fn a_data_directory_that_cannot_be_moved_aside_leaves_the_run_reading() {
         use std::os::windows::fs::OpenOptionsExt as _;
 
+        // Elevated, what this test makes belongs to the administrators, and
+        // there is no other account here to make it.
+        if hwcockpit_platform::is_elevated().unwrap_or(false) {
+            return;
+        }
         let scratch = Scratch::new();
         let root = scratch.path().join("HardwareCockpit");
         std::fs::create_dir(&root).expect("made the ordinary way");
@@ -791,6 +816,11 @@ mod tests {
     /// put in it: it is moved aside, and the service gets a clean one.
     #[test]
     fn a_folder_another_account_made_is_moved_aside_with_what_is_in_it() {
+        // Elevated, what this test makes belongs to the administrators, and
+        // there is no other account here to make it.
+        if hwcockpit_platform::is_elevated().unwrap_or(false) {
+            return;
+        }
         let scratch = Scratch::new();
         let root = scratch.path().join("HardwareCockpit");
         let ours = with_our_root(&root);
