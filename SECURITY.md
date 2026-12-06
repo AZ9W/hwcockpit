@@ -27,7 +27,7 @@ Leave the diagnostic bundle out of the first message: it holds logs and the conf
 
 ## Supported versions
 
-Before 1.0, only the latest release receives fixes. There is no release yet.
+Before 1.0, only the latest release receives fixes. So far there are only pre-releases, the first 0.1.0-alpha.1, and a fix comes as the next one.
 
 ## Checking a package
 

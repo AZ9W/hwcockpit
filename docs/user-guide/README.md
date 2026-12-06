@@ -1,8 +1,8 @@
-Status: Draft | Updated: 2026-11-28
+Status: Draft | Updated: 2026-12-06
 
 # HardwareCockpit user guide
 
-HardwareCockpit controls the fans of a Windows PC and shows its temperatures, speeds, voltages and load. It is in early development and has no released build yet; this guide describes what the current code does.
+HardwareCockpit controls the fans of a Windows PC and shows its temperatures, speeds, voltages and load. It is in early development, and its packages are pre-releases, the first 0.1.0-alpha.1; this guide describes what the current code does.
 
 HardwareCockpit has two parts. The **service** runs in the background for the whole machine, from the moment Windows starts: it reads the hardware and controls the fans, and it is the only part that writes to hardware. The **window**, with its icon in the notification area, and the **command line** only show what the service does and pass on your changes. Closing the window never leaves a fan uncontrolled.
 

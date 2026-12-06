@@ -1,6 +1,6 @@
 [package]
 name = "hwcockpit-platform"
-version = "0.1.0"
+version = "0.1.0-alpha.1"
 description = "Windows system functions without hardware access: service, pipe security, power; the desktop's apart"
 edition.workspace = true
 rust-version.workspace = true

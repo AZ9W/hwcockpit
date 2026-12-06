@@ -1,6 +1,6 @@
 [package]
 name = "hwcockpit-ipc"
-version = "0.1.0"
+version = "0.1.0-alpha.1"
 description = "Protocol between service, UI and CLI"
 edition.workspace = true
 rust-version.workspace = true

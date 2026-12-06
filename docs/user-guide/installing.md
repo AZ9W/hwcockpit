@@ -1,8 +1,12 @@
-Status: Draft | Updated: 2026-11-29
+Status: Draft | Updated: 2026-12-06
 
 # Installing and removing HardwareCockpit
 
-HardwareCockpit has no released build yet. The setup package is built from the project's own script (`scripts/build-installer.ps1`, `crates/hwcockpit-ui/windows/installer.nsi`), but none has been installed on a machine yet: the sections [Installing](#installing) and [Removing HardwareCockpit](#removing-hwcockpit) say what the script does.
+HardwareCockpit's packages are pre-releases, the first 0.1.0-alpha.1, under [Releases](https://github.com/AZ9W/hwcockpit/releases) on GitHub: one setup package, `HardwareCockpit_<version>_x64-setup.exe`, with `SHA256SUMS` beside it. It is built from the project's own script (`scripts/build-installer.ps1`, `crates/hwcockpit-ui/windows/installer.nsi`) and has been installed on one machine so far, the notebook without a Super I/O chip, on 2026-12-06; updating over an installation and removing have not been watched yet, and the sections [Installing](#installing) and [Removing HardwareCockpit](#removing-hwcockpit) say what the script does.
+
+The package is not signed. Windows SmartScreen therefore warns of an unknown publisher, and you go on with **More info** › **Run anyway**. Whether the file is the one that was published shows only by its SHA-256: compare what `Get-FileHash .\HardwareCockpit_<version>_x64-setup.exe` prints in PowerShell with its line in `SHA256SUMS` on the release page.
+
+<!-- Evidence: `scripts/build-installer.ps1` (the warning at the end of an unsigned build; SHA256SUMS); ADR-0274 in `docs/02-architecture/decisions.md` -->
 
 ## What you need
 

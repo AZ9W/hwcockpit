@@ -1,6 +1,6 @@
 [package]
 name = "hwcockpit-ui-core"
-version = "0.1.0"
+version = "0.1.0-alpha.1"
 description = "What of the window does not depend on egui: the pipe, the requests, a page's logic (ADR-0226)"
 edition.workspace = true
 rust-version.workspace = true

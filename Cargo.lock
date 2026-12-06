@@ -1994,7 +1994,7 @@ dependencies = [
 
 [[package]]
 name = "hwcockpit"
-version = "0.1.0"
+version = "0.1.0-alpha.1"
 dependencies = [
  "hwcockpit-config",
  "hwcockpit-ipc",
@@ -2008,7 +2008,7 @@ dependencies = [
 
 [[package]]
 name = "hwcockpit-config"
-version = "0.1.0"
+version = "0.1.0-alpha.1"
 dependencies = [
  "proptest",
  "schemars",
@@ -2019,7 +2019,7 @@ dependencies = [
 
 [[package]]
 name = "hwcockpit-engine"
-version = "0.1.0"
+version = "0.1.0-alpha.1"
 dependencies = [
  "criterion",
  "hwcockpit-config",
@@ -2031,7 +2031,7 @@ dependencies = [
 
 [[package]]
 name = "hwcockpit-hw"
-version = "0.1.0"
+version = "0.1.0-alpha.1"
 dependencies = [
  "criterion",
  "hidapi",
@@ -2044,7 +2044,7 @@ dependencies = [
 
 [[package]]
 name = "hwcockpit-ipc"
-version = "0.1.0"
+version = "0.1.0-alpha.1"
 dependencies = [
  "hwcockpit-config",
  "proptest",
@@ -2056,7 +2056,7 @@ dependencies = [
 
 [[package]]
 name = "hwcockpit-platform"
-version = "0.1.0"
+version = "0.1.0-alpha.1"
 dependencies = [
  "thiserror 2.0.20",
  "tracing",
@@ -2068,7 +2068,7 @@ dependencies = [
 
 [[package]]
 name = "hwcockpit-ui"
-version = "0.1.0"
+version = "0.1.0-alpha.1"
 dependencies = [
  "egui",
  "egui-wgpu",
@@ -2093,7 +2093,7 @@ dependencies = [
 
 [[package]]
 name = "hwcockpit-ui-core"
-version = "0.1.0"
+version = "0.1.0-alpha.1"
 dependencies = [
  "hwcockpit-config",
  "hwcockpit-ipc",
@@ -2105,7 +2105,7 @@ dependencies = [
 
 [[package]]
 name = "hwcockpitd"
-version = "0.1.0"
+version = "0.1.0-alpha.1"
 dependencies = [
  "anyhow",
  "embed-resource",
