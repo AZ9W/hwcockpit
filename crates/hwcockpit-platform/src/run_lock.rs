@@ -510,18 +510,22 @@ mod tests {
         // administrator here, may not open what it made a second time - so
         // another account could not hold it. And what may not be opened is
         // no run's lock (`ERROR_ACCESS_DENIED`): the run goes on without one.
-        let other = name.clone();
-        let refused = std::thread::spawn(move || {
-            let taken = take(&other, Duration::ZERO).expect("asked");
-            (matches!(taken, Taken::Foreign(None)), format!("{taken:?}"))
-        })
-        .join()
-        .expect("the thread ends");
-        assert!(
-            refused.0,
-            "an account outside the list may not open it: {}",
-            refused.1
-        );
+        // Elevated, this test's account is one of the administrators the
+        // list lets in, and there is no other account here to try it.
+        if !crate::is_elevated().unwrap_or(false) {
+            let other = name.clone();
+            let refused = std::thread::spawn(move || {
+                let taken = take(&other, Duration::ZERO).expect("asked");
+                (matches!(taken, Taken::Foreign(None)), format!("{taken:?}"))
+            })
+            .join()
+            .expect("the thread ends");
+            assert!(
+                refused.0,
+                "an account outside the list may not open it: {}",
+                refused.1
+            );
+        }
         drop(lock);
     }
 

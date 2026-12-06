@@ -42,6 +42,10 @@ Write-Host 'Crates ------------------------------------------------------' -Fore
 # developer has, and the first anyone would hear of it is a CI failure nobody
 # can reproduce.
 #
+# `--no-fail-fast` as well: without it the first test program that fails
+# stops `cargo test` before the next, so a run names the failures of one
+# program and leaves the rest unknown - in CI, half an hour a round.
+#
 # With `cargo-nextest` on request, `-Nextest`: each test in a
 # process of its own, so one that leaves a global behind or hangs takes only
 # itself down. Not the default since 2026-10-23: on Windows a process per test
@@ -51,15 +55,15 @@ Write-Host 'Crates ------------------------------------------------------' -Fore
 # installed, `cargo test` runs both, and says so.
 $manifest = Join-Path $root 'Cargo.toml'
 if ($Nextest -and (Get-Command cargo-nextest -ErrorAction SilentlyContinue)) {
-    & cargo nextest run --workspace --locked --manifest-path $manifest
+    & cargo nextest run --workspace --no-fail-fast --locked --manifest-path $manifest
     if ($LASTEXITCODE -ne 0) { $failed += 'cargo nextest run --workspace' }
-    & cargo test --workspace --doc --locked --manifest-path $manifest
+    & cargo test --workspace --doc --no-fail-fast --locked --manifest-path $manifest
     if ($LASTEXITCODE -ne 0) { $failed += 'cargo test --workspace --doc' }
 } else {
     if ($Nextest) {
         Write-Host 'cargo-nextest is missing - the crates run with `cargo test` (install: `cargo install cargo-nextest --locked`).' -ForegroundColor Yellow
     }
-    & cargo test --workspace --locked --manifest-path $manifest
+    & cargo test --workspace --no-fail-fast --locked --manifest-path $manifest
     if ($LASTEXITCODE -ne 0) { $failed += 'cargo test --workspace' }
 }
 
@@ -88,7 +92,7 @@ if ($LASTEXITCODE -ne 0) { $failed += 'cargo test -p hwcockpit-ipc --features sc
 # 126 of the 179 the feature adds. Measured that day on the development
 # machine with everything built: 7.5 s with the filter, 36 s without; the
 # crate's other tests run here a second time for it.
-& cargo test -p hwcockpit-ui --features mock --locked --manifest-path (Join-Path $root 'Cargo.toml')
+& cargo test -p hwcockpit-ui --features mock --no-fail-fast --locked --manifest-path (Join-Path $root 'Cargo.toml')
 if ($LASTEXITCODE -ne 0) { $failed += 'cargo test -p hwcockpit-ui --features mock' }
 
 Write-Host ''

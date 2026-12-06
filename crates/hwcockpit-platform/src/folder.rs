@@ -1525,6 +1525,11 @@ mod tests {
     /// handed down into whatever they put inside.
     #[test]
     fn an_existing_folder_of_another_account_is_reported_and_left_as_it_was() {
+        // Elevated, what this test makes belongs to the administrators, and
+        // there is no other account here to make it.
+        if crate::is_elevated().unwrap_or(false) {
+            return;
+        }
         let scratch = Scratch::new();
         let folder = scratch.0.join("backups");
         std::fs::create_dir(&folder).expect("made the ordinary way");
@@ -1569,10 +1574,14 @@ mod tests {
         let scratch = Scratch::new();
         let made = scratch.0.join("HardwareCockpit");
         std::fs::create_dir(&made).expect("made the ordinary way");
-        assert!(
-            !owned_by_the_service(&made),
-            "this test runs as an ordinary account, which is somebody else"
-        );
+        // Elevated, what this test makes belongs to the administrators, and
+        // there is no other account here to make it.
+        if !crate::is_elevated().unwrap_or(false) {
+            assert!(
+                !owned_by_the_service(&made),
+                "this test runs as an ordinary account, which is somebody else"
+            );
+        }
 
         // Judged as the link it is, never as what it points to - which is
         // why a folder of the scratch's own will do as the target.
@@ -1613,11 +1622,15 @@ mod tests {
         let made = scratch.0.join("HardwareCockpit");
         std::fs::create_dir(&made).expect("made the ordinary way");
         let said = changeable_by_others(&made).expect("judged");
-        assert!(
-            said.as_deref()
-                .is_some_and(|said| said.starts_with("it belongs to S-1-5-")),
-            "{said:?}"
-        );
+        // Elevated, what this test makes belongs to the administrators, and
+        // there is no other account here to make it.
+        if !crate::is_elevated().unwrap_or(false) {
+            assert!(
+                said.as_deref()
+                    .is_some_and(|said| said.starts_with("it belongs to S-1-5-")),
+                "{said:?}"
+            );
+        }
 
         let junction = scratch.0.join("linked");
         let linked = std::process::Command::new("cmd")
