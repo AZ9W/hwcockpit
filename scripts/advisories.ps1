@@ -74,7 +74,11 @@ function Assert-Advisories {
         [IO.File]::WriteAllText($config, $text, [Text.UTF8Encoding]::new($false))
     }
     Write-Host 'Checking the security advisories of the dependencies (cargo deny check advisories) ...'
-    & cargo deny --locked --manifest-path (Join-Path $root 'Cargo.toml') --config $config check advisories
+    # To the host, not the pipeline: whatever a function leaves in the
+    # pipeline is part of what it returns, and cargo deny's closing line
+    # "advisories ok" would come back beside the exceptions that held and be
+    # recorded as one of them.
+    & cargo deny --locked --manifest-path (Join-Path $root 'Cargo.toml') --config $config check advisories | Out-Host
     if ($LASTEXITCODE -ne 0) {
         throw ('cargo deny reports security advisories: a release builds no package this way. ' +
             'Update the dependency, or enter a reasoned, time-limited exception in ' +
@@ -90,7 +94,7 @@ function Assert-Advisories {
 function Write-AdvisoryRecord {
     param([object[]]$Held, [Parameter(Mandatory)][string]$Path)
     if (-not $Held -or $Held.Count -eq 0) { return '' }
-    $lines = $Held | ForEach-Object { "$($_.Id)  bis $($_.Until)  (geschrieben $($_.Written)): $($_.Reason)" }
+    $lines = $Held | ForEach-Object { "$($_.Id)  until $($_.Until)  (written $($_.Written)): $($_.Reason)" }
     [IO.File]::WriteAllText($Path, (($lines -join "`n") + "`n"), [Text.UTF8Encoding]::new($false))
     $digest = (Get-FileHash -LiteralPath $Path -Algorithm SHA256).Hash.ToLower()
     return "$digest  $(Split-Path -Leaf $Path)`n"

@@ -836,7 +836,9 @@ const ADVISORIES: &str = include_str!("../../../scripts/advisories.ps1");
 /// 2026-11-18, the diagnostic bundle's -, and writes the exceptions that held
 /// beside what it built before its SHA256SUMS; every exception names its
 /// RUSTSEC number, a reason, the day it was written and the last day it
-/// holds, and none may hold longer than 90 days.
+/// holds, and none may hold longer than 90 days. What cargo deny says goes to
+/// the host: left in the pipeline, it would be part of what the check returns
+/// and be recorded as an exception that held.
 #[test]
 fn a_release_waits_for_the_advisories() {
     for (name, script) in [
@@ -888,7 +890,12 @@ fn a_release_waits_for_the_advisories() {
     };
     at("function Assert-Advisories {");
     at("function Write-AdvisoryRecord {");
-    assert!(lines[at("& cargo deny --locked")].contains("check advisories"));
+    let checked = lines[at("& cargo deny --locked")];
+    assert!(checked.contains("check advisories"));
+    assert!(
+        checked.trim_end().ends_with("| Out-Host"),
+        "what cargo deny says would be returned as an exception that held: {checked}"
+    );
     assert_eq!(
         lines[at("$advisoryExceptionDays = ")].trim(),
         "$advisoryExceptionDays = 90"
