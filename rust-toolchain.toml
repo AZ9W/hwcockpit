@@ -1,0 +1,9 @@
+# Binding toolchain for every developer and for CI
+# (docs/05-development/rust-guidelines.md). Bump deliberately, in its own
+# commit, after reviewing the new Clippy lints.
+[toolchain]
+channel = "1.99.1"
+components = ["rustfmt", "clippy"]
+# Linux is not a target platform (ADR-0002) but the proof that hwcockpit-engine,
+# hwcockpit-config and hwcockpit-ipc stay platform neutral.
+targets = ["x86_64-pc-windows-msvc", "x86_64-unknown-linux-gnu"]

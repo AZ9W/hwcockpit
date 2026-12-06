@@ -1,0 +1,20 @@
+%% One control cycle in the service – embedded in overview.md, section 6.1
+sequenceDiagram
+    autonumber
+    participant T as Tick (default 1 s)
+    participant L as Control loop
+    participant B as Backends (hardware, external)
+    participant E as Engine
+    participant W as Watchdog
+    participant P as IPC server
+
+    T->>L: Tick
+    L->>W: Heartbeat
+    L->>B: Read sensors
+    B-->>L: Values with status (valid, stale, unavailable)
+    L->>E: tick(values, Δt)
+    Note over E: Custom sensors, curves, control parameters,<br/>hardware limits, emergency rule
+    E-->>L: Target values per control
+    L->>B: Write every target value, changed or not
+    L-)P: Frame (sensors and controls)
+    P-)P: Distribute to subscribers

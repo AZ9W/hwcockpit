@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="de" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>HardwareCockpit – Curve editor</title>
+<style>
+/* ── Tokens (Dark/Light) ─────────────────────────────────────────────
+   Shared base of directions A and B. Gets moved out into tokens.css. */
+:root, :root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0B0E13; --surface-1: #0F1319; --surface-2: #151A21; --surface-3: #1B212A;
+  --line: #232B36; --line-strong: #2E3846;
+  --text-1: #E6EDF3; --text-2: #97A4B4; --text-3: #7B8A9E;
+  --accent: #22C9E0; --accent-dim: #103A44; --accent-text: #CFF7FD;
+  --ok: #3ECF8E; --warn: #E8A33D; --crit: #F2555A; --idle: #6B7A8C;
+  --ok-bg: #10281F; --warn-bg: #2A2013; --crit-bg: #2A1417;
+  --s-cpu: #3987e5; --s-gpu: #d95926; --s-cool: #199e70; --s-disk: #c98500; --s-ram: #d55181;
+  --grid: #1B222C; --grid-strong: #28323E; --hatch: #253040;
+  --shadow: 0 1px 2px rgba(0,0,0,.5), 0 18px 40px -22px rgba(0,0,0,.9);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F4F6F8; --surface-1: #FFFFFF; --surface-2: #FFFFFF; --surface-3: #EEF1F5;
+  --line: #DDE3EA; --line-strong: #C6D0DA;
+  --text-1: #12181F; --text-2: #4A5764; --text-3: #65717E;
+  --accent: #0A7688; --accent-dim: #D7F2F7; --accent-text: #05505E;
+  --ok: #157A4E; --warn: #8A5B00; --crit: #B3242C; --idle: #7E8C9B;
+  --ok-bg: #E4F5EC; --warn-bg: #FBF0DC; --crit-bg: #FBE7E8;
+  --s-cpu: #2a78d6; --s-gpu: #eb6834; --s-cool: #1baf7a; --s-disk: #eda100; --s-ram: #e87ba4;
+  --grid: #E7ECF1; --grid-strong: #D3DBE4; --hatch: #DCE3EB;
+  --shadow: 0 1px 2px rgba(16,24,32,.08), 0 14px 32px -20px rgba(16,24,32,.35);
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--text-1);
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; font-size: 13px; line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+.num { font-family: "Cascadia Mono", Consolas, ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+.unit { color: var(--text-3); font-size: .78em; margin-inline-start: 2px; }
+.k { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+button { font: inherit; }
+
+/* Title bar */
+.titlebar { height: 40px; display: flex; align-items: center; gap: 14px; padding-inline-start: 16px; border-bottom: 1px solid var(--line); background: var(--surface-1); }
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.tb { display: flex; gap: 16px; color: var(--text-2); font-size: 12px; }
+.caption { margin-inline-start: auto; display: flex; height: 100%; }
+.caption button { width: 46px; border: 0; background: none; color: var(--text-2); cursor: pointer; display: grid; place-items: center; }
+.caption button:hover { background: var(--surface-3); color: var(--text-1); }
+.caption .close:hover { background: #C42B1C; color: #fff; }
+.chip { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.dot.ok { background: var(--ok); } .dot.warn { background: var(--warn); } .dot.crit { background: var(--crit); } .dot.idle { background: var(--idle); }
+
+/* Frame */
+.shell { display: grid; grid-template-columns: 224px minmax(0,1fr) 300px; height: calc(100% - 40px); }
+@media (max-width: 1180px) { .shell { grid-template-columns: 180px minmax(0,1fr); } aside.right { display: none; } }
+.pane { background: var(--surface-1); border-inline-end: 1px solid var(--line); overflow: auto; }
+aside.right { background: var(--surface-1); border-inline-start: 1px solid var(--line); border-inline-end: 0; overflow: auto; }
+.pane h3, aside h3 { margin: 0; padding: 12px 14px 8px; font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--text-3); font-weight: 600; }
+
+/* Curve list */
+.curve-item { display: grid; grid-template-columns: auto 1fr auto; gap: 3px 10px; padding: 9px 14px; border: 0; background: none; width: 100%; text-align: start; cursor: pointer; color: var(--text-2); border-inline-start: 2px solid transparent; }
+.curve-item:hover { background: var(--surface-2); color: var(--text-1); }
+.curve-item[aria-current="true"] { background: var(--accent-dim); color: var(--text-1); border-inline-start-color: var(--accent); }
+.curve-item .nm { font-size: 13px; }
+.curve-item .meta { grid-column: 2 / -1; font-size: 11px; color: var(--text-3); }
+.curve-item .val { font-size: 12px; }
+
+/* Toolbar */
+.toolbar { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--surface-1); flex-wrap: wrap; }
+h1 { font-size: 15px; margin: 0; font-weight: 600; }
+.seg { display: inline-flex; background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 2px; }
+.seg button { border: 0; background: none; color: var(--text-2); font-size: 12px; padding: 4px 10px; border-radius: 4px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--surface-3); color: var(--text-1); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.seg.accent button[aria-pressed="true"] { background: var(--accent-dim); color: var(--accent-text); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 45%, transparent); }
+.btn { border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--text-1); font-size: 12px; padding: 5px 11px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.btn:hover { background: var(--surface-3); }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn.primary { background: var(--accent-dim); border-color: color-mix(in oklab, var(--accent) 45%, transparent); color: var(--accent-text); }
+.btn.ghost { border-color: transparent; background: none; color: var(--text-2); }
+.btn.ghost:hover { background: var(--surface-2); color: var(--text-1); }
+
+main { display: flex; flex-direction: column; min-width: 0; overflow: auto; }
+.canvas { padding: 16px; display: flex; flex-direction: column; gap: 12px; flex: 1; }
+
+/* Notice banners */
+.banner { display: flex; gap: 10px; align-items: flex-start; padding: 9px 12px; border-radius: 7px; border: 1px solid var(--line-strong); background: var(--surface-2); font-size: 12.5px; }
+.banner[hidden], [hidden] { display: none !important; }
+.banner .ico { flex: none; margin-top: 1px; }
+.banner.warn { background: var(--warn-bg); border-color: color-mix(in oklab, var(--warn) 40%, transparent); }
+.banner.info { background: var(--surface-2); }
+.banner b { font-weight: 600; }
+.banner .act { margin-inline-start: auto; display: flex; gap: 8px; }
+
+/* Chart */
+.plot { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px 8px; }
+.plot header { display: flex; align-items: center; gap: 14px; margin-bottom: 6px; flex-wrap: wrap; }
+.legend { display: flex; gap: 14px; margin-inline-start: auto; flex-wrap: wrap; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--text-2); }
+.legend i { width: 12px; height: 2px; border-radius: 1px; display: block; }
+.legend i.dash { background: repeating-linear-gradient(90deg, var(--text-3) 0 4px, transparent 4px 7px); }
+svg.graph { display: block; width: 100%; height: auto; touch-action: none; user-select: none; -webkit-user-select: none; }
+svg text { font-family: "Cascadia Mono", Consolas, ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+.pt { cursor: grab; }
+.pt:active { cursor: grabbing; }
+.pt-hit { fill: transparent; }
+.pt:focus-visible .pt-dot { stroke: var(--accent); stroke-width: 3; }
+
+/* Point table */
+.points { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; }
+.points header { display: flex; align-items: center; gap: 10px; padding: 9px 12px; border-bottom: 1px solid var(--line); }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+th { text-align: start; font-size: 10px; letter-spacing: .07em; text-transform: uppercase; color: var(--text-3); font-weight: 500; padding: 7px 12px; }
+td { padding: 4px 12px; border-top: 1px solid var(--line); }
+input[type="number"] {
+  width: 68px; background: var(--surface-1); border: 1px solid var(--line-strong); color: var(--text-1);
+  border-radius: 5px; padding: 3px 7px; font-family: "Cascadia Mono", Consolas, ui-monospace, monospace;
+  font-variant-numeric: tabular-nums; font-size: 12.5px;
+}
+input[type="number"]:focus { border-color: var(--accent); outline: none; }
+input[type="range"] { width: 100%; accent-color: var(--accent); }
+
+/* Parameter panel */
+.field { padding: 9px 14px; border-top: 1px solid var(--line); }
+.field:first-of-type { border-top: 0; }
+.field .row { display: flex; align-items: center; gap: 10px; }
+.field label { font-size: 12.5px; color: var(--text-2); }
+.field .hint { font-size: 11px; color: var(--text-3); margin-top: 3px; }
+.field .v { margin-inline-start: auto; }
+.source { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 14px 10px; }
+.stag { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; padding: 3px 8px; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--text-2); background: var(--surface-2); }
+.stag i { width: 7px; height: 7px; border-radius: 50%; }
+.stag button { border: 0; background: none; color: var(--text-3); cursor: pointer; padding: 0 0 0 2px; }
+
+/* Footer bar */
+.footbar { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-top: 1px solid var(--line); background: var(--surface-1); flex-wrap: wrap; }
+.assigned { display: flex; gap: 6px; flex-wrap: wrap; }
+.dirty { color: var(--warn); }
+
+/* Dialog */
+dialog {
+  border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--text-1);
+  border-radius: 12px; padding: 0; width: min(440px, 92vw); box-shadow: var(--shadow);
+}
+dialog::backdrop { background: rgba(0,0,0,.55); }
+dialog .head { padding: 16px 18px 0; display: flex; gap: 12px; align-items: flex-start; }
+dialog h2 { margin: 0 0 4px; font-size: 15px; }
+dialog p { margin: 0; color: var(--text-2); font-size: 12.5px; }
+dialog .body { padding: 14px 18px 0; }
+dialog .foot { display: flex; gap: 10px; justify-content: flex-end; padding: 16px 18px 18px; }
+.countdown { height: 4px; border-radius: 2px; background: var(--surface-3); overflow: hidden; margin-top: 12px; }
+.countdown > i { display: block; height: 100%; background: var(--warn); inline-size: 100%; }
+</style>
+</head>
+<body>
+
+<div class="titlebar">
+  <div class="brand">
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="var(--accent)" stroke-width="1.3"/><circle cx="8" cy="8" r="2" fill="var(--accent)"/></svg>
+    HardwareCockpit
+  </div>
+  <div class="tb">
+    <span class="chip"><span class="dot ok"></span>Dienst verbunden</span>
+    <span class="chip"><span class="dot ok"></span>Failsafe aktiv</span>
+  </div>
+  <div class="caption">
+    <button aria-label="Minimieren"><svg width="10" height="10"><path d="M0 5h10" stroke="currentColor"/></svg></button>
+    <button aria-label="Maximieren"><svg width="10" height="10"><rect x=".5" y=".5" width="9" height="9" fill="none" stroke="currentColor"/></svg></button>
+    <button class="close" aria-label="Schließen"><svg width="10" height="10"><path d="M0 0l10 10M10 0L0 10" stroke="currentColor"/></svg></button>
+  </div>
+</div>
+
+<div class="shell">
+  <!-- Curve list -->
+  <div class="pane">
+    <h3>Kurven</h3>
+    <button class="curve-item" aria-current="false"><span class="dot ok"></span><span class="nm">CPU leise</span><span class="val num">28 %</span><span class="meta">Graph · Quelle: CPU Tctl</span></button>
+    <button class="curve-item" aria-current="false"><span class="dot ok"></span><span class="nm">Gehäuse</span><span class="val num">25 %</span><span class="meta">Graph · Max(CPU, VRM)</span></button>
+    <button class="curve-item" aria-current="false"><span class="dot ok"></span><span class="nm">Radiator-Mix</span><span class="val num">35 %</span><span class="meta">Mix · Max(CPU, Wasser)</span></button>
+    <button class="curve-item" aria-current="true"><span class="dot idle"></span><span class="nm">GPU leise</span><span class="val num">0 %</span><span class="meta">Graph · Max(Kern, Hotspot)</span></button>
+    <button class="curve-item" aria-current="false"><span class="dot idle"></span><span class="nm">Pumpe fest</span><span class="val num">100 %</span><span class="meta">Fest</span></button>
+    <div style="padding:10px 14px"><button class="btn ghost" style="width:100%">+ Neue Kurve</button></div>
+  </div>
+
+  <main>
+    <div class="toolbar">
+      <h1>GPU leise</h1>
+      <div class="seg" role="group" aria-label="Kurventyp">
+        <button aria-pressed="true">Graph</button><button aria-pressed="false">Linear</button>
+        <button aria-pressed="false">Zielwert</button><button aria-pressed="false">Fest</button><button aria-pressed="false">Mix</button>
+      </div>
+      <button class="btn ghost" id="undo" title="Rückgängig (Strg+Z)">↶ Rückgängig</button>
+      <button class="btn ghost" id="redo" title="Wiederholen (Strg+Y)" disabled>↷ Wiederholen</button>
+      <div style="margin-inline-start:auto; display:flex; gap:10px; align-items:center">
+        <div class="seg accent" role="group" aria-label="Bedientiefe"><button aria-pressed="false">Einfach</button><button aria-pressed="true">Experte</button></div>
+        <div class="seg" role="group" aria-label="Darstellung"><button id="tDark" aria-pressed="true">Dunkel</button><button id="tLight" aria-pressed="false">Hell</button></div>
+      </div>
+    </div>
+
+    <div class="canvas">
+      <div class="banner warn" id="warnBanner" hidden>
+        <svg class="ico" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2 15 13.5H1L8 2Z" stroke="var(--warn)" stroke-width="1.3"/><path d="M8 6.2v3.1M8 11.2h.01" stroke="var(--warn)" stroke-width="1.4" stroke-linecap="round"/></svg>
+        <span id="warnText"></span>
+      </div>
+
+      <div class="plot">
+        <header>
+          <span class="k">Lüfterleistung über Temperatur</span>
+          <div class="legend">
+            <span><i style="background:var(--s-gpu)"></i>Diese Kurve</span>
+            <span><i class="dash"></i>Vorher gespeichert</span>
+            <span><i style="background:var(--accent); height:8px; width:8px; border-radius:50%"></i>Betriebspunkt</span>
+          </div>
+        </header>
+        <svg class="graph" id="graph" viewBox="0 0 760 380" role="application"
+             aria-label="Kurveneditor: Lüfterleistung über Temperatur. Punkte mit Pfeiltasten verschieben."></svg>
+        <p class="k" style="margin:6px 2px 2px; text-transform:none; letter-spacing:0; font-size:11.5px; color:var(--text-3)">
+          Punkt ziehen, oder mit Tabulator anspringen und mit den Pfeiltasten verschieben (Umschalt = 5er-Schritte). Doppelklick auf die Fläche fügt einen Punkt hinzu, Entf entfernt den gewählten.
+        </p>
+      </div>
+
+      <div class="points">
+        <header><span class="k">Stützpunkte</span><span class="k" id="ptCount"></span>
+          <span style="margin-inline-start:auto" class="k">Werte direkt eingeben</span></header>
+        <table>
+          <thead><tr><th style="width:40px">#</th><th>Temperatur</th><th>Leistung</th><th>Wirksam</th><th></th></tr></thead>
+          <tbody id="ptRows"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="footbar">
+      <span class="k">Gilt für</span>
+      <div class="assigned">
+        <span class="stag"><i style="background:var(--s-gpu)"></i>GPU-Lüfter 1</span>
+        <span class="stag"><i style="background:var(--s-gpu)"></i>GPU-Lüfter 2</span>
+        <button class="btn ghost" style="padding:3px 8px">+ Aktor</button>
+      </div>
+      <span class="chip dirty" id="dirtyFlag" hidden><span class="dot warn"></span>Nicht gespeicherte Änderungen</span>
+      <div style="margin-inline-start:auto; display:flex; gap:8px">
+        <button class="btn" id="discard">Verwerfen</button>
+        <button class="btn primary" id="apply">Übernehmen</button>
+      </div>
+    </div>
+  </main>
+
+  <!-- Parameters -->
+  <aside class="right">
+    <h3>Quelle</h3>
+    <div class="field" style="border-top:0">
+      <div class="row"><label for="srcMode">Verknüpfung</label>
+        <select id="srcMode" class="v" style="background:var(--surface-1); color:var(--text-1); border:1px solid var(--line-strong); border-radius:5px; padding:3px 6px; font-size:12.5px">
+          <option>Maximum</option><option>Mittelwert</option><option>Einzelner Sensor</option>
+        </select></div>
+      <div class="hint">Zwei Sensoren ausgewählt · der höhere Wert bestimmt die Leistung</div>
+    </div>
+    <div class="source">
+      <span class="stag"><i style="background:var(--s-gpu)"></i>GPU Kern <span class="num">38 °C</span><button aria-label="Entfernen">×</button></span>
+      <span class="stag"><i style="background:var(--s-gpu)"></i>GPU Hotspot <span class="num">49 °C</span><button aria-label="Entfernen">×</button></span>
+      <button class="btn ghost" style="padding:2px 8px; font-size:11.5px">+ Sensor</button>
+    </div>
+
+    <h3>Verhalten</h3>
+    <div class="field">
+      <div class="row"><label for="hyst">Hysterese</label><span class="v num" id="hystV">2 <span class="unit">K</span></span></div>
+      <input id="hyst" type="range" min="0" max="10" value="2" step="1">
+      <div class="hint">Erst nach 2 K Änderung neu regeln – verhindert Pumpen der Drehzahl.</div>
+    </div>
+    <div class="field">
+      <div class="row"><label for="up">Ansprechzeit</label><span class="v num" id="upV">3 <span class="unit">s</span></span></div>
+      <input id="up" type="range" min="0" max="30" value="3">
+      <div class="hint">Wie schnell hochgeregelt wird.</div>
+    </div>
+    <div class="field">
+      <div class="row"><label for="down">Abklingzeit</label><span class="v num" id="downV">12 <span class="unit">s</span></span></div>
+      <input id="down" type="range" min="0" max="60" value="12">
+      <div class="hint">Langsameres Abregeln hält den Lauf ruhig.</div>
+    </div>
+
+    <h3>Grenzen</h3>
+    <div class="field">
+      <div class="row"><label>Minimum</label><span class="v"><input type="number" id="minP" value="30" min="0" max="100"><span class="unit">%</span></span></div>
+      <div class="hint">Hardware-Minimum der RTX 5080: 30 %. Darunter ist nur „aus" möglich.</div>
+    </div>
+    <div class="field">
+      <div class="row"><label>Maximum</label><span class="v"><input type="number" id="maxP" value="100" min="0" max="100"><span class="unit">%</span></span></div>
+    </div>
+    <div class="field">
+      <div class="row"><label>Startdrehzahl</label><span class="v num">55 <span class="unit">°C</span></span></div>
+      <div class="hint">Unterhalb steht der Lüfter still (Zero-RPM).</div>
+    </div>
+    <div class="field">
+      <div class="row"><label>Stoppdrehzahl</label><span class="v num">50 <span class="unit">°C</span></span></div>
+      <div class="hint">Wieder anhalten erst 5 K darunter.</div>
+    </div>
+
+    <h3>Jetzt</h3>
+    <div class="field">
+      <div class="row"><label>Betriebspunkt</label><span class="v num" id="opPoint">38 °C → 0 %</span></div>
+      <div class="hint">Zero-RPM aktiv · nächster Start bei 55 °C</div>
+    </div>
+  </aside>
+</div>
+
+<!-- Confirmation with revert countdown -->
+<dialog id="confirm">
+  <div class="head">
+    <svg width="20" height="20" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2 15 13.5H1L8 2Z" stroke="var(--warn)" stroke-width="1.3"/><path d="M8 6.2v3.1M8 11.2h.01" stroke="var(--warn)" stroke-width="1.4" stroke-linecap="round"/></svg>
+    <div><h2>Kurve übernehmen?</h2>
+      <p>Die neue Kurve lässt die GPU-Lüfter erst ab 55 °C anlaufen. Das ist zulässig, kann die Karte unter Dauerlast aber spürbar wärmer werden lassen.</p></div>
+  </div>
+  <div class="body">
+    <p style="color:var(--text-2)">Die Änderung wird sofort wirksam. Wenn du sie nicht bestätigst, setzt HardwareCockpit sie automatisch zurück – wie beim Ändern der Bildschirmauflösung.</p>
+    <p class="num" style="margin-top:10px; color:var(--text-1)">Automatische Rücknahme in <span id="cdNum">15</span> s</p>
+    <div class="countdown"><i id="cdBar"></i></div>
+  </div>
+  <div class="foot">
+    <button class="btn" id="cdRevert">Zurücknehmen</button>
+    <button class="btn primary" id="cdKeep">Beibehalten</button>
+  </div>
+</dialog>
+
+<script>
+/* ── State ──────────────────────────────────────────────────────────── */
+const HW_MIN = 30;          // RTX 5080: below 30 % the fan does not spin
+const T_MIN = 20, T_MAX = 95;
+let points = [ {t:20,p:0}, {t:50,p:0}, {t:55,p:30}, {t:70,p:52}, {t:83,p:100} ];
+const saved = JSON.parse(JSON.stringify(points));   // "previously saved"
+let sel = -1, history = [], future = [];
+let now = { t: 38 };
+
+const GEO = { w: 760, h: 380, l: 52, r: 26, t: 16, b: 34 };
+const iw = GEO.w - GEO.l - GEO.r, ih = GEO.h - GEO.t - GEO.b;
+const X = t => GEO.l + (t - T_MIN) / (T_MAX - T_MIN) * iw;
+const Y = p => GEO.t + ih - p / 100 * ih;
+const invX = x => T_MIN + (x - GEO.l) / iw * (T_MAX - T_MIN);
+const invY = y => (GEO.t + ih - y) / ih * 100;
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+
+/* Effective value: enforce the hardware minimum (0 or >= 30) */
+const effective = p => p <= 0 ? 0 : (p < HW_MIN ? HW_MIN : p);
+const outputAt = t => {
+  if (t <= points[0].t) return effective(points[0].p);
+  if (t >= points.at(-1).t) return effective(points.at(-1).p);
+  for (let i = 1; i < points.length; i++) {
+    const a = points[i-1], b = points[i];
+    if (t <= b.t) { const f = (t - a.t) / (b.t - a.t || 1); return effective(a.p + (b.p - a.p) * f); }
+  }
+  return 0;
+};
+
+/* ── Drawing ───────────────────────────────────────────────────────── */
+const g = document.getElementById("graph");
+function draw() {
+  const line = pts => pts.map((q, i) => `${i ? "L" : "M"}${X(q.t).toFixed(1)} ${Y(q.p).toFixed(1)}`).join(" ");
+  let s = "";
+
+  /* Unreachable zone */
+  s += `<defs>
+    <pattern id="hatch" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="var(--hatch)" stroke-width="3"/>
+    </pattern>
+  </defs>
+  <rect x="${GEO.l}" y="${Y(HW_MIN)}" width="${iw}" height="${Y(0) - Y(HW_MIN)}" fill="url(#hatch)" opacity=".85"/>
+  <line x1="${GEO.l}" x2="${GEO.l + iw}" y1="${Y(HW_MIN)}" y2="${Y(HW_MIN)}" stroke="var(--line-strong)" stroke-dasharray="4 4"/>
+  <text x="${GEO.l + iw - 6}" y="${Y(HW_MIN) + 14}" text-anchor="end" font-size="10.5" fill="var(--text-3)">nicht erreichbar · unter ${HW_MIN} % dreht der Lüfter nicht</text>`;
+
+  /* Grid */
+  for (let p = 0; p <= 100; p += 20) {
+    s += `<line x1="${GEO.l}" x2="${GEO.l + iw}" y1="${Y(p)}" y2="${Y(p)}" stroke="var(--grid)"/>
+          <text x="${GEO.l - 9}" y="${Y(p) + 3.5}" text-anchor="end" font-size="10.5" fill="var(--text-3)">${p}</text>`;
+  }
+  for (let t = T_MIN; t <= T_MAX; t += 15) {
+    s += `<line x1="${X(t)}" x2="${X(t)}" y1="${GEO.t}" y2="${GEO.t + ih}" stroke="var(--grid)"/>
+          <text x="${X(t)}" y="${GEO.h - 12}" text-anchor="middle" font-size="10.5" fill="var(--text-3)">${t}</text>`;
+  }
+  s += `<text x="${GEO.l - 9}" y="${GEO.t + 4}" text-anchor="end" font-size="9.5" fill="var(--text-3)">%</text>
+        <text x="${GEO.l + iw}" y="${GEO.h - 1}" text-anchor="end" font-size="9.5" fill="var(--text-3)">Temperatur in °C</text>`;
+
+  /* Previous curve */
+  s += `<path d="${line(saved)}" fill="none" stroke="var(--text-3)" stroke-width="1.4" stroke-dasharray="5 4" opacity=".75"/>`;
+
+  /* Effective curve (after the hardware limit) as area + line */
+  const eff = points.map(q => ({ t: q.t, p: effective(q.p) }));
+  s += `<path d="${line(eff)} L${X(eff.at(-1).t)} ${Y(0)} L${X(eff[0].t)} ${Y(0)} Z" fill="var(--s-gpu)" opacity=".10"/>
+        <path d="${line(eff)}" fill="none" stroke="var(--s-gpu)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`;
+
+  /* Drawn curve, where it departs from the effective one */
+  if (points.some(q => q.p > 0 && q.p < HW_MIN))
+    s += `<path d="${line(points)}" fill="none" stroke="var(--s-gpu)" stroke-width="1.2" stroke-dasharray="3 3" opacity=".55"/>`;
+
+  /* Operating point */
+  const op = outputAt(now.t);
+  s += `<line x1="${X(now.t)}" x2="${X(now.t)}" y1="${GEO.t}" y2="${GEO.t + ih}" stroke="var(--accent)" stroke-width="1" opacity=".45" stroke-dasharray="3 3"/>
+        <circle cx="${X(now.t)}" cy="${Y(op)}" r="5.5" fill="var(--accent)"/>
+        <circle cx="${X(now.t)}" cy="${Y(op)}" r="10" fill="none" stroke="var(--accent)" opacity=".35"/>
+        <text x="${X(now.t) + 14}" y="${Y(op) - 10}" font-size="11" fill="var(--text-1)">jetzt ${now.t.toFixed(0)} °C → ${op.toFixed(0)} %</text>`;
+
+  /* Points */
+  points.forEach((q, i) => {
+    s += `<g class="pt" tabindex="0" role="slider" data-i="${i}"
+            aria-label="Punkt ${i + 1}: ${q.t.toFixed(0)} Grad, ${q.p.toFixed(0)} Prozent"
+            aria-valuemin="0" aria-valuemax="100" aria-valuenow="${q.p.toFixed(0)}">
+        <circle class="pt-hit" cx="${X(q.t)}" cy="${Y(q.p)}" r="14"/>
+        <circle class="pt-dot" cx="${X(q.t)}" cy="${Y(q.p)}" r="5"
+                fill="var(--surface-2)" stroke="var(--s-gpu)" stroke-width="${i === sel ? 3 : 2}"/>
+      </g>`;
+  });
+  g.innerHTML = s;
+  bindPoints();
+  renderRows();
+  checkWarnings();
+  document.getElementById("opPoint").textContent = `${now.t.toFixed(0)} °C → ${op.toFixed(0)} %`;
+  document.getElementById("ptCount").textContent = `${points.length} Punkte`;
+}
+
+/* ── Table ──────────────────────────────────────────────────────────── */
+function renderRows() {
+  document.getElementById("ptRows").innerHTML = points.map((q, i) => {
+    const e = effective(q.p), diff = Math.abs(e - q.p) > 0.5;
+    return `<tr>
+      <td class="num" style="color:var(--text-3)">${i + 1}</td>
+      <td><input type="number" data-i="${i}" data-f="t" value="${q.t.toFixed(0)}" min="${T_MIN}" max="${T_MAX}"><span class="unit">°C</span></td>
+      <td><input type="number" data-i="${i}" data-f="p" value="${q.p.toFixed(0)}" min="0" max="100"><span class="unit">%</span></td>
+      <td class="num" style="color:${diff ? "var(--warn)" : "var(--text-3)"}">${e.toFixed(0)} %${diff ? " ↑" : ""}</td>
+      <td style="text-align:end"><button class="btn ghost" data-del="${i}" ${points.length <= 2 ? "disabled" : ""} style="padding:2px 7px">Entfernen</button></td>
+    </tr>`;
+  }).join("");
+  document.querySelectorAll("#ptRows input").forEach(inp => inp.addEventListener("change", e => {
+    const i = +e.target.dataset.i, f = e.target.dataset.f;
+    push(); points[i][f] = clamp(+e.target.value, f === "t" ? T_MIN : 0, f === "t" ? T_MAX : 100);
+    points.sort((a, b) => a.t - b.t); markDirty(); draw();
+  }));
+  document.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", e => {
+    push(); points.splice(+e.currentTarget.dataset.del, 1); markDirty(); draw();
+  }));
+}
+
+/* ── Interaction: dragging ─────────────────────────────────────────── */
+function bindPoints() {
+  g.querySelectorAll(".pt").forEach(node => {
+    /* Movement hangs on the window, not on the point: draw() replaces the nodes,
+       a pointer capture on the point would break the drag off after the first step. */
+    node.addEventListener("pointerdown", ev => {
+      ev.preventDefault();
+      let i = +node.dataset.i; sel = i; push();
+      const move = e => {
+        const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(g.getScreenCTM().inverse());
+        const lo = i > 0 ? points[i - 1].t + 1 : T_MIN;
+        const hi = i < points.length - 1 ? points[i + 1].t - 1 : T_MAX;
+        points[i].t = clamp(Math.round(invX(pt.x)), lo, hi);
+        points[i].p = clamp(Math.round(invY(pt.y)), 0, 100);
+        markDirty(); draw();
+      };
+      const up = () => {
+        removeEventListener("pointermove", move); removeEventListener("pointerup", up);
+        g.querySelector(`.pt[data-i="${i}"]`)?.focus();
+      };
+      addEventListener("pointermove", move); addEventListener("pointerup", up);
+    });
+    node.addEventListener("keydown", ev => {
+      const i = +node.dataset.i, step = ev.shiftKey ? 5 : 1; let handled = true;
+      if (ev.key === "ArrowUp") { push(); points[i].p = clamp(points[i].p + step, 0, 100); }
+      else if (ev.key === "ArrowDown") { push(); points[i].p = clamp(points[i].p - step, 0, 100); }
+      else if (ev.key === "ArrowRight") { push(); points[i].t = clamp(points[i].t + step, T_MIN, T_MAX); }
+      else if (ev.key === "ArrowLeft") { push(); points[i].t = clamp(points[i].t - step, T_MIN, T_MAX); }
+      else if (ev.key === "Delete" && points.length > 2) { push(); points.splice(i, 1); }
+      else handled = false;
+      if (handled) { ev.preventDefault(); sel = i; points.sort((a, b) => a.t - b.t); markDirty(); draw();
+        g.querySelector(`.pt[data-i="${Math.min(i, points.length - 1)}"]`)?.focus(); }
+    });
+    node.addEventListener("focus", () => { sel = +node.dataset.i; });
+  });
+}
+/* Fallback: arrow keys also work when the focus is on the drawing surface
+   instead of exactly on the point – then the last selected point applies. */
+g.addEventListener("keydown", ev => {
+  if (ev.target.closest(".pt") || sel < 0 || !points[sel]) return;
+  const step = ev.shiftKey ? 5 : 1; let handled = true;
+  if (ev.key === "ArrowUp") { push(); points[sel].p = clamp(points[sel].p + step, 0, 100); }
+  else if (ev.key === "ArrowDown") { push(); points[sel].p = clamp(points[sel].p - step, 0, 100); }
+  else if (ev.key === "ArrowRight") { push(); points[sel].t = clamp(points[sel].t + step, T_MIN, T_MAX); }
+  else if (ev.key === "ArrowLeft") { push(); points[sel].t = clamp(points[sel].t - step, T_MIN, T_MAX); }
+  else handled = false;
+  if (handled) { ev.preventDefault(); points.sort((a, b) => a.t - b.t); markDirty(); draw(); }
+});
+g.setAttribute("tabindex", "0");
+
+g.addEventListener("dblclick", ev => {
+  const pt = new DOMPoint(ev.clientX, ev.clientY).matrixTransform(g.getScreenCTM().inverse());
+  const t = clamp(Math.round(invX(pt.x)), T_MIN, T_MAX), p = clamp(Math.round(invY(pt.y)), 0, 100);
+  push(); points.push({ t, p }); points.sort((a, b) => a.t - b.t); markDirty(); draw();
+});
+
+/* ── Undo/redo, state ───────────────────────────────────────────────── */
+function push() { history.push(JSON.stringify(points)); future = []; if (history.length > 50) history.shift(); updateUndo(); }
+function updateUndo() {
+  document.getElementById("undo").disabled = !history.length;
+  document.getElementById("redo").disabled = !future.length;
+}
+document.getElementById("undo").addEventListener("click", () => {
+  if (!history.length) return; future.push(JSON.stringify(points));
+  points = JSON.parse(history.pop()); updateUndo(); draw();
+});
+document.getElementById("redo").addEventListener("click", () => {
+  if (!future.length) return; history.push(JSON.stringify(points));
+  points = JSON.parse(future.pop()); updateUndo(); draw();
+});
+addEventListener("keydown", e => {
+  if (e.ctrlKey && e.key === "z") { e.preventDefault(); document.getElementById("undo").click(); }
+  if (e.ctrlKey && (e.key === "y" || (e.shiftKey && e.key === "Z"))) { e.preventDefault(); document.getElementById("redo").click(); }
+});
+function markDirty() { document.getElementById("dirtyFlag").hidden = false; }
+
+/* ── Warnings: honest about the hardware ────────────────────────────────── */
+function checkWarnings() {
+  const b = document.getElementById("warnBanner"), txt = document.getElementById("warnText");
+  const stopsHot = points.some(q => q.t >= 75 && effective(q.p) === 0);
+  const belowMin = points.some(q => q.p > 0 && q.p < HW_MIN);
+  if (stopsHot) {
+    b.hidden = false;
+    txt.innerHTML = "<b>Diese Kurve hält den Lüfter über 75 °C an.</b> Bei dieser Temperatur sollte die Karte gekühlt werden – HardwareCockpit erzwingt ab 90 °C ohnehin 100 %.";
+  } else if (belowMin) {
+    b.hidden = false;
+    txt.innerHTML = "<b>Ein Punkt liegt unter dem Hardware-Minimum.</b> Werte zwischen 1 % und 29 % kann die RTX 5080 nicht umsetzen; HardwareCockpit regelt dort auf 30 % (durchgezogene Linie).";
+  } else b.hidden = true;
+}
+
+/* ── Apply with revert countdown ────────────────────────────────────── */
+const dlg = document.getElementById("confirm");
+let cdTimer;
+document.getElementById("apply").addEventListener("click", () => {
+  dlg.showModal();
+  let left = 15;
+  document.getElementById("cdNum").textContent = left;
+  document.getElementById("cdBar").style.inlineSize = "100%";
+  cdTimer = setInterval(() => {
+    left--; document.getElementById("cdNum").textContent = left;
+    document.getElementById("cdBar").style.inlineSize = (left / 15 * 100) + "%";
+    if (left <= 0) { clearInterval(cdTimer); dlg.close(); revert(); }
+  }, 1000);
+});
+function revert() { points = JSON.parse(JSON.stringify(saved)); draw(); document.getElementById("dirtyFlag").hidden = true; }
+document.getElementById("cdRevert").addEventListener("click", () => { clearInterval(cdTimer); dlg.close(); revert(); });
+document.getElementById("cdKeep").addEventListener("click", () => { clearInterval(cdTimer); dlg.close(); document.getElementById("dirtyFlag").hidden = true; });
+document.getElementById("discard").addEventListener("click", revert);
+
+/* ── Sliders, theme, live tick ───────────────────────────────────────── */
+const bind = (id, out, unit) => {
+  const el = document.getElementById(id);
+  el.addEventListener("input", () => document.getElementById(out).innerHTML = `${el.value} <span class="unit">${unit}</span>`);
+};
+bind("hyst", "hystV", "K"); bind("up", "upV", "s"); bind("down", "downV", "s");
+document.getElementById("minP").addEventListener("change", draw);
+
+const setTheme = t => {
+  document.documentElement.dataset.theme = t;
+  document.getElementById("tDark").setAttribute("aria-pressed", String(t === "dark"));
+  document.getElementById("tLight").setAttribute("aria-pressed", String(t === "light"));
+  draw();
+};
+document.getElementById("tDark").addEventListener("click", () => setTheme("dark"));
+document.getElementById("tLight").addEventListener("click", () => setTheme("light"));
+
+draw(); updateUndo();
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  setInterval(() => { now.t = clamp(now.t + (Math.random() - 0.5) * 1.6, 35, 44); draw(); }, 1000);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,7 @@
+# Seeds for failure cases proptest has generated in the past. It is
+# automatically read and these particular cases re-run before any
+# novel cases are generated.
+#
+# It is recommended to check this file in to source control so that
+# everyone who runs the test benefits from these saved cases.
+cc fdb5b14d8c1e9be0105c386bc5df075ba14e22e210a45c6f46cb9623a7ec96ef # shrinks to curve = Linear { source: SensorId("mock/board/temp/1"), min_celsius: 0.0, max_celsius: 0.0, min_percent: 0.0, max_percent: 0.0, hysteresis: 0.0, free_at_ends: false }, not_a_number = NaN, following = 0.0

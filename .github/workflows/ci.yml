@@ -1,0 +1,133 @@
+# The checks that cannot be forgotten.
+#
+# This project is written mostly by agents, and every gate it has -
+# `cargo fmt`, `cargo lint`, `cargo neutral`, `cargo deny` - has so far hung
+# on somebody remembering to run it. `cargo deny check` has been failing for a
+# while and nobody noticed, which is the argument for this file in one
+# sentence.
+#
+# **Where this runs.** On GitHub's hosted Windows runner (`windows-latest`),
+# a fresh machine for every run: everything this builds is Windows-only
+# (ADR-0002), and `scripts/test.ps1` is PowerShell.
+#
+# **Everything with `--locked`.** A CI that silently resolves a newer
+# dependency is a CI that tests something other than what a developer has.
+
+name: Checks
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  # A failed build should say why, not print a megabyte of progress.
+  CARGO_NET_RETRY: "3"
+
+jobs:
+  checks:
+    name: Rust
+    runs-on: windows-latest
+    # A run starts with nothing built and no cache: the tests' build, the
+    # release build and two tools built from source.
+    timeout-minutes: 90
+    # **Not for a pull request from a fork.** A pull request runs the code it
+    # proposes - its build scripts, its tests. A pull request from a branch of
+    # this repository comes from somebody who may push here anyway; one from a
+    # fork comes from anybody. So the job runs for a push, by hand, and for a
+    # pull request whose head lies in this repository, and is skipped for the
+    # rest: such a pull request shows the job as skipped, not as passed, and is
+    # checked once its changes are on a branch here. Whether a fork's workflows
+    # may start at all without a maintainer's approval is a setting of the
+    # repository, not of this file.
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
+
+    steps:
+      # The commit of the tag v4.4.0 rather than the tag: a tag can be moved,
+      # and what runs here with the repository's token should not change
+      # without a commit here.
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+
+      # `rust-toolchain.toml` pins the version, the components and both
+      # targets, so nothing here names a version - it would be a second place
+      # to keep in step.
+      - name: Prepare Rust
+        run: rustup show
+
+      - name: Formatting
+        run: cargo fmt --all --check
+
+      # `--locked` is part of the alias (`.cargo/config.toml`). Appended here it
+      # would land after the alias's `--` and stop clippy-driver.
+      - name: Clippy
+        run: cargo lint
+
+      # A broken link in the documentation, an unclosed code block, a link
+      # to an item that was made private: each is a warning nobody reads,
+      # until somebody follows the link.
+      - name: Rustdoc without warnings
+        run: cargo doc --workspace --no-deps --locked
+        env:
+          RUSTDOCFLAGS: "-D warnings"
+
+      # Proof that engine, configuration and protocol stay platform neutral
+      # (ADR-0002, ADR-0012). Fails as soon as Windows code creeps into them.
+      - name: Platform neutrality
+        run: cargo neutral --locked
+
+      # The crates, the window against its made-up service and the
+      # documentation's paths - everything the script knows, and nothing
+      # beside it here, so that what CI runs is what whoever commits runs.
+      - name: Tests (crates, window, documentation paths)
+        run: .\scripts\test.ps1
+        shell: pwsh
+
+      # The release profile is the one that ships, and only a build with it
+      # checks the bolt in `hwcockpitd` that refuses `panic = "abort"` against
+      # that profile.
+      - name: Release build
+        run: cargo build --workspace --release --locked
+
+      # A dependency nothing uses is code nobody reads in the build, and a
+      # licence to check for nothing.
+      # Every tool at a version of its own, as the dependencies are by
+      # `Cargo.lock`: without `--version`, `cargo install` takes whatever was
+      # published last, and a run tomorrow checks with another tool than a
+      # run today.
+      - name: Install cargo-machete
+        run: cargo install cargo-machete --version 0.9.2 --locked
+
+      - name: Unused dependencies
+        run: cargo machete
+
+      # Licences, banned crates and sources block the build. Advisories do not,
+      # and that is deliberate rather than lax: `deny.toml` says in as many
+      # words that an advisory without a safe upgrade stays red until the
+      # dependency that brings it in is fixed. Failing the build on something
+      # no commit here can fix would teach everyone to ignore a red build,
+      # which is worse than the advisories.
+      - name: Install cargo-deny
+        run: cargo install cargo-deny --version 0.20.2 --locked
+
+      - name: Licences, bans, sources
+        run: cargo deny --locked check licenses bans sources
+
+      - name: Advisories (not blocking)
+        run: cargo deny --locked check advisories
+        continue-on-error: true
+
+# Planned: a release run on a hosted runner that builds, signs and attests
+# where the package was built (ADR-0227). It is not here because signing
+# needs a certificate - and an empty job that does nothing would be a promise
+# with nothing behind it. Until then a package for others is built by hand
+# with `build-installer.ps1 -Release`, which builds it unsigned where no
+# certificate is named and says so (ADR-0274), and writes the SBOM beside it
+# (`write-sbom.ps1`). That the generated list of notices matches the
+# dependencies is checked by `generate-notices.ps1 -Check`, which
+# `build-installer.ps1` runs before it packs anything - not here yet, because
+# this run would have to install `cargo-about` for it.

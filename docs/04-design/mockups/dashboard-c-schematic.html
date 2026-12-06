@@ -1,0 +1,304 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<title>HardwareCockpit – Dashboard, direction C "Schematic"</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg:      #090C10;
+  --grid:    #11161C;
+  --panel:   #0D1116;
+  --panel-2: #121821;
+  --line:    #1E2731;
+  --line-2:  #2B3644;
+
+  --text-1: #DDE5EC;
+  --text-2: #8D9AA8;
+  --text-3: #66727F;
+
+  --signal:     #22C9E0;
+  --signal-dim: #0E3A44;
+
+  --ok: #3ECF8E; --warn: #E8A33D; --crit: #F2555A; --idle: #5B6875;
+  --s-cpu: #3987e5; --s-gpu: #d95926; --s-cool: #199e70; --s-disk: #c98500;
+
+  --font-ui: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+  --dur: 260ms;
+}
+@media (prefers-reduced-motion: reduce) { :root { --dur: 1ms; } }
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; color: var(--text-1); font-family: var(--font-mono); font-size: 12px; line-height: 1.45;
+  background:
+    linear-gradient(var(--grid) 1px, transparent 1px) 0 0 / 100% 24px,
+    linear-gradient(90deg, var(--grid) 1px, transparent 1px) 0 0 / 24px 100%,
+    var(--bg);
+  -webkit-font-smoothing: antialiased;
+}
+.ui { font-family: var(--font-ui); }
+.num { font-variant-numeric: tabular-nums; }
+.unit { color: var(--text-3); font-size: .8em; margin-inline-start: 2px; }
+.k { font-size: 9.5px; letter-spacing: .12em; text-transform: uppercase; color: var(--text-3); }
+:focus-visible { outline: 1.5px solid var(--signal); outline-offset: 2px; }
+
+.titlebar { height: 38px; display: flex; align-items: center; gap: 14px; padding-inline-start: 14px; border-bottom: 1px solid var(--line); background: var(--panel); }
+.brand { display: flex; align-items: center; gap: 8px; font-family: var(--font-ui); font-weight: 600; letter-spacing: .02em; }
+.tb { display: flex; gap: 14px; color: var(--text-2); }
+.caption { margin-inline-start: auto; display: flex; height: 100%; }
+.caption button { width: 44px; border: 0; background: none; color: var(--text-2); cursor: pointer; display: grid; place-items: center; }
+.caption button:hover { background: var(--panel-2); color: var(--text-1); }
+.caption .close:hover { background: #C42B1C; color: #fff; }
+.chip { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.dot { width: 6px; height: 6px; border-radius: 50%; flex: none; }
+.dot.ok { background: var(--ok); } .dot.warn { background: var(--warn); } .dot.idle { background: var(--idle); }
+
+.shell { display: grid; grid-template-columns: 62px 1fr; height: calc(100% - 38px); }
+nav { border-inline-end: 1px solid var(--line); background: var(--panel); padding: 8px 0; display: flex; flex-direction: column; gap: 2px; }
+.nav-item { width: 100%; border: 0; background: none; color: var(--text-3); padding: 9px 0 7px; display: grid; justify-items: center; gap: 4px; cursor: pointer; font: inherit; font-size: 8.5px; letter-spacing: .06em; text-transform: uppercase; position: relative; }
+.nav-item:hover { color: var(--text-1); background: var(--panel-2); }
+.nav-item[aria-current="page"] { color: var(--signal); }
+.nav-item[aria-current="page"]::before { content: ""; position: absolute; inset-inline-start: 0; top: 6px; bottom: 6px; width: 2px; background: var(--signal); }
+
+main { overflow: auto; padding: 0 0 20px; }
+
+/* Header band */
+.band { display: flex; align-items: stretch; border-bottom: 1px solid var(--line); background: color-mix(in oklab, var(--panel) 85%, transparent); backdrop-filter: none; }
+.band .cell { padding: 9px 16px; border-inline-end: 1px solid var(--line); display: flex; flex-direction: column; gap: 2px; min-width: 104px; }
+.band .cell .v { font-size: 17px; font-weight: 500; }
+.band .cell.wide { min-width: 150px; }
+.band .right { margin-inline-start: auto; display: flex; align-items: center; gap: 10px; padding: 0 16px; border-inline-start: 1px solid var(--line); }
+.seg { display: inline-flex; border: 1px solid var(--line-2); }
+.seg button { border: 0; background: none; color: var(--text-2); font: inherit; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; padding: 5px 10px; cursor: pointer; }
+.seg button + button { border-inline-start: 1px solid var(--line-2); }
+.seg button[aria-pressed="true"] { background: var(--signal-dim); color: #A9EEF7; }
+.btn { border: 1px solid var(--line-2); background: var(--panel-2); color: var(--text-1); font: inherit; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; padding: 6px 11px; cursor: pointer; }
+.btn:hover { border-color: var(--text-3); }
+.btn.danger { border-color: #5B2126; color: #FFC9CB; background: #1B1114; }
+
+/* Signal flow */
+.flowwrap { position: relative; padding: 18px 20px 6px; }
+.flowhead { display: flex; gap: 12px; align-items: baseline; margin-bottom: 12px; }
+.flow { position: relative; display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 0 120px; }
+#wires { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.colhead { display: flex; align-items: center; gap: 8px; margin-bottom: 10px; }
+.colhead .rule { flex: 1; height: 1px; background: var(--line); }
+
+.node {
+  position: relative; z-index: 1; background: var(--panel); border: 1px solid var(--line-2);
+  padding: 8px 10px; margin-bottom: 8px; display: grid; grid-template-columns: 1fr auto; gap: 2px 10px; cursor: default;
+}
+.node:hover { border-color: var(--text-3); }
+.node .name { font-family: var(--font-ui); font-size: 12.5px; }
+.node .meta { grid-column: 1 / -1; color: var(--text-3); font-size: 10px; }
+.node .val { font-size: 13px; text-align: end; }
+.node.ro { border-style: dashed; }
+.node.sel { border-color: var(--signal); box-shadow: 0 0 0 1px var(--signal-dim), 0 0 18px -6px var(--signal); }
+.node .pill { font-size: 9px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); border: 1px solid var(--line-2); padding: 0 5px; }
+.node .bar { grid-column: 1 / -1; height: 3px; background: #19202A; margin-top: 4px; }
+.node .bar > i { display: block; height: 100%; background: var(--signal); transition: inline-size var(--dur) linear; }
+.node.locked .bar > i { background: var(--idle); }
+
+/* Scope panels */
+.scopes { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; padding: 8px 20px 0; }
+@media (max-width: 1100px) { .scopes { grid-template-columns: 1fr; } .flow { grid-template-columns: 1fr; gap: 0; } #wires { display: none; } }
+.scope { border: 1px solid var(--line-2); background: var(--panel); }
+.scope header { display: flex; align-items: center; gap: 10px; padding: 7px 12px; border-bottom: 1px solid var(--line); }
+.scope .legend { margin-inline-start: auto; display: flex; gap: 12px; }
+.scope .legend span { display: inline-flex; align-items: center; gap: 5px; color: var(--text-2); font-size: 10px; }
+.scope .legend i { width: 9px; height: 2px; }
+.scope .plot { padding: 8px 10px 4px; }
+svg text { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+</style>
+</head>
+<body>
+
+<div class="titlebar">
+  <div class="brand">
+    <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true"><rect x="2" y="2" width="12" height="12" fill="none" stroke="#22C9E0" stroke-width="1.2"/><path d="M5 8h6M8 5v6" stroke="#22C9E0" stroke-width="1.2"/></svg>
+    HardwareCockpit
+  </div>
+  <div class="tb">
+    <span class="chip"><span class="dot ok"></span>DIENST</span>
+    <span class="chip"><span class="dot ok"></span>FAILSAFE</span>
+    <span class="chip"><span class="dot ok"></span>PAWNIO</span>
+    <span class="chip">1 Hz</span>
+  </div>
+  <div class="caption">
+    <button aria-label="Minimieren"><svg width="10" height="10"><path d="M0 5h10" stroke="currentColor"/></svg></button>
+    <button aria-label="Maximieren"><svg width="10" height="10"><rect x=".5" y=".5" width="9" height="9" fill="none" stroke="currentColor"/></svg></button>
+    <button class="close" aria-label="Schließen"><svg width="10" height="10"><path d="M0 0l10 10M10 0L0 10" stroke="currentColor"/></svg></button>
+  </div>
+</div>
+
+<div class="shell">
+  <nav aria-label="Hauptnavigation">
+    <button class="nav-item" aria-current="page"><svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="1.5" y="1.5" width="5.5" height="5.5"/><rect x="9" y="1.5" width="5.5" height="5.5"/><rect x="1.5" y="9" width="5.5" height="5.5"/><rect x="9" y="9" width="5.5" height="5.5"/></svg>Board</button>
+    <button class="nav-item"><svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1 12c3-1 4-8 6.5-8S11 9 15 7"/></svg>Sens</button>
+    <button class="nav-item"><svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M1.5 13C4 13 5 3 9 3c3 0 4 4 5.5 4"/></svg>Kurve</button>
+    <button class="nav-item"><svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="3.5" cy="8" r="1.8"/><circle cx="12.5" cy="4" r="1.8"/><circle cx="12.5" cy="12" r="1.8"/><path d="M5.3 7.3 10.7 4.7M5.3 8.7l5.4 2.6"/></svg>Steu</button>
+    <button class="nav-item"><svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="1.5" y="3.5" width="13" height="9"/><path d="M4 7h4"/></svg>Prof</button>
+    <button class="nav-item"><svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M8 2 15 13H1L8 2Z"/><path d="M8 6.5v3"/></svg>Alarm</button>
+    <button class="nav-item"><svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><rect x="2" y="2" width="12" height="12"/><rect x="6" y="6" width="4" height="4"/></svg>API</button>
+    <button class="nav-item" style="margin-block-start:auto"><svg width="17" height="17" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.2"><circle cx="8" cy="8" r="2.4"/><path d="M8 1.6v2.2M8 12.2v2.2M1.6 8h2.2M12.2 8h2.2"/></svg>Opt</button>
+  </nav>
+
+  <main>
+    <div class="band">
+      <div class="cell"><span class="k">CPU Tctl</span><span class="v num" data-live="cpuTemp">47<span class="unit">°C</span></span></div>
+      <div class="cell"><span class="k">GPU Kern</span><span class="v num" data-live="gpuTemp">38<span class="unit">°C</span></span></div>
+      <div class="cell"><span class="k">VRM</span><span class="v num" data-live="vrm">52<span class="unit">°C</span></span></div>
+      <div class="cell"><span class="k">NVMe max</span><span class="v num">44<span class="unit">°C</span></span></div>
+      <div class="cell wide"><span class="k">Lautstärke · geschätzt</span><span class="v num" data-live="noise">28<span class="unit">dB(A)</span></span></div>
+      <div class="cell wide"><span class="k">Aktoren geregelt</span><span class="v num">7<span class="unit">/ 9</span></span></div>
+      <div class="right">
+        <span class="k">Profil</span>
+        <div class="seg" role="group" aria-label="Profil"><button aria-pressed="true">Leise</button><button aria-pressed="false">Ausgew.</button><button aria-pressed="false">Leistung</button></div>
+        <div class="seg" role="group" aria-label="Bedientiefe"><button aria-pressed="false">Einfach</button><button aria-pressed="true">Experte</button></div>
+        <button class="btn danger">100 %</button>
+      </div>
+    </div>
+
+    <div class="flowwrap">
+      <div class="flowhead"><span class="k">Signalfluss</span><span style="color:var(--text-3)">Sensor → Kurve → Aktor · Klick auf ein Element hebt den Pfad hervor</span></div>
+      <div class="flow" id="flow">
+        <svg id="wires" aria-hidden="true"></svg>
+
+        <div>
+          <div class="colhead"><span class="k">Sensoren</span><span class="rule"></span><span class="k">5 von 42</span></div>
+          <div class="node sel" data-id="s-cpu"><span class="name">CPU Tctl</span><span class="val num" data-live="cpuTemp2">47</span><span class="meta">Ryzen 7 9800X3D · Mittel 10 s</span></div>
+          <div class="node" data-id="s-gpu"><span class="name">GPU Kern</span><span class="val num" data-live="gpuTemp2">38</span><span class="meta">RTX 5080 · NVAPI</span></div>
+          <div class="node" data-id="s-vrm"><span class="name">VRM</span><span class="val num" data-live="vrm2">52</span><span class="meta">NCT6798D · Kanal 3</span></div>
+          <div class="node" data-id="s-water"><span class="name">Wasser (Rücklauf)</span><span class="val num">34</span><span class="meta">NCT6798D · Kanal 5</span></div>
+          <div class="node ro" data-id="s-case"><span class="name">Gehäuse</span><span class="val num">31</span><span class="meta">nur lesbar · nicht in Kurven verwendet</span></div>
+        </div>
+
+        <div>
+          <div class="colhead"><span class="k">Kurven</span><span class="rule"></span><span class="k">4 aktiv</span></div>
+          <div class="node sel" data-id="k-cpu"><span class="name">CPU leise</span><span class="val num">28<span class="unit">%</span></span><span class="meta">Graph · Hysterese 2 K · 3 s</span><div class="bar"><i style="inline-size:28%"></i></div></div>
+          <div class="node" data-id="k-case"><span class="name">Gehäuse</span><span class="val num">25<span class="unit">%</span></span><span class="meta">Graph · Quelle: Max(CPU, VRM)</span><div class="bar"><i style="inline-size:25%"></i></div></div>
+          <div class="node" data-id="k-rad"><span class="name">Radiator-Mix</span><span class="val num">35<span class="unit">%</span></span><span class="meta">Mix · Max(CPU, Wasser)</span><div class="bar"><i style="inline-size:35%"></i></div></div>
+          <div class="node locked" data-id="k-pump"><span class="name">Pumpe fest</span><span class="val num">100<span class="unit">%</span></span><span class="meta">Fest · nicht temperaturgeführt</span><div class="bar"><i style="inline-size:100%"></i></div></div>
+        </div>
+
+        <div>
+          <div class="colhead"><span class="k">Aktoren</span><span class="rule"></span><span class="k">9</span></div>
+          <div class="node sel" data-id="a-cpu"><span class="name">CPU-Kühler</span><span class="val num" data-live="fCpu">780<span class="unit">rpm</span></span><span class="meta">PWM · Start 18 % · Stopp 12 %</span><div class="bar"><i style="inline-size:28%"></i></div></div>
+          <div class="node" data-id="a-front"><span class="name">Front 1–3</span><span class="val num">615<span class="unit">rpm</span></span><span class="meta">3 Lüfter · synchron</span><div class="bar"><i style="inline-size:25%"></i></div></div>
+          <div class="node" data-id="a-rear"><span class="name">Heck</span><span class="val num">700<span class="unit">rpm</span></span><span class="meta">PWM</span><div class="bar"><i style="inline-size:30%"></i></div></div>
+          <div class="node" data-id="a-rad"><span class="name">Radiator 1–2</span><span class="val num" data-live="fRad">842<span class="unit">rpm</span></span><span class="meta">2 Lüfter · synchron</span><div class="bar"><i style="inline-size:35%"></i></div></div>
+          <div class="node locked" data-id="a-pump"><span class="name">Pumpe</span><span class="val num">2 400<span class="unit">rpm</span></span><span class="meta">fest 100 %</span><div class="bar"><i style="inline-size:100%"></i></div></div>
+          <div class="node ro" data-id="a-gpu"><span class="name">GPU-Lüfter</span><span class="val num">0<span class="unit">rpm</span></span><span class="meta">Zero-RPM aktiv · unter 30 % nicht erreichbar</span><div class="bar locked"><i style="inline-size:0%"></i></div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="scopes">
+      <div class="scope">
+        <header><span class="k">Temperaturen</span><span style="color:var(--text-3)">300 s</span>
+          <div class="legend"><span><i style="background:var(--s-cpu)"></i>CPU</span><span><i style="background:var(--s-gpu)"></i>GPU</span><span><i style="background:var(--s-cool)"></i>VRM</span></div>
+        </header>
+        <div class="plot"><svg id="scopeT" viewBox="0 0 640 176" preserveAspectRatio="none" style="width:100%;height:176px" role="img" aria-label="Temperaturverlauf"></svg></div>
+      </div>
+      <div class="scope">
+        <header><span class="k">Drehzahlen</span><span style="color:var(--text-3)">300 s</span>
+          <div class="legend"><span><i style="background:var(--s-cpu)"></i>CPU</span><span><i style="background:var(--s-cool)"></i>Gehäuse</span><span><i style="background:var(--s-disk)"></i>Radiator</span></div>
+        </header>
+        <div class="plot"><svg id="scopeR" viewBox="0 0 640 176" preserveAspectRatio="none" style="width:100%;height:176px" role="img" aria-label="Drehzahlverlauf"></svg></div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<script>
+/* Wiring: sensor → curve → actuator */
+const WIRES = [
+  ["s-cpu", "k-cpu", 1], ["s-cpu", "k-case", 0], ["s-cpu", "k-rad", 0],
+  ["s-vrm", "k-case", 0], ["s-water", "k-rad", 0], ["s-gpu", null, 0],
+  ["k-cpu", "a-cpu", 1], ["k-case", "a-front", 0], ["k-case", "a-rear", 0],
+  ["k-rad", "a-rad", 0], ["k-pump", "a-pump", 0]
+];
+function drawWires() {
+  const svg = document.getElementById("wires"), flow = document.getElementById("flow");
+  const box = flow.getBoundingClientRect();
+  svg.setAttribute("viewBox", `0 0 ${box.width} ${box.height}`);
+  let out = "";
+  for (const [from, to, active] of WIRES) {
+    if (!to) continue;
+    const a = flow.querySelector(`[data-id="${from}"]`)?.getBoundingClientRect();
+    const b = flow.querySelector(`[data-id="${to}"]`)?.getBoundingClientRect();
+    if (!a || !b) continue;
+    const x1 = a.right - box.left, y1 = a.top - box.top + a.height / 2;
+    const x2 = b.left - box.left, y2 = b.top - box.top + b.height / 2;
+    const mx = x1 + (x2 - x1) / 2;
+    out += `<path d="M${x1} ${y1} C${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}"
+              fill="none" stroke="${active ? "var(--signal)" : "var(--line-2)"}"
+              stroke-width="${active ? 1.6 : 1}" ${active ? "" : 'stroke-dasharray="3 3"'} />
+            <circle cx="${x2}" cy="${y2}" r="2" fill="${active ? "var(--signal)" : "var(--line-2)"}"/>`;
+  }
+  svg.innerHTML = out;
+}
+addEventListener("resize", drawWires);
+
+/* Histories */
+let seed = 23;
+const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+const walk = (n, s, d, ns, mn, mx) => { const o = []; let v = s;
+  for (let i = 0; i < n; i++) { v += (rnd() - .5) * ns + Math.sin(i / 12) * d; v = Math.max(mn, Math.min(mx, v)); o.push(v); } return o; };
+const N = 150;
+const series = { cpu: walk(N, 46, .22, 1.5, 41, 57), gpu: walk(N, 38, .1, .7, 35, 44), vrm: walk(N, 51, .12, .9, 47, 56),
+                 fCpu: walk(N, 780, 3, 22, 700, 900), fCase: walk(N, 618, 1.6, 14, 560, 700), fRad: walk(N, 842, 2, 16, 780, 920) };
+
+function scope(id, cfg) {
+  const el = document.getElementById(id), w = 640, h = 176, padL = 34, padR = 52, padT = 8, padB = 16;
+  const iw = w - padL - padR, ih = h - padT - padB;
+  const y = v => padT + ih - ((v - cfg.lo) / (cfg.hi - cfg.lo)) * ih;
+  let g = `<rect x="${padL}" y="${padT}" width="${iw}" height="${ih}" fill="none" stroke="var(--line)"/>`;
+  for (let i = 1; i < 6; i++) { const x = padL + iw / 6 * i; g += `<line x1="${x}" x2="${x}" y1="${padT}" y2="${padT + ih}" stroke="var(--line)" stroke-dasharray="2 4"/>`; }
+  cfg.ticks.forEach(t => { g += `<line x1="${padL}" x2="${padL + iw}" y1="${y(t)}" y2="${y(t)}" stroke="var(--line)" stroke-dasharray="2 4"/>
+    <text x="${padL - 6}" y="${y(t) + 3.5}" fill="var(--text-3)" font-size="9.5" text-anchor="end">${t}</text>`; });
+  cfg.lines.forEach(l => {
+    const vals = series[l.key], sx = iw / (vals.length - 1);
+    const d = vals.map((v, i) => `${i ? "L" : "M"}${(padL + i * sx).toFixed(1)} ${y(v).toFixed(1)}`).join(" ");
+    g += `<path d="${d}" fill="none" stroke="${l.c}" stroke-width="1.5" vector-effect="non-scaling-stroke"/>
+          <text x="${padL + iw + 6}" y="${y(vals.at(-1)) + 3.5}" fill="var(--text-2)" font-size="10">${l.lab} ${vals.at(-1).toFixed(0)}</text>`;
+  });
+  g += `<text x="${padL}" y="${h - 3}" fill="var(--text-3)" font-size="9.5">-300 s</text>
+        <text x="${padL + iw}" y="${h - 3}" fill="var(--text-3)" font-size="9.5" text-anchor="end">jetzt</text>
+        <text x="${padL - 6}" y="${padT + 8}" fill="var(--text-3)" font-size="9" text-anchor="end">${cfg.unit}</text>`;
+  el.innerHTML = g;
+}
+const cfgT = { lo: 30, hi: 62, ticks: [30, 40, 50, 60], unit: "°C",
+  lines: [{ key: "cpu", c: "var(--s-cpu)", lab: "CPU" }, { key: "gpu", c: "var(--s-gpu)", lab: "GPU" }, { key: "vrm", c: "var(--s-cool)", lab: "VRM" }] };
+const cfgR = { lo: 400, hi: 1000, ticks: [400, 600, 800, 1000], unit: "rpm",
+  lines: [{ key: "fCpu", c: "var(--s-cpu)", lab: "CPU" }, { key: "fCase", c: "var(--s-cool)", lab: "GEH" }, { key: "fRad", c: "var(--s-disk)", lab: "RAD" }] };
+function redraw() { scope("scopeT", cfgT); scope("scopeR", cfgR); }
+redraw(); requestAnimationFrame(drawWires);
+
+const fmt = (v, d = 0) => v.toLocaleString("de-DE", { minimumFractionDigits: d, maximumFractionDigits: d });
+const live = {
+  cpuTemp: () => fmt(series.cpu.at(-1)) + '<span class="unit">°C</span>',
+  cpuTemp2: () => fmt(series.cpu.at(-1)),
+  gpuTemp: () => fmt(series.gpu.at(-1)) + '<span class="unit">°C</span>',
+  gpuTemp2: () => fmt(series.gpu.at(-1)),
+  vrm: () => fmt(series.vrm.at(-1)) + '<span class="unit">°C</span>',
+  vrm2: () => fmt(series.vrm.at(-1)),
+  fCpu: () => fmt(series.fCpu.at(-1)) + '<span class="unit">rpm</span>',
+  fRad: () => fmt(series.fRad.at(-1)) + '<span class="unit">rpm</span>',
+  noise: () => fmt(27 + rnd() * 2) + '<span class="unit">dB(A)</span>'
+};
+if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  setInterval(() => {
+    for (const k of Object.keys(series)) {
+      const step = { cpu: 1.3, gpu: .5, vrm: .7, fCpu: 18, fCase: 10, fRad: 12 }[k];
+      series[k].push(Math.max(0, series[k].at(-1) + (rnd() - .5) * step)); series[k].shift();
+    }
+    document.querySelectorAll("[data-live]").forEach(el => el.innerHTML = live[el.dataset.live]());
+    redraw();
+  }, 1000);
+}
+</script>
+</body>
+</html>

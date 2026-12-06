@@ -1,0 +1,34 @@
+%% Start, sleep, wake-up, stop of the service – embedded in overview.md, section 6.2
+sequenceDiagram
+    participant SCM as Service control (SCM)
+    participant D as hwcockpitd
+    participant H as Hardware backends
+    participant C as Configuration
+
+    SCM->>D: Start
+    D->>D: Hardening (DLL search paths), logging
+    D->>H: Open PawnIO, detect board and chips
+    D->>D: Check state/restore.json
+    alt File from the same boot (unclean end)
+        D->>H: restore() with the saved original state
+    else File missing or from an older boot
+        D->>H: Read and persist the original state
+    end
+    D->>C: Load, migrate, validate
+    alt Configuration valid
+        D->>H: Take over controls
+    else invalid
+        D->>D: Take over no controls, report the error
+    end
+    D->>D: Start IPC server and control loop
+    Note over SCM,D: Goal: first control in under 3 s (NF-008)
+
+    SCM->>D: Sleep (PBT_APMSUSPEND or suspend notification)
+    D->>H: restore() of all controls
+    SCM->>D: Wake-up (PBT_APMRESUMEAUTOMATIC)
+    D->>H: Re-detect, keep using the saved original state
+    D->>H: Re-apply the configuration (F-045)
+
+    SCM->>D: Stop or shutdown (preshutdown)
+    D->>H: restore() of all controls
+    D->>D: Delete state/restore.json

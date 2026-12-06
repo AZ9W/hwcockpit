@@ -1,0 +1,312 @@
+probe-load
+processor:      Intel(R) Core(TM) Ultra 7 155H (Intel, family 0x6, model 0xaa)
+
+what this probe does:
+  phases idle, all cores busy, memory read, memory copy, idle - 10 s each, after 1 s of settling
+  load on all cores (22 threads) and streams over 1024 MiB of memory, about 55 s in all
+  the processor heats up and the fans will spin up while it runs
+  it only reads counters: nothing is written to hardware
+  Ctrl+C stops it at any time; the load ends with the process
+it starts 5 s after the sources below are open
+telemetry:      8086:7d0d, meteor_lake - normal region 0x130670b2 at BAR0 0x62e8, fixed 0x130671b2 at 0x6000
+                PACKAGE_ENERGY: container at 0x610, PackageEnergy
+                VCCIA_ENERGY: container at 0x618, RegulatorEnergy16384
+                VCCGT_ENERGY: container at 0x620, RegulatorEnergy16384
+                TOTAL_READ_BANDWIDTH: container at 0x7e0, Bytes32
+                TOTAL_WRITE_BANDWIDTH: container at 0x7d8, Bytes32
+                IO_TOTAL_READ_BANDWIDTH: container at 0x688, Bytes
+                IO_TOTAL_WRITE_BANDWIDTH: container at 0x690, Bytes
+energy counter: package, MSR 0x611: 0.00006103515625 J a count
+energy counter: cores PP0, MSR 0x639: 0.00006103515625 J a count
+energy counter: graphics PP1, MSR 0x641: 0.00006103515625 J a count
+energy counter: DRAM, MSR 0x619: none on this processor
+energy counter: platform, MSR 0x64D: none on this processor
+                PACKAGE_POWER_SKU_UNIT 0x000a0e03: bits 12:8 = 14, 1/2^n J if laid out as MSR_RAPL_POWER_UNIT
+
+phase 1 of 5: idle - the probe runs nothing but its readings
+  each second: the probe's own GB/s read and written;
+  the telemetry's memory read and write in GB/s at 32 B a count;
+  MCHBAR's read and write CAS counts in millions a second;
+  the package's watts from the MSR, the telemetry and MCHBAR;
+  PP0 beside VCCIA and PP1 beside VCCGT in watts, the regulators at 1/16384 J
+              probe r w    telemetry r w            CAS r w   package MSR tel MCH      PP0 VCCIA      PP1 VCCGT
+   1 s     0.00    0.00    23.06    2.15      89.7      8.4   18.04  18.04  18.04   11.90  11.89    0.02   0.02
+   2 s     0.00    0.00    20.61    1.70      80.1      6.6   18.48  18.48  18.48   12.53  12.53    0.02   0.02
+   3 s     0.00    0.00    22.28    2.01      86.8      7.9   18.55  18.55  18.55   12.51  12.51    0.03   0.03
+   4 s     0.00    0.00    21.96    1.90      85.5      7.4   20.02  20.02  20.02   14.01  14.01    0.02   0.02
+   5 s     0.00    0.00    24.16    3.20      94.3     12.5   22.06  22.06  22.06   15.82  15.80    0.01   0.01
+   6 s     0.00    0.00    23.24    1.94      90.4      7.6   22.01  21.69  21.69   15.54  15.26    0.02   0.02
+   7 s     0.00    0.00    24.58    1.83      95.5      7.1   21.53  21.86  21.86   15.38  15.65    0.03   0.03
+   8 s     0.00    0.00    22.98    2.09      89.7      8.4   19.75  19.75  19.75   13.85  13.83    0.01   0.01
+   9 s     0.00    0.00    26.52    2.63     103.0     10.0   24.05  24.05  24.05   17.89  17.89    0.03   0.03
+  10 s     0.00    0.00    23.51    2.13      91.4      8.3   20.96  20.96  20.96   14.85  14.84    0.02   0.02
+
+  idle - over 10.00 s
+    bandwidth                                    counts/s          GB/s   x probe r   x probe w
+    the probe's own reads                             - M         0.000           -           -
+    the probe's own writes                            - M         0.000           -           -
+    telemetry TOTAL_READ_BANDWIDTH @ 32 B        727.79 M        23.289           -           -
+    telemetry TOTAL_READ_BANDWIDTH @ 64 B        727.79 M        46.578           -           -
+    telemetry TOTAL_WRITE_BANDWIDTH @ 32 B        67.44 M         2.158           -           -
+    telemetry TOTAL_WRITE_BANDWIDTH @ 64 B        67.44 M         4.316           -           -
+    MCHBAR PWM_RDCAS_COUNT @ 32 B                 90.62 M         2.900           -           -
+    MCHBAR PWM_RDCAS_COUNT @ 64 B                 90.62 M         5.800           -           -
+    MCHBAR PWM_WRCAS_COUNT @ 32 B                  8.41 M         0.269           -           -
+    MCHBAR PWM_WRCAS_COUNT @ 64 B                  8.41 M         0.539           -           -
+    MCHBAR PWM_TOTAL_REQCOUNT @ 32 B              99.04 M         3.169           -           -
+    MCHBAR PWM_TOTAL_REQCOUNT @ 64 B              99.04 M         6.338           -           -
+    telemetry IO_TOTAL_READ_BANDWIDTH @ 1 B      143.42 M         0.143           -           -
+    telemetry IO_TOTAL_WRITE_BANDWIDTH @ 1 B      19.43 M         0.019           -           -
+    power                                            W     ratio
+    package, MSR 0x611                          20.541 
+    package, telemetry (MSR unit)               20.541     1.000 x the MSR's package
+    package, MCHBAR 593Ch (MSR unit)            20.541     1.000 x the MSR's package
+    cores PP0, MSR 0x639                        14.425 
+    VCCIA regulator @ 1/16384 J                 14.417     0.999 x PP0
+    VCCIA regulator @ 10 nJ                      0.002     0.000 x PP0
+    graphics PP1, MSR 0x641                      0.021 
+    VCCGT regulator @ 1/16384 J                  0.021     1.000 x PP1
+    VCCGT regulator @ 10 nJ                      0.000     0.000 x PP1
+    DRAM, MSR 0x619                                  - 
+    platform, MSR 0x64D                              - 
+    telemetry heartbeat (XTAL): 38.399 MHz
+
+phase 2 of 5: all cores busy - 22 threads, each a tight integer loop
+  each second: the probe's own GB/s read and written;
+  the telemetry's memory read and write in GB/s at 32 B a count;
+  MCHBAR's read and write CAS counts in millions a second;
+  the package's watts from the MSR, the telemetry and MCHBAR;
+  PP0 beside VCCIA and PP1 beside VCCGT in watts, the regulators at 1/16384 J
+              probe r w    telemetry r w            CAS r w   package MSR tel MCH      PP0 VCCIA      PP1 VCCGT
+   1 s     0.00    0.00    18.41    1.16      71.6      4.5   55.67  55.67  55.67   52.32  52.31    0.03   0.03
+   2 s     0.00    0.00    18.40    1.17      71.5      4.6   52.41  52.41  52.41   49.05  49.05    0.04   0.04
+   3 s     0.00    0.00    16.47    0.86      64.0      3.4   48.82  48.82  48.82   45.60  45.60    0.02   0.02
+   4 s     0.00    0.00    17.79    1.21      68.9      4.8   53.62  53.62  53.62   49.86  49.86    0.06   0.06
+   5 s     0.00    0.00    15.35    0.78      59.2      3.0   30.87  30.87  30.87   27.68  27.68    0.04   0.04
+   6 s     0.00    0.00    15.67    0.68      60.6      2.6   30.14  30.14  30.14   26.89  26.89    0.02   0.02
+   7 s     0.00    0.00    21.53    1.71      83.3      6.7   27.85  27.85  27.85   24.03  24.03    0.02   0.02
+   8 s     0.00    0.00    16.48    0.84      63.8      3.3   27.91  27.84  27.91   24.61  24.59    0.05   0.05
+   9 s     0.00    0.00    15.38    0.78      59.3      3.0   28.37  28.44  28.37   25.31  25.32    0.02   0.02
+  10 s     0.00    0.00    15.17    0.83      58.5      3.2   30.25  30.25  30.25   27.29  27.29    0.02   0.02
+
+  all cores busy - over 10.01 s
+    bandwidth                                    counts/s          GB/s   x probe r   x probe w
+    the probe's own reads                             - M         0.000           -           -
+    the probe's own writes                            - M         0.000           -           -
+    telemetry TOTAL_READ_BANDWIDTH @ 32 B        533.06 M        17.058           -           -
+    telemetry TOTAL_READ_BANDWIDTH @ 64 B        533.06 M        34.116           -           -
+    telemetry TOTAL_WRITE_BANDWIDTH @ 32 B        31.24 M         1.000           -           -
+    telemetry TOTAL_WRITE_BANDWIDTH @ 64 B        31.24 M         2.000           -           -
+    MCHBAR PWM_RDCAS_COUNT @ 32 B                 66.06 M         2.114           -           -
+    MCHBAR PWM_RDCAS_COUNT @ 64 B                 66.06 M         4.228           -           -
+    MCHBAR PWM_WRCAS_COUNT @ 32 B                  3.90 M         0.125           -           -
+    MCHBAR PWM_WRCAS_COUNT @ 64 B                  3.90 M         0.250           -           -
+    MCHBAR PWM_TOTAL_REQCOUNT @ 32 B              69.95 M         2.238           -           -
+    MCHBAR PWM_TOTAL_REQCOUNT @ 64 B              69.95 M         4.477           -           -
+    telemetry IO_TOTAL_READ_BANDWIDTH @ 1 B      144.42 M         0.144           -           -
+    telemetry IO_TOTAL_WRITE_BANDWIDTH @ 1 B      18.32 M         0.018           -           -
+    power                                            W     ratio
+    package, MSR 0x611                          38.622 
+    package, telemetry (MSR unit)               38.622     1.000 x the MSR's package
+    package, MCHBAR 593Ch (MSR unit)            38.622     1.000 x the MSR's package
+    cores PP0, MSR 0x639                        35.295 
+    VCCIA regulator @ 1/16384 J                 35.293     1.000 x PP0
+    VCCIA regulator @ 10 nJ                      0.006     0.000 x PP0
+    graphics PP1, MSR 0x641                      0.032 
+    VCCGT regulator @ 1/16384 J                  0.032     1.000 x PP1
+    VCCGT regulator @ 10 nJ                      0.000     0.000 x PP1
+    DRAM, MSR 0x619                                  - 
+    platform, MSR 0x64D                              - 
+    telemetry heartbeat (XTAL): 38.398 MHz
+
+phase 3 of 5: memory read - 22 threads streaming reads over 1024 MiB
+  each second: the probe's own GB/s read and written;
+  the telemetry's memory read and write in GB/s at 32 B a count;
+  MCHBAR's read and write CAS counts in millions a second;
+  the package's watts from the MSR, the telemetry and MCHBAR;
+  PP0 beside VCCIA and PP1 beside VCCGT in watts, the regulators at 1/16384 J
+              probe r w    telemetry r w            CAS r w   package MSR tel MCH      PP0 VCCIA      PP1 VCCGT
+   1 s    82.69    0.00   181.51    0.87     708.9      3.4   28.58  28.93  28.58   19.83  20.10    0.02   0.02
+   2 s    83.13    0.00   181.11    0.87     706.7      3.4   29.54  29.54  29.54   20.73  20.72    0.03   0.03
+   3 s    81.40    0.00   180.81    1.15     706.0      4.5   30.06  29.76  29.76   21.19  20.94    0.04   0.04
+   4 s    81.32    0.00   180.44    1.18     704.3      4.6   27.87  28.17  28.17   19.10  19.32    0.03   0.03
+   5 s    77.35    0.00   172.93    1.04     674.6      4.0   29.80  29.80  29.80   21.19  21.17    0.03   0.03
+   6 s    83.01    0.00   182.77    0.98     713.3      3.8   27.38  27.38  27.38   18.49  18.48    0.05   0.05
+   7 s    82.44    0.00   182.22    0.98     710.6      3.8   29.74  29.74  29.74   20.88  20.85    0.04   0.04
+   8 s    83.17    0.00   181.46    1.00     708.2      3.9   28.41  28.41  28.41   19.63  19.62    0.02   0.02
+   9 s    82.59    0.00   182.35    0.97     711.7      3.8   28.96  28.96  28.96   20.13  20.13    0.03   0.03
+  10 s    82.33    0.00   180.57    1.05     704.4      4.1   28.83  28.83  28.83   20.01  20.01    0.02   0.02
+
+  memory read - over 10.01 s
+    bandwidth                                    counts/s          GB/s   x probe r   x probe w
+    the probe's own reads                             - M        81.942       1.000           -
+    the probe's own writes                            - M         0.000       0.000           -
+    telemetry TOTAL_READ_BANDWIDTH @ 32 B       5644.23 M       180.615       2.204           -
+    telemetry TOTAL_READ_BANDWIDTH @ 64 B       5644.23 M       361.231       4.408           -
+    telemetry TOTAL_WRITE_BANDWIDTH @ 32 B        31.50 M         1.008       0.012           -
+    telemetry TOTAL_WRITE_BANDWIDTH @ 64 B        31.50 M         2.016       0.025           -
+    MCHBAR PWM_RDCAS_COUNT @ 32 B                704.86 M        22.556       0.275           -
+    MCHBAR PWM_RDCAS_COUNT @ 64 B                704.86 M        45.111       0.551           -
+    MCHBAR PWM_WRCAS_COUNT @ 32 B                  3.92 M         0.125       0.002           -
+    MCHBAR PWM_WRCAS_COUNT @ 64 B                  3.92 M         0.251       0.003           -
+    MCHBAR PWM_TOTAL_REQCOUNT @ 32 B             708.80 M        22.681       0.277           -
+    MCHBAR PWM_TOTAL_REQCOUNT @ 64 B             708.80 M        45.363       0.554           -
+    telemetry IO_TOTAL_READ_BANDWIDTH @ 1 B      142.57 M         0.143       0.002           -
+    telemetry IO_TOTAL_WRITE_BANDWIDTH @ 1 B      18.33 M         0.018       0.000           -
+    power                                            W     ratio
+    package, MSR 0x611                          28.917 
+    package, telemetry (MSR unit)               28.953     1.001 x the MSR's package
+    package, MCHBAR 593Ch (MSR unit)            28.917     1.000 x the MSR's package
+    cores PP0, MSR 0x639                        20.117 
+    VCCIA regulator @ 1/16384 J                 20.134     1.001 x PP0
+    VCCIA regulator @ 10 nJ                      0.003     0.000 x PP0
+    graphics PP1, MSR 0x641                      0.031 
+    VCCGT regulator @ 1/16384 J                  0.031     1.000 x PP1
+    VCCGT regulator @ 10 nJ                      0.000     0.000 x PP1
+    DRAM, MSR 0x619                                  - 
+    platform, MSR 0x64D                              - 
+    telemetry heartbeat (XTAL): 38.402 MHz
+
+phase 4 of 5: memory copy - 22 threads copying the first half of 1024 MiB onto the second
+  each second: the probe's own GB/s read and written;
+  the telemetry's memory read and write in GB/s at 32 B a count;
+  MCHBAR's read and write CAS counts in millions a second;
+  the package's watts from the MSR, the telemetry and MCHBAR;
+  PP0 beside VCCIA and PP1 beside VCCGT in watts, the regulators at 1/16384 J
+              probe r w    telemetry r w            CAS r w   package MSR tel MCH      PP0 VCCIA      PP1 VCCGT
+   1 s    31.34   31.34    92.20   63.37     359.8    247.7   28.22  28.37  28.12   20.39  20.32    0.03   0.03
+   2 s    31.35   31.35    92.10   63.44     358.8    247.7   28.17  28.28  28.28   20.53  20.57    0.02   0.02
+   3 s    31.54   31.54    91.67   63.62     357.6    248.6   28.46  28.46  28.46   20.79  20.77    0.02   0.02
+   4 s    31.38   31.38    92.38   63.57     360.2    248.3   32.65  32.65  32.65   25.06  25.06    0.04   0.04
+   5 s    31.12   31.12    92.63   63.26     360.9    247.0   29.80  29.80  29.80   22.07  22.05    0.03   0.03
+   6 s    31.44   31.44    91.93   63.45     358.7    248.0   28.91  28.91  28.91   21.28  21.25    0.04   0.04
+   7 s    31.33   31.33    92.17   63.48     359.2    247.8   32.41  32.41  32.41   24.83  24.83    0.03   0.03
+   8 s    31.26   31.26    92.60   63.39     360.6    247.3   29.60  29.60  29.60   21.92  21.91    0.04   0.04
+   9 s    31.14   31.14    92.06   63.15     359.2    246.8   30.31  30.31  30.31   22.73  22.73    0.05   0.05
+  10 s    31.45   31.45    92.33   63.62     360.1    248.5   29.03  29.03  29.03   21.41  21.41    0.03   0.03
+
+  memory copy - over 10.01 s
+    bandwidth                                    counts/s          GB/s   x probe r   x probe w
+    the probe's own reads                             - M        31.336       1.000       1.000
+    the probe's own writes                            - M        31.336       1.000       1.000
+    telemetry TOTAL_READ_BANDWIDTH @ 32 B       2881.47 M        92.207       2.943       2.943
+    telemetry TOTAL_READ_BANDWIDTH @ 64 B       2881.47 M       184.414       5.885       5.885
+    telemetry TOTAL_WRITE_BANDWIDTH @ 32 B      1982.37 M        63.436       2.024       2.024
+    telemetry TOTAL_WRITE_BANDWIDTH @ 64 B      1982.37 M       126.872       4.049       4.049
+    MCHBAR PWM_RDCAS_COUNT @ 32 B                359.52 M        11.505       0.367       0.367
+    MCHBAR PWM_RDCAS_COUNT @ 64 B                359.52 M        23.009       0.734       0.734
+    MCHBAR PWM_WRCAS_COUNT @ 32 B                247.78 M         7.929       0.253       0.253
+    MCHBAR PWM_WRCAS_COUNT @ 64 B                247.78 M        15.858       0.506       0.506
+    MCHBAR PWM_TOTAL_REQCOUNT @ 32 B             607.29 M        19.433       0.620       0.620
+    MCHBAR PWM_TOTAL_REQCOUNT @ 64 B             607.29 M        38.867       1.240       1.240
+    telemetry IO_TOTAL_READ_BANDWIDTH @ 1 B      142.61 M         0.143       0.005       0.005
+    telemetry IO_TOTAL_WRITE_BANDWIDTH @ 1 B      17.29 M         0.017       0.001       0.001
+    power                                            W     ratio
+    package, MSR 0x611                          29.760 
+    package, telemetry (MSR unit)               29.785     1.001 x the MSR's package
+    package, MCHBAR 593Ch (MSR unit)            29.760     1.000 x the MSR's package
+    cores PP0, MSR 0x639                        22.106 
+    VCCIA regulator @ 1/16384 J                 22.095     1.000 x PP0
+    VCCIA regulator @ 10 nJ                      0.004     0.000 x PP0
+    graphics PP1, MSR 0x641                      0.035 
+    VCCGT regulator @ 1/16384 J                  0.035     1.000 x PP1
+    VCCGT regulator @ 10 nJ                      0.000     0.000 x PP1
+    DRAM, MSR 0x619                                  - 
+    platform, MSR 0x64D                              - 
+    telemetry heartbeat (XTAL): 38.402 MHz
+
+phase 5 of 5: idle - the probe runs nothing but its readings
+  each second: the probe's own GB/s read and written;
+  the telemetry's memory read and write in GB/s at 32 B a count;
+  MCHBAR's read and write CAS counts in millions a second;
+  the package's watts from the MSR, the telemetry and MCHBAR;
+  PP0 beside VCCIA and PP1 beside VCCGT in watts, the regulators at 1/16384 J
+              probe r w    telemetry r w            CAS r w   package MSR tel MCH      PP0 VCCIA      PP1 VCCGT
+   1 s     0.00    0.00    25.66    3.00      99.3     11.7   29.66  29.66  29.66   23.54  23.52    0.02   0.02
+   2 s     0.00    0.00    33.11    6.66     128.6     26.0   35.55  35.55  35.55   29.42  29.41    0.01   0.01
+   3 s     0.00    0.00    36.75    5.96     142.8     23.3   31.44  31.44  31.44   25.19  25.19    0.02   0.02
+   4 s     0.00    0.00    33.49    4.51     130.1     17.6   28.73  28.73  28.73   22.19  22.17    0.02   0.02
+   5 s     0.00    0.00    31.87    5.62     123.7     21.9   29.12  29.12  29.12   22.53  22.51    0.02   0.02
+   6 s     0.00    0.00    28.21    4.22     109.5     16.5   28.26  28.26  28.26   21.73  21.73    0.03   0.03
+   7 s     0.00    0.00    27.22    3.49     105.4     13.6   29.90  29.90  29.90   23.27  23.25    0.02   0.02
+   8 s     0.00    0.00    26.46    4.19     102.6     16.4   29.68  29.68  29.68   23.08  23.06    0.01   0.01
+   9 s     0.00    0.00    27.03    4.05     104.8     15.8   29.22  29.22  29.22   22.82  22.80    0.03   0.03
+  10 s     0.00    0.00    19.97    2.65      77.3     10.3   23.05  23.05  23.05   16.85  16.85    0.01   0.01
+
+  idle - over 10.00 s
+    bandwidth                                    counts/s          GB/s   x probe r   x probe w
+    the probe's own reads                             - M         0.000           -           -
+    the probe's own writes                            - M         0.000           -           -
+    telemetry TOTAL_READ_BANDWIDTH @ 32 B        905.56 M        28.978           -           -
+    telemetry TOTAL_READ_BANDWIDTH @ 64 B        905.56 M        57.956           -           -
+    telemetry TOTAL_WRITE_BANDWIDTH @ 32 B       138.60 M         4.435           -           -
+    telemetry TOTAL_WRITE_BANDWIDTH @ 64 B       138.60 M         8.870           -           -
+    MCHBAR PWM_RDCAS_COUNT @ 32 B                112.40 M         3.597           -           -
+    MCHBAR PWM_RDCAS_COUNT @ 64 B                112.40 M         7.194           -           -
+    MCHBAR PWM_WRCAS_COUNT @ 32 B                 17.30 M         0.554           -           -
+    MCHBAR PWM_WRCAS_COUNT @ 64 B                 17.30 M         1.107           -           -
+    MCHBAR PWM_TOTAL_REQCOUNT @ 32 B             129.70 M         4.150           -           -
+    MCHBAR PWM_TOTAL_REQCOUNT @ 64 B             129.70 M         8.301           -           -
+    telemetry IO_TOTAL_READ_BANDWIDTH @ 1 B      145.39 M         0.145           -           -
+    telemetry IO_TOTAL_WRITE_BANDWIDTH @ 1 B      19.81 M         0.020           -           -
+    power                                            W     ratio
+    package, MSR 0x611                          29.460 
+    package, telemetry (MSR unit)               29.460     1.000 x the MSR's package
+    package, MCHBAR 593Ch (MSR unit)            29.460     1.000 x the MSR's package
+    cores PP0, MSR 0x639                        23.062 
+    VCCIA regulator @ 1/16384 J                 23.051     1.000 x PP0
+    VCCIA regulator @ 10 nJ                      0.004     0.000 x PP0
+    graphics PP1, MSR 0x641                      0.019 
+    VCCGT regulator @ 1/16384 J                  0.019     1.000 x PP1
+    VCCGT regulator @ 10 nJ                      0.000     0.000 x PP1
+    DRAM, MSR 0x619                                  - 
+    platform, MSR 0x64D                              - 
+    telemetry heartbeat (XTAL): 38.399 MHz
+
+what the run says
+  each load phase's counter has the mean of the two idle phases taken off before
+  it is set beside the probe's own traffic; other programs add to every counter,
+  so the probe's figure is a lower bound of what the memory saw
+
+  memory read, in the read phase - the probe read 81.942 GB/s:
+    telemetry TOTAL_READ_BANDWIDTH @ 32 B:   1.885 x the probe's reads (+88.5 %) - does not fit (0.85 to 1.2)
+    telemetry TOTAL_READ_BANDWIDTH @ 64 B:   3.770 x the probe's reads (+277.0 %) - does not fit (0.85 to 1.2)
+    MCHBAR PWM_RDCAS_COUNT @ 32 B:           0.236 x the probe's reads (-76.4 %) - does not fit (0.85 to 1.2)
+    MCHBAR PWM_RDCAS_COUNT @ 64 B:           0.471 x the probe's reads (-52.9 %) - does not fit (0.85 to 1.2)
+    MCHBAR PWM_TOTAL_REQCOUNT @ 32 B:        0.232 x the probe's reads (-76.8 %) - does not fit (0.85 to 1.2)
+    MCHBAR PWM_TOTAL_REQCOUNT @ 64 B:        0.464 x the probe's reads (-53.6 %) - does not fit (0.85 to 1.2)
+    (MCHBAR's counters are read at the offsets the register document's contents
+    name; whether they count both memory controllers or one is not said there)
+    in the copy phase, TOTAL_READ_BANDWIDTH @ 32 B is 2.109 x the probe's reads:
+    near 1, the copy's stores did not read their lines first; near 2, each
+    written line was read before it was written
+
+  memory write, in the copy phase - the probe wrote 31.336 GB/s:
+    telemetry TOTAL_WRITE_BANDWIDTH @ 32 B:  1.919 x the probe's writes (+91.9 %) - does not fit (0.85 to 1.2)
+    telemetry TOTAL_WRITE_BANDWIDTH @ 64 B:  3.838 x the probe's writes (+283.8 %) - does not fit (0.85 to 1.2)
+    MCHBAR PWM_WRCAS_COUNT @ 32 B:           0.240 x the probe's writes (-76.0 %) - does not fit (0.85 to 1.2)
+    MCHBAR PWM_WRCAS_COUNT @ 64 B:           0.480 x the probe's writes (-52.0 %) - does not fit (0.85 to 1.2)
+
+  the package's power against the MSR's, phase by phase:
+    telemetry PACKAGE_ENERGY (MSR unit)      1.000, 1.000, 1.001, 1.001, 1.000 x - fits in every phase (0.95 to 1.05)
+    MCHBAR PACKAGE_ENERGY_STATUS (MSR unit)  1.000, 1.000, 1.000, 1.000, 1.000 x - fits in every phase (0.95 to 1.05)
+
+  the IA regulator against the cores' PP0, in the cores phase:
+    VCCIA @ 1/16384 J:                       1.000 x PP0 (-0.0 %) - fits (0.67 to 1.5)
+      its rise above idle @ 1/16384 J:       1.000 x PP0's rise (+0.0 %) - fits (0.67 to 1.5)
+    VCCIA @ 10 nJ:                           0.000 x PP0 (-100.0 %) - does not fit (0.67 to 1.5)
+      its rise above idle @ 10 nJ:           0.000 x PP0's rise (-100.0 %) - does not fit (0.67 to 1.5)
+
+  the GT regulator against the graphics' PP1, at idle - the probe puts no
+  load on the graphics, so this judges small figures:
+    VCCGT @ 1/16384 J:                       1.000 x PP1 (-0.0 %) - fits (0.67 to 1.5)
+    VCCGT @ 10 nJ:                           0.000 x PP1 (-100.0 %) - does not fit (0.67 to 1.5)
+
+  telemetry heartbeat: 38.399 MHz at idle (Meteor Lake's transform divides by 38.4 MHz)
+
+in short
+  fits:                telemetry PACKAGE_ENERGY (MSR unit); MCHBAR PACKAGE_ENERGY_STATUS (MSR unit); VCCIA at 1/16384 J a count; VCCGT at 1/16384 J a count
+  fits at no scale:    telemetry TOTAL_READ_BANDWIDTH; MCHBAR PWM_RDCAS_COUNT; MCHBAR PWM_TOTAL_REQCOUNT; telemetry TOTAL_WRITE_BANDWIDTH; MCHBAR PWM_WRCAS_COUNT
+  not judged:          none
+
+nothing was written

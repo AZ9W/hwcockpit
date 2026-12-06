@@ -1,0 +1,13 @@
+{
+          "schema_version": 1, "revision": 2,
+          "general": { "cycle_ms": 1000, "history_minutes": 60 },
+          "curves": [
+            { "id": "cpu-trigger", "name": "CPU", "type": "trigger",
+              "sensor": "cpu/0/temp/package",
+              "idle_celsius": 45, "load_celsius": 65,
+              "idle_percent": 25, "load_percent": 80, "hold_s": 20 },
+            { "id": "second-fan", "name": "Zweiter", "type": "sync",
+              "control": "lpc/nct6798d/control/2",
+              "offset": { "kind": "proportional", "factor": 0.9 } }
+          ]
+        }

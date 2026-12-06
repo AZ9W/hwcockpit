@@ -1,0 +1,1339 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Config",
+  "description": "Complete control configuration of one machine.",
+  "type": "object",
+  "properties": {
+    "active_profile": {
+      "description": "Which profile is in force.\n\nOptional, and absent means that nothing is being regulated - the state\na machine is in before anybody has set anything up. It is not the same\nas a profile in which every control is on automatic, although the fans\nend up in the same place: one is a choice, the other is silence.",
+      "type": [
+        "string",
+        "null"
+      ]
+    },
+    "api_clients": {
+      "description": "The programs allowed to deliver sensors of their own (F-025,\nADR-0214).\n\nOptional in the same way. Changed by whoever may operate, as\n`api.consents.decide` does: allowing a program is what operating the\nmachine includes, and nothing a program delivers can reach the\nemergency rule (`security-model.md`).",
+      "type": "array",
+      "items": {
+        "$ref": "#/$defs/ApiClient"
+      }
+    },
+    "board": {
+      "description": "The board the file was exported from, as its firmware names it\n(ADR-0228).\n\nOnly in an exported file: the window writes it when it exports, from\nwhat the service keeps of this machine's board, and the service\ncompares it with this machine's when the file is imported - a\nconfiguration from another board puts its curves on headers that may\nbe wired to something else here, so the import asks first. The\nservice never stores it in its own `config.json`; this machine's\nboard is kept in `state\\places.json` with the places of the devices.",
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Board"
+        },
+        {
+          "type": "null"
+        }
+      ]
+    },
+    "controls": {
+      "description": "What is stored about each control, by control identifier (F-005).\n\nShared across profiles: the minimum a fan needs to turn is a property\nof that fan, not of the mood somebody is in today.",
+      "type": "object",
+      "additionalProperties": {
+        "$ref": "#/$defs/ControlConfig"
+      },
+      "default": {}
+    },
+    "curves": {
+      "description": "Every curve, each naming the profile it belongs to (F-010 to F-016,\nADR-0193), whether or not an output follows it.",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/CurveDef"
+      }
+    },
+    "general": {
+      "description": "Settings that apply to the control loop as a whole.",
+      "$ref": "#/$defs/General"
+    },
+    "profiles": {
+      "description": "The profiles (F-042).",
+      "type": "array",
+      "default": [],
+      "items": {
+        "$ref": "#/$defs/Profile"
+      }
+    },
+    "revision": {
+      "description": "Counter that increases with every stored change.\n\nClients send it along when writing; if it differs, the service rejects\nthe change instead of overwriting someone else's (`ipc.md`).",
+      "type": "integer",
+      "format": "uint64",
+      "minimum": 0
+    },
+    "safety": {
+      "description": "What somebody has set about the safeguards (ADR-0142): the emergency\nrule's thresholds, for the machine and not for a profile.\n\nOptional in the same way. Changing it takes the right to manage\n(`ipc.md`, `config.put`).",
+      "$ref": "#/$defs/Safety"
+    },
+    "schema_version": {
+      "description": "Version of the file format, see [`CURRENT_SCHEMA_VERSION`].",
+      "type": "integer",
+      "format": "uint32",
+      "minimum": 0
+    },
+    "security": {
+      "description": "Who may operate besides the administrators (ADR-0006).\n\nOptional in the same way, and changing it takes the right to manage\nas well: a caller who may operate must not hand the right on.",
+      "$ref": "#/$defs/Security"
+    },
+    "sensors": {
+      "description": "Sensors computed from other sensors (ADR-0022).\n\nOptional, like `log_level`: a file from before there were any simply\ndoes not have the section, and one without any does not write it.",
+      "$ref": "#/$defs/Sensors"
+    }
+  },
+  "additionalProperties": false,
+  "required": [
+    "schema_version",
+    "revision",
+    "general"
+  ],
+  "$defs": {
+    "ApiClient": {
+      "description": "One program allowed to deliver sensors.",
+      "type": "object",
+      "properties": {
+        "account": {
+          "description": "The account the program runs under, by its SID as text, as the\noperators in `security` are: a SID stays when an account is renamed.\nThe window shows the account's name.",
+          "type": "string"
+        },
+        "id": {
+          "description": "The program's identifier, as it named itself - `wasser-bruecke`: the\nmiddle of its sensors' identifiers, `ext/wasser-bruecke/<sensor>`.\nLower case letters, digits and `-`, at most [`MAX_EXTERNAL_ID`]\ncharacters ([`is_external_id`]); one program per identifier, whatever\nthe account, so that two programs never stand under one name.",
+          "type": "string"
+        },
+        "name": {
+          "description": "The name the program gave itself, as the window shows it -\n`Wasser-Brücke`.",
+          "type": "string"
+        },
+        "sensors": {
+          "description": "The sensors it was allowed to deliver, in the order it named them.",
+          "type": "array",
+          "default": [],
+          "items": {
+            "$ref": "#/$defs/ExternalSensor"
+          }
+        },
+        "validity_s": {
+          "description": "How long a value counts after it came, in seconds, between\n[`MIN_VALIDITY_S`] and [`MAX_VALIDITY_S`]; [`DEFAULT_VALIDITY_S`] where\nthe file does not say. Past it the sensor has no reading, and an\noutput following it goes to its error behaviour (ADR-0025).",
+          "type": "integer",
+          "format": "uint32",
+          "default": 30,
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "account"
+      ]
+    },
+    "Board": {
+      "description": "A mainboard as its firmware names it: maker and product (ADR-0159;\nADR-0228).",
+      "type": "object",
+      "properties": {
+        "maker": {
+          "description": "The maker; empty where the firmware names none.",
+          "type": "string",
+          "default": ""
+        },
+        "product": {
+          "description": "The product; likewise.",
+          "type": "string",
+          "default": ""
+        }
+      },
+      "additionalProperties": false
+    },
+    "Calibration": {
+      "description": "What a fan was measured to do (F-004).\n\nThe shape of `data-model.md`, section 3: the two duties at which it\nstarts and gives up, the speeds at either end, and the measured curve\nbetween them.",
+      "type": "object",
+      "properties": {
+        "rpm_max": {
+          "description": "Speed at full duty.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "rpm_min": {
+          "description": "Speed at the lowest duty at which it still turned.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "start": {
+          "description": "Lowest duty that gets the fan turning from standstill, in percent.",
+          "type": "number",
+          "format": "float"
+        },
+        "stop": {
+          "description": "Duty at which a turning fan gives up, in percent.\n\nLower than `start` on essentially every fan - that difference is the\nfan's own hysteresis, and it is why both numbers are measured.",
+          "type": "number",
+          "format": "float"
+        },
+        "table": {
+          "description": "Duty and speed at each measured point, from low to high.\n\nWritten as pairs - `[40, 900]` - so the file stays readable when a fan\nhas twenty of them.",
+          "type": "array",
+          "items": {
+            "type": "array",
+            "maxItems": 2,
+            "minItems": 2,
+            "prefixItems": [
+              {
+                "type": "number",
+                "format": "float"
+              },
+              {
+                "type": "integer",
+                "format": "uint32",
+                "minimum": 0
+              }
+            ]
+          }
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "start",
+        "stop",
+        "rpm_min",
+        "rpm_max",
+        "table"
+      ]
+    },
+    "ControlConfig": {
+      "description": "Everything stored about one control, addressed by its identifier.",
+      "type": "object",
+      "properties": {
+        "calibration": {
+          "description": "What this fan was measured to do (F-004).\n\nAbsent until somebody has measured it, and that is not a detail: it is\nwhat decides whether a curve may work in rpm at all (F-017). Nothing\nhere can be looked up - start duty, stop duty and the speeds between\nbelong to one fan in one machine with one cable. A document in which\na curve in rpm drives a control without one is refused (`validate.rs`).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Calibration"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "name": {
+          "description": "A name given by the user, in place of the one the hardware reports.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "on_error": {
+          "description": "What the fan does when its curve has no valid reading (ADR-0025).\n\nAbsent is the board's own control, the default: the fan goes\nback to the hardware until the reading returns. A fixed duty is above\nnought, at most a hundred and not below `params.minimum`; anything\nelse is refused at `controls[<id>].on_error.fixed` (`validate.rs`). A\npump runs at full whatever this says (ADR-0019).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/OnError"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "paired_sensor": {
+          "description": "Speed sensor that belongs to this control (F-003).\n\nStored rather than applied: the interface shows the fan of a control\nbeside its duty. The loop does not need it. A successful calibration\nsets it to the sensor it measured by.",
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "params": {
+          "description": "How the duty of the curve is shaped before it is written.",
+          "$ref": "#/$defs/ControlParams",
+          "default": {}
+        },
+        "pump_ruled_out": {
+          "description": "Whether somebody has said that no pump hangs on this header\n(ADR-0066).\n\nThe protection of ADR-0019 hangs entirely on [`role`](Self::role), and\na header says nothing about what is plugged into it: a mainboard\nconnector reports that it can output nought, which is true of the chip\nand says nothing about the AIO pump on the other end. A pump nobody\ngave the role to could therefore be calibrated - and calibration drives\nan output down until it stops, by design and while nobody watches. It\nis the one path on which a pump stands still without anybody wanting it\nto.\n\nSo calibration asks for this first. `Some(true)` is somebody having\nanswered \"no pump here\"; absent is nobody having been asked, and then\nthe answer is no. `Some(false)` is the same refusal said out loud - a\nheader somebody marked as a pump belongs in [`role`](Self::role), and\nthe validation says so.\n\n**A fact and not a permission**, which is why it is not called\n`calibration_allowed`: what was recorded is what somebody knows about\ntheir case, and a later decision about 0 % can rest on the same\nsentence without the name having to be rewritten.\n\nCurves are untouched by this. A curve point at 0 % is something a\nperson typed on a page that shows what follows from it; the difference\nis who chose the value (ADR-0066).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "role": {
+          "description": "What the fan does in the case, as the person who heard it said\n(ADR-0018).\n\nThe hardware cannot tell: a header is numbered, not labelled \"CPU\".\nAbsent is no role at all, not a guess. The setup decides by it which\ncurve a fan follows. One role is more than a label: a pump never\nstands still and is never calibrated, whatever else is stored\n(ADR-0019).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/FanRole"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "zero_rpm_allowed": {
+          "description": "Whether this control may stand still at 0 % (F-031, F-032).\n\nThree values, and each of them is a different sentence. `true` and\n`false` are decisions somebody made. Absent is not a decision at all,\nand then the hardware answers: on a mainboard header nought is off, on\na graphics card zero RPM is a feature that is switched on. Storing a\ndefault here instead would turn the hardware's answer into a decision\nnobody made (`security-model.md`, 2.3).",
+          "type": [
+            "boolean",
+            "null"
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "ControlParams": {
+      "description": "The parameters of F-005, in the order the loop applies them.\n\nEvery one of them is optional in the file and absent means \"do nothing\",\nwhich is the same rule the engine follows: a control nobody has configured\nfollows its curve exactly.",
+      "type": "object",
+      "properties": {
+        "hold_s": {
+          "description": "How long a fan stays started or stopped before it may change again,\nin seconds (ADR-0205): [`crate::CONTROL_HOLD_S`] where it is absent.\n\nWithout it a fan whose curve sits on its stop threshold starts and\nstops every second. Nought switches it off for this output.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "float"
+        },
+        "minimum": {
+          "description": "Duty the control never goes below while running.\n\nRaised to the hardware minimum when the two disagree: a chip that\ncannot drive below thirty percent is not argued with.",
+          "type": "number",
+          "format": "float"
+        },
+        "offset": {
+          "description": "Added to whatever the curve says.",
+          "type": "number",
+          "format": "float"
+        },
+        "start": {
+          "description": "Duty needed to get the fan turning from standstill.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "float"
+        },
+        "step_down": {
+          "description": "Largest decrease per **second**, if the fall is to be limited.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "float"
+        },
+        "step_up": {
+          "description": "Largest increase per **second**, if the rise is to be limited.\n\nPer second and not per pass of the control loop. A pass is not a unit:\nits length is `general.cycle_ms`, and the loop waits that *after* doing\nits work, so the same number meant a different ramp on every machine\nand even on the same one under load (ADR-0060). No file\nis converted: the unit changed before any release, and the schema\nstayed at version 1 ([`crate::CURRENT_SCHEMA_VERSION`]).",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "float"
+        },
+        "stop": {
+          "description": "Duty below which the fan is stopped instead of run.",
+          "type": [
+            "number",
+            "null"
+          ],
+          "format": "float"
+        }
+      },
+      "additionalProperties": false
+    },
+    "CurveDef": {
+      "description": "A stored curve.\n\nThe kind is the `type` field, and every kind carries its own `id`, `name`\nand `profile` so that the file reads the way it is documented:\n`{\"type\": \"graph\", \"id\": \"cpu-graph\", \"name\": \"CPU\", \"profile\": \"leise\", …}`.\n\n**Every curve belongs to exactly one profile** (ADR-0193): the profile's\noutputs follow it, a mix of the same profile may take it, and no other\nprofile sees it. A profile copied takes copies of its curves along, so\nchanging one never changes another. [`crate::check`] holds a file to that.",
+      "oneOf": [
+        {
+          "description": "Freely placed points with straight lines between them (F-011).",
+          "type": "object",
+          "properties": {
+            "hysteresis": {
+              "description": "How far the temperature must move before the duty follows.",
+              "$ref": "#/$defs/Hysteresis",
+              "default": {
+                "celsius": 0.0,
+                "ignore_at_limits": true
+              }
+            },
+            "id": {
+              "description": "Stable identifier, referred to by profiles and mix curves.",
+              "type": "string"
+            },
+            "name": {
+              "description": "What it is called on screen.",
+              "type": "string"
+            },
+            "output": {
+              "description": "What the numbers above mean: percent or rpm (F-017).",
+              "$ref": "#/$defs/Output"
+            },
+            "points": {
+              "description": "The points, in any order; the engine sorts them by temperature.",
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/Point"
+              }
+            },
+            "profile": {
+              "description": "The profile it belongs to (ADR-0193): see [`CurveDef::profile`].",
+              "type": "string",
+              "default": ""
+            },
+            "sensor": {
+              "description": "Sensor this curve follows.",
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "const": "graph"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "id",
+            "name",
+            "sensor",
+            "points"
+          ]
+        },
+        {
+          "description": "A straight line between two temperatures (F-010).",
+          "type": "object",
+          "properties": {
+            "hysteresis": {
+              "description": "How far the temperature must move before the duty follows.",
+              "$ref": "#/$defs/Hysteresis",
+              "default": {
+                "celsius": 0.0,
+                "ignore_at_limits": true
+              }
+            },
+            "id": {
+              "description": "Stable identifier.",
+              "type": "string"
+            },
+            "max_celsius": {
+              "description": "Temperature at or above which the duty is `max_percent`.",
+              "type": "number",
+              "format": "float"
+            },
+            "max_percent": {
+              "description": "Duty at the warm end.",
+              "type": "number",
+              "format": "float"
+            },
+            "min_celsius": {
+              "description": "Temperature at or below which the duty is `min_percent`.",
+              "type": "number",
+              "format": "float"
+            },
+            "min_percent": {
+              "description": "Duty at the cold end.",
+              "type": "number",
+              "format": "float"
+            },
+            "name": {
+              "description": "What it is called on screen.",
+              "type": "string"
+            },
+            "output": {
+              "description": "What the numbers above mean: percent or rpm (F-017).",
+              "$ref": "#/$defs/Output"
+            },
+            "profile": {
+              "description": "The profile it belongs to (ADR-0193): see [`CurveDef::profile`].",
+              "type": "string",
+              "default": ""
+            },
+            "sensor": {
+              "description": "Sensor this curve follows.",
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "const": "linear"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "id",
+            "name",
+            "sensor",
+            "min_celsius",
+            "max_celsius",
+            "min_percent",
+            "max_percent"
+          ]
+        },
+        {
+          "description": "A fixed duty, whatever the sensors say (F-014).",
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "Stable identifier.",
+              "type": "string"
+            },
+            "name": {
+              "description": "What it is called on screen.",
+              "type": "string"
+            },
+            "output": {
+              "description": "What the numbers above mean: percent or rpm (F-017).",
+              "$ref": "#/$defs/Output"
+            },
+            "percent": {
+              "description": "The duty to hold.",
+              "type": "number",
+              "format": "float"
+            },
+            "profile": {
+              "description": "The profile it belongs to (ADR-0193): see [`CurveDef::profile`].",
+              "type": "string",
+              "default": ""
+            },
+            "type": {
+              "type": "string",
+              "const": "flat"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "id",
+            "name",
+            "percent"
+          ]
+        },
+        {
+          "description": "Two duties with a gap between them (F-013).",
+          "type": "object",
+          "properties": {
+            "hold_s": {
+              "description": "How long the load duty is kept before it may fall back, in\nseconds.\n\nSeconds here and cycles in the engine: a person thinks in seconds\nand a curve has no clock, so the conversion happens where the\ncycle length is known (`hwcockpit_engine::plan`).",
+              "type": "number",
+              "format": "float",
+              "default": 0.0
+            },
+            "id": {
+              "description": "Stable identifier.",
+              "type": "string"
+            },
+            "idle_celsius": {
+              "description": "At or below this temperature the curve asks for `idle_percent`.",
+              "type": "number",
+              "format": "float"
+            },
+            "idle_percent": {
+              "description": "The quiet duty.",
+              "type": "number",
+              "format": "float"
+            },
+            "load_celsius": {
+              "description": "At or above this temperature it asks for `load_percent`.",
+              "type": "number",
+              "format": "float"
+            },
+            "load_percent": {
+              "description": "The duty under load.",
+              "type": "number",
+              "format": "float"
+            },
+            "name": {
+              "description": "What it is called on screen.",
+              "type": "string"
+            },
+            "output": {
+              "description": "What the numbers above mean: percent or rpm (F-017).",
+              "$ref": "#/$defs/Output"
+            },
+            "profile": {
+              "description": "The profile it belongs to (ADR-0193): see [`CurveDef::profile`].",
+              "type": "string",
+              "default": ""
+            },
+            "sensor": {
+              "description": "Sensor this curve follows.",
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "const": "trigger"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "id",
+            "name",
+            "sensor",
+            "idle_celsius",
+            "load_celsius",
+            "idle_percent",
+            "load_percent"
+          ]
+        },
+        {
+          "description": "Works the duty towards a temperature rather than reading one off\n(F-016).",
+          "type": "object",
+          "properties": {
+            "deadband": {
+              "description": "How far from the target nothing is done, in kelvin.",
+              "type": "number",
+              "format": "float"
+            },
+            "id": {
+              "description": "Stable identifier.",
+              "type": "string"
+            },
+            "max_percent": {
+              "description": "The loudest.",
+              "type": "number",
+              "format": "float"
+            },
+            "min_percent": {
+              "description": "The quietest this curve will ask for.",
+              "type": "number",
+              "format": "float"
+            },
+            "name": {
+              "description": "What it is called on screen.",
+              "type": "string"
+            },
+            "output": {
+              "description": "What the numbers above mean: percent or rpm (F-017).",
+              "$ref": "#/$defs/Output"
+            },
+            "profile": {
+              "description": "The profile it belongs to (ADR-0193): see [`CurveDef::profile`].",
+              "type": "string",
+              "default": ""
+            },
+            "sensor": {
+              "description": "Sensor this curve holds.",
+              "type": "string"
+            },
+            "step_per_s": {
+              "description": "How far the duty moves per second when it moves.\n\nPer second, not per cycle: the same configuration should behave\nthe same on a machine that regulates twice as often.",
+              "type": "number",
+              "format": "float"
+            },
+            "target_celsius": {
+              "description": "The temperature it works towards.",
+              "type": "number",
+              "format": "float"
+            },
+            "type": {
+              "type": "string",
+              "const": "auto"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "id",
+            "name",
+            "sensor",
+            "target_celsius",
+            "deadband",
+            "step_per_s",
+            "min_percent",
+            "max_percent"
+          ]
+        },
+        {
+          "description": "Follows what another control is doing (F-015).",
+          "type": "object",
+          "properties": {
+            "control": {
+              "description": "The control to follow.",
+              "type": "string"
+            },
+            "id": {
+              "description": "Stable identifier.",
+              "type": "string"
+            },
+            "name": {
+              "description": "What it is called on screen.",
+              "type": "string"
+            },
+            "offset": {
+              "description": "How its duty is shifted on the way.",
+              "$ref": "#/$defs/SyncOffset"
+            },
+            "profile": {
+              "description": "The profile it belongs to (ADR-0193): see [`CurveDef::profile`].",
+              "type": "string",
+              "default": ""
+            },
+            "type": {
+              "type": "string",
+              "const": "sync"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "id",
+            "name",
+            "control",
+            "offset"
+          ]
+        },
+        {
+          "description": "Several curves combined (F-012).",
+          "type": "object",
+          "properties": {
+            "curves": {
+              "description": "The curves being combined, by identifier and in order - which\n`subtract` depends on.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "id": {
+              "description": "Stable identifier.",
+              "type": "string"
+            },
+            "name": {
+              "description": "What it is called on screen.",
+              "type": "string"
+            },
+            "operation": {
+              "description": "How they are combined.",
+              "$ref": "#/$defs/MixOperation"
+            },
+            "profile": {
+              "description": "The profile it belongs to (ADR-0193): see [`CurveDef::profile`].",
+              "type": "string",
+              "default": ""
+            },
+            "type": {
+              "type": "string",
+              "const": "mix"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "id",
+            "name",
+            "operation",
+            "curves"
+          ]
+        }
+      ]
+    },
+    "CustomSensor": {
+      "description": "A sensor computed from other sensors (ADR-0022).\n\nThe kind is the `type` field, and every kind carries its own `id` and\n`name`, as the curves do:\n`{\"id\": \"custom/cpu-avg\", \"name\": \"CPU, gemittelt\", \"type\": \"time_average\", …}`.",
+      "oneOf": [
+        {
+          "description": "The mean of one sensor over a window of time (F-021).",
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "Stable identifier, beginning with `custom/`.",
+              "type": "string"
+            },
+            "name": {
+              "description": "What it is called on screen.",
+              "type": "string"
+            },
+            "sensor": {
+              "description": "The sensor averaged.",
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "const": "time_average"
+            },
+            "window_s": {
+              "description": "How far back the mean reaches, in seconds.\n\nSeconds here and cycles in the engine, as the hold of a trigger:\nthe conversion happens where the cycle length is known.",
+              "type": "number",
+              "format": "float"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "id",
+            "name",
+            "sensor",
+            "window_s"
+          ]
+        },
+        {
+          "description": "Several sensors combined (F-022).",
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "Stable identifier, beginning with `custom/`.",
+              "type": "string"
+            },
+            "name": {
+              "description": "What it is called on screen.",
+              "type": "string"
+            },
+            "operation": {
+              "description": "How they are combined - the same five ways a mix curve has.",
+              "$ref": "#/$defs/MixOperation"
+            },
+            "sensors": {
+              "description": "The sensors combined, in order - which `subtract` depends on.",
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            },
+            "type": {
+              "type": "string",
+              "const": "mix"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "id",
+            "name",
+            "operation",
+            "sensors"
+          ]
+        },
+        {
+          "description": "One sensor, shifted (F-024).",
+          "type": "object",
+          "properties": {
+            "id": {
+              "description": "Stable identifier, beginning with `custom/`.",
+              "type": "string"
+            },
+            "name": {
+              "description": "What it is called on screen.",
+              "type": "string"
+            },
+            "offset": {
+              "description": "By how much.",
+              "$ref": "#/$defs/SensorOffset"
+            },
+            "sensor": {
+              "description": "The sensor shifted.",
+              "type": "string"
+            },
+            "type": {
+              "type": "string",
+              "const": "offset"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "type",
+            "id",
+            "name",
+            "sensor",
+            "offset"
+          ]
+        }
+      ]
+    },
+    "EmergencyThresholds": {
+      "description": "The emergency rule's thresholds as somebody set them (ADR-0142).\n\nAll three or none: a rule that took its entry from one place and its hold\nfrom another would be described by nobody.",
+      "type": "object",
+      "properties": {
+        "enter_celsius": {
+          "description": "At or above this, for `hold_s`, the rule takes hold.\n\nFrom [`EMERGENCY_ENTER_MIN`] up to the limit the machine gives - which\na file cannot know, so the service checks it (`config.put`).",
+          "type": "number",
+          "format": "float"
+        },
+        "exit_below_kelvin": {
+          "description": "How far below the entry every source must be before the rule lets go,\nin kelvin.\n\nA distance and not a second temperature: an exit at or above the\nentry is then not something a file can say.",
+          "type": "number",
+          "format": "float"
+        },
+        "hold_s": {
+          "description": "How long the entry has to be held before the rule takes hold, in\nseconds (ADR-0076).",
+          "type": "number",
+          "format": "float"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "enter_celsius",
+        "exit_below_kelvin",
+        "hold_s"
+      ]
+    },
+    "ExternalKind": {
+      "description": "What a program's sensor may measure (ADR-0214): what a water\nloop reports. A curve follows temperatures only, as it does any sensor's;\na speed and a flow are shown.",
+      "oneOf": [
+        {
+          "description": "Degrees Celsius.",
+          "type": "string",
+          "const": "temperature"
+        },
+        {
+          "description": "Revolutions per minute - a pump's or a fan's the program reads.",
+          "type": "string",
+          "const": "speed"
+        },
+        {
+          "description": "Litres per hour.",
+          "type": "string",
+          "const": "flow"
+        }
+      ]
+    },
+    "ExternalSensor": {
+      "description": "One sensor a program delivers.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "description": "The sensor's identifier within its program - `wasser-ein`, the last\npart of `ext/wasser-bruecke/wasser-ein`. The same rule as the\nprogram's.",
+          "type": "string"
+        },
+        "kind": {
+          "description": "What it measures.",
+          "$ref": "#/$defs/ExternalKind"
+        },
+        "name": {
+          "description": "The name the program gave it - `Wasser ein`.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name",
+        "kind"
+      ]
+    },
+    "FanRole": {
+      "description": "What a fan does in the case (ADR-0018).\n\nFront, rear, top and side fans are all `Case` - to the regulation they\nare the same, and where exactly one sits is what its name is for.",
+      "oneOf": [
+        {
+          "description": "The fan on the processor's cooler.",
+          "type": "string",
+          "const": "cpu"
+        },
+        {
+          "description": "A fan that moves air through the case.",
+          "type": "string",
+          "const": "case"
+        },
+        {
+          "description": "A fan on the radiator of a liquid cooler.",
+          "type": "string",
+          "const": "radiator"
+        },
+        {
+          "description": "The pump of a liquid cooler (ADR-0019).\n\nNot a fan with another curve: it must never stand still, and it is\nnever calibrated, because a calibration runs down to a standstill.\nThe planner, the check of the file and `calibration.start` all hold\nto that, whichever way a change arrives.",
+          "type": "string",
+          "const": "pump"
+        }
+      ]
+    },
+    "General": {
+      "description": "Settings of the control loop.",
+      "type": "object",
+      "properties": {
+        "asus_firmware_fans": {
+          "description": "Whether the service reads the fans of an ASUS notebook through the\nfirmware's status query, on a model whose firmware tables were not read\n(ADR-0185). A listed model is read without it.\n\nOff. On a firmware nobody has read, the same status query that reads a\nfan's speed can, for other IDs, set a value or hand the call to the\nfirmware's system management mode, as it does on the one model read;\nHardwareCockpit asks only fixed fan IDs, but what this firmware does with them\nnobody has checked. A risk a program cannot close is taken by whoever\nowns the machine, not by default. Changing it takes the right to manage\n(ADR-0142), as it changes what the service asks of the firmware. On a\nlisted model and on any other machine it changes nothing.",
+          "type": "boolean"
+        },
+        "cycle_ms": {
+          "description": "Length of one control cycle in milliseconds (NF-003: default 1000).",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "embedded_controller": {
+          "description": "Whether the service reads the board's embedded controller, on a board\nwhose EC map it has (ADR-0181).\n\nOff. The EC is the firmware's, and HardwareCockpit reads it without the\nfirmware's own lock, which is out of reach on Windows: an access of the\nfirmware's in the same moment can read or write a wrong value. A risk\na program cannot close is taken by whoever owns the machine, not by\ndefault. Changing it takes the right to manage (ADR-0142), as it\nchanges what the service does to the hardware. On a board without a\nmap it changes nothing.",
+          "type": "boolean"
+        },
+        "event_log": {
+          "description": "Whether the service also writes a few important events to the Windows\napplication log (ADR-0030, ADR-0031).\n\nOff. On a private machine that log belongs to other people, and a fan\ncontroller has no business leaving entries there unasked; where a\nmachine is watched by somebody whose tools read it, they switch it on.\nChanging it takes the right to manage, like the level above: what\nlands in a system-wide log is the administrator's decision.",
+          "type": "boolean"
+        },
+        "history_minutes": {
+          "description": "Retention of the history buffer in minutes.",
+          "type": "integer",
+          "format": "uint32",
+          "minimum": 0
+        },
+        "log_level": {
+          "description": "How much the service writes to its log file (ADR-0017).\n\nAbsent is [`LogLevel::Warn`]: problems only, plus the audit of every\nwrite request, which the file takes in at any level. Changing it takes\nthe right to manage (`ipc.md`, `config.put`): what the log holds, and\nhow much of the disk it takes, is the administrator's decision\n(`security-model.md`, 3.2).",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LogLevel"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "smu_table": {
+          "description": "Whether the service reads the power table of the processor's system\nmanagement unit, on an AMD processor whose table layout it knows\n(ADR-0183).\n\nOff. Reading the table is sending: every reading asks the SMU to copy\nit, through a mailbox other processes use as well. HardwareCockpit takes the\nshared lock and sends only the fixed commands that ask for the table;\na program that does not take the lock can have its own command run\nwith HardwareCockpit's arguments, or the other way round. A risk a program\ncannot close is taken by whoever owns the machine, not by default.\nChanging it takes the right to manage (ADR-0142), as it changes what\nthe service does to the hardware. On any other processor it changes\nnothing.",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "cycle_ms",
+        "history_minutes"
+      ]
+    },
+    "Hysteresis": {
+      "description": "How far the temperature must move before the duty follows.",
+      "type": "object",
+      "properties": {
+        "celsius": {
+          "description": "Width of the band in kelvin. Zero means the duty follows every change.",
+          "type": "number",
+          "format": "float"
+        },
+        "ignore_at_limits": {
+          "description": "Whether the band is skipped once the input is past either end (F-018).",
+          "type": "boolean"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "celsius",
+        "ignore_at_limits"
+      ]
+    },
+    "LogLevel": {
+      "description": "How much the service writes to its log file.",
+      "oneOf": [
+        {
+          "description": "Errors only.",
+          "type": "string",
+          "const": "error"
+        },
+        {
+          "description": "Warnings and errors - the default.",
+          "type": "string",
+          "const": "warn"
+        },
+        {
+          "description": "Also what the service does: configurations taken on, duties that\nchanged and why, controls handed back, clients coming and going.",
+          "type": "string",
+          "const": "info"
+        },
+        {
+          "description": "Also every cycle - its readings, its duties, how long it took - every\nwrite to a control, every request and every calibration step. For\nfinding a fault, not for every day: several lines a second.",
+          "type": "string",
+          "const": "debug"
+        }
+      ]
+    },
+    "MixOperation": {
+      "description": "How a mix curve combines its inputs (F-012).",
+      "oneOf": [
+        {
+          "description": "The highest of its inputs - the one that matters for cooling.",
+          "type": "string",
+          "const": "max"
+        },
+        {
+          "description": "The lowest of its inputs.",
+          "type": "string",
+          "const": "min"
+        },
+        {
+          "description": "The mean of its inputs.",
+          "type": "string",
+          "const": "average"
+        },
+        {
+          "description": "The inputs added together.",
+          "type": "string",
+          "const": "sum"
+        },
+        {
+          "description": "The first input less all the others.",
+          "type": "string",
+          "const": "subtract"
+        }
+      ]
+    },
+    "Mode": {
+      "description": "What one control does in this profile.",
+      "oneOf": [
+        {
+          "description": "Left to the automatic control of the hardware (F-006).\n\nNot the same as a curve that happens to produce the same duties: the\nservice does not write to the control at all, and hands it back if it\nheld it before.",
+          "type": "object",
+          "properties": {
+            "mode": {
+              "type": "string",
+              "const": "auto"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "mode"
+          ]
+        },
+        {
+          "description": "Held at a fixed duty (F-001).\n\nRead and checked as before, and written by no program of HardwareCockpit:\nthe window's way to a fixed duty is a curve of the kind\n[`crate::CurveDef::Flat`] in the profile (ADR-0193). The\nconversion of a file from before ADR-0193 turns each one into such a\ncurve.",
+          "type": "object",
+          "properties": {
+            "mode": {
+              "type": "string",
+              "const": "manual"
+            },
+            "percent": {
+              "description": "The duty to hold.",
+              "type": "number",
+              "format": "float"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "mode",
+            "percent"
+          ]
+        },
+        {
+          "description": "Follows a curve (F-002).",
+          "type": "object",
+          "properties": {
+            "curve": {
+              "description": "Identifier of the curve, one of this profile's own (ADR-0193).",
+              "type": "string"
+            },
+            "mode": {
+              "type": "string",
+              "const": "curve"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "mode",
+            "curve"
+          ]
+        }
+      ]
+    },
+    "OnError": {
+      "description": "What a control does without a reading (ADR-0025).\n\nWritten `\"hardware_auto\"` or `{\"fixed\": 80}` (`data-model.md`, section\n3).",
+      "oneOf": [
+        {
+          "description": "Back to the board's own control until the reading returns.",
+          "type": "string",
+          "const": "hardware_auto"
+        },
+        {
+          "description": "A fixed duty in percent - at least the control's minimum, never\nnought.",
+          "type": "object",
+          "properties": {
+            "fixed": {
+              "type": "number",
+              "format": "float"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "fixed"
+          ]
+        }
+      ]
+    },
+    "Output": {
+      "description": "What the numbers of a curve mean (F-017).\n\nPercent unless it says otherwise. A curve in rpm mode holds speeds, and a\nspeed only becomes a duty through the measurements of one particular fan -\nso such a curve may only drive a control that has been calibrated (F-004).\nThe check for that is in [`crate::check`], because it needs the profile as\nwell as the curve.",
+      "oneOf": [
+        {
+          "description": "Duties in percent.",
+          "type": "string",
+          "const": "percent"
+        },
+        {
+          "description": "Speeds in revolutions per minute.",
+          "type": "string",
+          "const": "rpm"
+        }
+      ]
+    },
+    "Point": {
+      "description": "One point of a graph curve.\n\nStored as a pair - `[60, 45]` rather than an object with two named fields.\nA curve has a dozen of these, and the documented format writes them as\npairs because a dozen objects are not readable in a file somebody opens in\nan editor (`data-model.md`, section 4).",
+      "type": "array",
+      "items": {
+        "type": "number",
+        "format": "float"
+      },
+      "maxItems": 2,
+      "minItems": 2
+    },
+    "Profile": {
+      "description": "One profile.",
+      "type": "object",
+      "properties": {
+        "assignments": {
+          "description": "What each control does, by control identifier.\n\nA control that is not named here is not driven at all, which is the\nsame as naming it with [`Mode::Auto`]. Both leave it to the hardware.",
+          "type": "object",
+          "additionalProperties": {
+            "$ref": "#/$defs/Mode"
+          },
+          "default": {}
+        },
+        "id": {
+          "description": "Stable identifier, named by `active_profile`.",
+          "type": "string"
+        },
+        "name": {
+          "description": "What it is called on screen.",
+          "type": "string"
+        }
+      },
+      "additionalProperties": false,
+      "required": [
+        "id",
+        "name"
+      ]
+    },
+    "Safety": {
+      "description": "The section `safety` of the configuration.\n\nOptional, like `sensors`: a file from before there was one simply does not\nhave it, and one in which nothing is set does not write it.",
+      "type": "object",
+      "properties": {
+        "emergency": {
+          "description": "The emergency rule's thresholds, where somebody has set them.\n\nAbsent means the rule decides by itself: from where the processor\nsays it throttles and what it reports as its limit (ADR-0020,\nADR-0142). That is the state of every machine nobody has touched.",
+          "anyOf": [
+            {
+              "$ref": "#/$defs/EmergencyThresholds"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "additionalProperties": false
+    },
+    "Security": {
+      "description": "The section `security` of the configuration.\n\nOptional, like `safety`: a file from before there was one simply does not\nhave it, and one in which nothing is set does not write it.",
+      "type": "object",
+      "properties": {
+        "operators": {
+          "description": "The accounts and groups that may operate besides the administrators,\neach by its SID as text (`S-1-5-21-…-1001`, `S-1-5-32-545`).\n\nBy SID and not by name: a SID stays when an account is renamed and\nreads the same in every language, where `BUILTIN\\Users` is\n`VORDEFINIERT\\Benutzer` on a German Windows. The window shows the\nnames. Compared with the client's account and with every group\nenabled in its token when it connects, and again against those same\ngroups when the list is changed - a session open at the time is told\nits new rights (`session.rights`, ADR-0208). Only accounts the pipe admits at all -\nSYSTEM, the administrators and interactive users (`PIPE_SDDL` in\n`crates/hwcockpit-platform/src/pipe.rs`) - can be granted anything\nhere.",
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "SensorOffset": {
+      "description": "How an offset sensor shifts the temperature it follows (F-024).\n\nWritten with its kind, as the offset of a sync curve is: a bare number\nwould leave a reader guessing whether five means five degrees or five\nper cent.",
+      "oneOf": [
+        {
+          "description": "Degrees added, negative to subtract.",
+          "type": "object",
+          "properties": {
+            "celsius": {
+              "description": "The degrees.",
+              "type": "number",
+              "format": "float"
+            },
+            "kind": {
+              "type": "string",
+              "const": "absolute"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "celsius"
+          ]
+        },
+        {
+          "description": "A factor the temperature is multiplied by.",
+          "type": "object",
+          "properties": {
+            "factor": {
+              "description": "The factor.",
+              "type": "number",
+              "format": "float"
+            },
+            "kind": {
+              "type": "string",
+              "const": "proportional"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "factor"
+          ]
+        }
+      ]
+    },
+    "Sensors": {
+      "description": "The `sensors` section of the file.",
+      "type": "object",
+      "properties": {
+        "custom": {
+          "description": "Sensors computed from other sensors (ADR-0022).",
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CustomSensor"
+          }
+        },
+        "names": {
+          "description": "Names given to sensors, by identifier (ADR-0159), in place of the one\nthe hardware reports. The service stores them and does not apply\nthem; the window does, in the overview's system state and its list of\nchoices.",
+          "type": "object",
+          "additionalProperties": {
+            "type": "string"
+          }
+        },
+        "overview": {
+          "description": "Which sensors stand in the overview's system state, in the order they\nstand there (ADR-0159).\n\nAbsent where nobody has chosen: the window then makes a first choice\nof its own, worked out afresh from what the sensors read, and stores\nnothing until somebody changes it (decided on\n2026-10-17). An empty list is a choice too - of nothing.",
+          "type": [
+            "array",
+            "null"
+          ],
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "SyncOffset": {
+      "description": "How a sync curve shifts the duty it follows (F-015).\n\nWritten with its kind in the file - `{\"kind\": \"absolute\", \"percent\": 5}` -\nbecause a bare number would leave a reader guessing whether five means\nfive points or five per cent of something.",
+      "oneOf": [
+        {
+          "description": "Percentage points added, negative to subtract.",
+          "type": "object",
+          "properties": {
+            "kind": {
+              "type": "string",
+              "const": "absolute"
+            },
+            "percent": {
+              "description": "The points.",
+              "type": "number",
+              "format": "float"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "percent"
+          ]
+        },
+        {
+          "description": "A factor: at 0.9 this fan runs at nine tenths of the one it follows.",
+          "type": "object",
+          "properties": {
+            "factor": {
+              "description": "The factor.",
+              "type": "number",
+              "format": "float"
+            },
+            "kind": {
+              "type": "string",
+              "const": "proportional"
+            }
+          },
+          "additionalProperties": false,
+          "required": [
+            "kind",
+            "factor"
+          ]
+        }
+      ]
+    }
+  }
+}

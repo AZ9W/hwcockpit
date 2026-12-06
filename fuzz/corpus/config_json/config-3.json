@@ -1,0 +1,10 @@
+{
+          "schema_version": 1, "revision": 3,
+          "general": { "cycle_ms": 1000, "history_minutes": 60 },
+          "curves": [
+            { "id": "wasser", "name": "Wasser", "type": "auto",
+              "sensor": "file/wasser",
+              "target_celsius": 35, "deadband": 1.5, "step_per_s": 2,
+              "min_percent": 30, "max_percent": 90 }
+          ]
+        }

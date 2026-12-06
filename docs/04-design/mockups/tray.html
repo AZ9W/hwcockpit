@@ -1,0 +1,573 @@
+<!doctype html>
+<html lang="de" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>HardwareCockpit – Tray flyout</title>
+<style>
+/* ── Tokens (Dark/Light) ─────────────────────────────────────────────
+   Inline copy of tokens.css. Every mockup file carries it, so that it
+   works without a network and without file context (STYLE.md). */
+:root, :root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0B0E13; --surface-1: #0F1319; --surface-2: #151A21; --surface-3: #1B212A;
+  --line: #232B36; --line-strong: #2E3846;
+  --text-1: #E6EDF3; --text-2: #97A4B4; --text-3: #7B8A9E;
+  --accent: #22C9E0; --accent-dim: #103A44; --accent-text: #CFF7FD;
+  --ok: #3ECF8E; --warn: #E8A33D; --crit: #F2555A; --idle: #6B7A8C;
+  --ok-bg: #10281F; --warn-bg: #2A2013; --crit-bg: #2A1417;
+  --s-cpu: #3987e5; --s-gpu: #d95926; --s-cool: #199e70; --s-disk: #c98500; --s-ram: #d55181;
+  --grid: #1B222C; --grid-strong: #28323E; --hatch: #253040;
+  --shadow: 0 1px 2px rgba(0,0,0,.5), 0 18px 40px -22px rgba(0,0,0,.9);
+  --desk-1: #0A0D12; --desk-2: #121821; --taskbar: rgba(16,20,27,.92);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F4F6F8; --surface-1: #FFFFFF; --surface-2: #FFFFFF; --surface-3: #EEF1F5;
+  --line: #DDE3EA; --line-strong: #C6D0DA;
+  --text-1: #12181F; --text-2: #4A5764; --text-3: #65717E;
+  --accent: #0A7688; --accent-dim: #D7F2F7; --accent-text: #05505E;
+  --ok: #157A4E; --warn: #8A5B00; --crit: #B3242C; --idle: #7E8C9B;
+  --ok-bg: #E4F5EC; --warn-bg: #FBF0DC; --crit-bg: #FBE7E8;
+  --s-cpu: #2a78d6; --s-gpu: #eb6834; --s-cool: #1baf7a; --s-disk: #eda100; --s-ram: #e87ba4;
+  --grid: #E7ECF1; --grid-strong: #D3DBE4; --hatch: #DCE3EB;
+  --shadow: 0 1px 2px rgba(16,24,32,.08), 0 14px 32px -20px rgba(16,24,32,.35);
+  --desk-1: #DCE3EB; --desk-2: #EFF3F7; --taskbar: rgba(245,247,250,.92);
+}
+:root {
+  --font-ui: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px;
+  --r-sm: 4px; --r-md: 6px; --r-lg: 10px; --r-xl: 12px; --r-pill: 999px;
+  --dur-fast: 120ms; --dur: 240ms; --ease: cubic-bezier(.2,.7,.3,1);
+}
+@media (prefers-reduced-motion: reduce) { :root { --dur-fast: 1ms; --dur: 1ms; } }
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; overflow: hidden; color: var(--text-1); font-family: var(--font-ui); font-size: 13px; line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+  /* Calm dark surface instead of a blur over the whole screen (STYLE.md). */
+  background: radial-gradient(120% 90% at 78% 18%, var(--desk-2) 0%, var(--desk-1) 62%);
+}
+/* Important: without !important, display:flex/grid wins against the hidden attribute. */
+[hidden] { display: none !important; }
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.unit { color: var(--text-3); font-size: .78em; margin-inline-start: 2px; font-family: var(--font-ui); }
+.k { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); font-weight: 600; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+button { font: inherit; }
+p { margin: 0; }
+.chip { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.dot.ok { background: var(--ok); } .dot.warn { background: var(--warn); }
+.dot.crit { background: var(--crit); } .dot.idle { background: var(--idle); }
+.sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+.btn { border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--text-1); font-size: 12px; padding: 5px 11px; border-radius: var(--r-md); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px; white-space: nowrap; }
+.btn:hover { background: var(--surface-3); }
+.btn.ghost { border-color: transparent; background: none; color: var(--text-2); }
+.btn.ghost:hover { background: var(--surface-2); color: var(--text-1); }
+.btn.primary { background: var(--accent-dim); border-color: color-mix(in oklab, var(--accent) 45%, transparent); color: var(--accent-text); }
+.btn.danger { background: var(--crit-bg); border-color: color-mix(in oklab, var(--crit) 50%, transparent); color: var(--crit); }
+.seg { display: flex; background: var(--surface-1); border: 1px solid var(--line); border-radius: var(--r-md); padding: 2px; }
+.seg button { flex: 1; border: 0; background: none; color: var(--text-2); font-size: 12px; padding: 5px 8px; border-radius: var(--r-sm); cursor: pointer; white-space: nowrap; }
+.seg button[aria-checked="true"], .seg button[aria-pressed="true"] { background: var(--accent-dim); color: var(--accent-text); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 45%, transparent); }
+
+/* ── Explanation card (belongs to the mockup, not to the UI) ─────────── */
+.notes {
+  position: fixed; inset-block-start: 40px; inset-inline-start: 48px; width: 424px;
+  max-height: calc(100% - 140px); overflow: auto;
+  background: var(--surface-1); border: 1px solid var(--line); border-radius: var(--r-xl);
+  box-shadow: var(--shadow); padding: var(--sp-4);
+}
+.notes h1 { margin: 0 0 2px; font-size: 15px; font-weight: 600; }
+.notes p.lead { color: var(--text-2); font-size: 12.5px; margin-bottom: var(--sp-3); }
+.state-row { display: grid; grid-template-columns: 44px minmax(0,1fr); gap: var(--sp-3); align-items: start; padding: 9px 0; border-top: 1px solid var(--line); }
+.icon-well {
+  width: 44px; height: 44px; display: grid; place-items: center;
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-md);
+}
+.state-row .nm { font-weight: 600; font-size: 12.5px; }
+.state-row .ex { color: var(--text-2); font-size: 12px; }
+.state-row .tip { color: var(--text-3); font-size: 11px; font-family: var(--font-mono); margin-top: 2px; }
+.note-foot { border-top: 1px solid var(--line); margin-top: var(--sp-2); padding-top: var(--sp-3); color: var(--text-3); font-size: 11.5px; display: flex; gap: var(--sp-3); align-items: center; flex-wrap: wrap; }
+
+/* ── Taskbar ────────────────────────────────────────────────────────── */
+.taskbar {
+  position: fixed; inset-inline: 0; inset-block-end: 0; height: 48px;
+  background: var(--taskbar); border-top: 1px solid var(--line);
+  display: flex; align-items: center; justify-content: center;
+  backdrop-filter: blur(6px);
+}
+/* Only the dummy is blurred – no moving blur, no large surface. */
+.tb-apps { display: flex; gap: 14px; filter: blur(2.4px); opacity: .55; }
+.tb-apps i { width: 22px; height: 22px; border-radius: 5px; background: var(--text-3); display: block; }
+.tb-apps i:nth-child(2) { background: var(--s-cpu); } .tb-apps i:nth-child(4) { background: var(--s-cool); }
+.tray {
+  position: absolute; inset-inline-end: 12px; inset-block: 0;
+  display: flex; align-items: center; gap: var(--sp-2);
+}
+.tray .blurred { display: flex; gap: 10px; filter: blur(2.4px); opacity: .5; }
+.tray .blurred i { width: 14px; height: 14px; border-radius: 3px; background: var(--text-3); display: block; }
+.tray-btn {
+  border: 1px solid transparent; background: none; color: var(--text-1);
+  width: 34px; height: 34px; border-radius: var(--r-sm); display: grid; place-items: center; cursor: pointer;
+}
+.tray-btn:hover { background: var(--surface-3); }
+.tray-btn[aria-expanded="true"] { background: var(--surface-3); border-color: var(--line-strong); }
+.clock { color: var(--text-2); font-size: 11.5px; text-align: end; line-height: 1.25; padding-inline-start: 6px; }
+
+.hint-bubble {
+  position: fixed; inset-inline-end: 12px; inset-block-end: 60px;
+  background: var(--surface-2); border: 1px solid var(--line-strong); border-radius: var(--r-md);
+  padding: 7px 11px; font-size: 12px; color: var(--text-2); box-shadow: var(--shadow);
+}
+
+/* ── Flyout ─────────────────────────────────────────────────────────── */
+.flyout {
+  position: fixed; inset-inline-end: 12px; inset-block-end: 56px;
+  width: 380px; height: 520px;
+  background: var(--surface-1); border: 1px solid var(--line-strong); border-radius: var(--r-lg);
+  box-shadow: var(--shadow); display: flex; flex-direction: column; overflow: hidden;
+}
+.fly-head { display: flex; align-items: center; gap: var(--sp-2); padding: 10px var(--sp-3) 8px; border-bottom: 1px solid var(--line); flex: none; }
+.fly-head .brand { display: flex; align-items: center; gap: 7px; font-weight: 600; font-size: 13px; }
+.fly-head .prof { margin-inline-start: auto; font-size: 11.5px; color: var(--text-2); }
+.fly-close { border: 0; background: none; color: var(--text-2); width: 26px; height: 26px; border-radius: var(--r-sm); cursor: pointer; display: grid; place-items: center; }
+.fly-close:hover { background: var(--surface-3); color: var(--text-1); }
+
+.fly-state { display: flex; gap: var(--sp-3); align-items: center; flex-wrap: wrap; padding: 7px var(--sp-3); border-bottom: 1px solid var(--line); color: var(--text-2); font-size: 11.5px; background: var(--surface-2); flex: none; }
+
+.emerg-bar { display: flex; gap: var(--sp-2); align-items: center; padding: 8px var(--sp-3); background: var(--crit-bg); border-bottom: 1px solid color-mix(in oklab, var(--crit) 40%, transparent); font-size: 12px; color: var(--text-1); flex: none; }
+.emerg-bar b { color: var(--crit); }
+
+.fly-body { padding: var(--sp-3); display: flex; flex-direction: column; gap: 10px; flex: 1; min-height: 0; }
+
+.kpis { display: grid; grid-template-columns: 1fr 1fr; gap: var(--sp-2); flex: none; }
+.kpi { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-md); padding: 6px 9px; min-width: 0; }
+.kpi .top { display: flex; align-items: center; gap: 6px; }
+.kpi .lbl { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); font-weight: 600; }
+.kpi .val { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-size: 20px; line-height: 1.15; }
+.kpi .sub { font-size: 10.5px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+/* The fan list gets the rest of the height and scrolls if need be –
+   that way the flyout stays at 520 px even with longer texts. */
+.fans { display: flex; flex-direction: column; min-height: 0; flex: 1 1 auto; }
+.fans .hd { display: flex; align-items: center; gap: var(--sp-2); padding-bottom: 4px; flex: none; }
+.fan-list { overflow: auto; min-height: 0; flex: 1 1 auto; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface-2); }
+.fan {
+  display: grid; grid-template-columns: 90px minmax(36px,1fr) 60px 40px; gap: var(--sp-2); align-items: center;
+  width: 100%; text-align: start; border: 0; background: none; color: var(--text-1);
+  padding: 3px 9px; cursor: pointer; border-top: 1px solid var(--line); font-size: 12px;
+}
+.fan:first-child { border-top: 0; }
+.fan:hover { background: var(--surface-3); }
+.fan .nm { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.fan .rpm, .fan .pct { font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: end; color: var(--text-2); }
+.fan .pct { color: var(--text-1); }
+.bar { height: 5px; border-radius: 3px; background: var(--surface-3); box-shadow: inset 0 0 0 1px var(--line); overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--s-cool); }
+/* Actuators not under control: dashed instead of greyed out (STYLE.md). */
+.bar.fixed { background: none; box-shadow: none; border: 1px dashed var(--line-strong); height: 7px; }
+.bar.zero { background: repeating-linear-gradient(45deg, var(--hatch) 0 3px, transparent 3px 6px); box-shadow: inset 0 0 0 1px var(--line); }
+.tag { font-size: 10px; color: var(--text-3); border: 1px solid var(--line-strong); border-radius: var(--r-pill); padding: 0 6px; white-space: nowrap; }
+
+.block { display: flex; flex-direction: column; gap: 5px; flex: none; }
+.block.row { flex-direction: row; align-items: center; gap: var(--sp-2); }
+.block.row .seg { flex: 1; }
+.emerg-btn { width: 100%; padding: 8px; }
+.confirm { border: 1px solid color-mix(in oklab, var(--crit) 45%, transparent); background: var(--crit-bg); border-radius: var(--r-md); padding: 9px 10px; display: flex; flex-direction: column; gap: 7px; }
+.confirm p { font-size: 12px; color: var(--text-1); }
+.confirm .row { display: flex; gap: var(--sp-2); }
+.confirm .row .btn { flex: 1; }
+
+.fly-foot { display: flex; align-items: center; gap: var(--sp-2); padding: 8px var(--sp-3); border-top: 1px solid var(--line); background: var(--surface-2); flex: none; }
+.keyhint { padding: 0 var(--sp-3) 7px; color: var(--text-3); font-size: 10px; line-height: 1.4; background: var(--surface-2); flex: none; }
+kbd { font-family: var(--font-mono); font-size: 10px; border: 1px solid var(--line-strong); border-radius: 3px; padding: 0 3px; color: var(--text-2); }
+</style>
+</head>
+<body>
+
+<!-- ── Explanation card: belongs to the mockup, not to the UI ────────── -->
+<section class="notes" aria-labelledby="notesTitle">
+  <h1 id="notesTitle">Tray icon – four states</h1>
+  <p class="lead">The icon in the notification area is often the only thing the user sees of HardwareCockpit. The states differ in <b>shape</b>, not only in colour – recognisable even with colour blindness and in black and white.</p>
+
+  <div class="state-row">
+    <span class="icon-well" id="wellNormal"></span>
+    <span>
+      <span class="nm">Normal</span>
+      <div class="ex">Service connected, control running, no value above the warning threshold.</div>
+      <div class="tip">HardwareCockpit · Leise · CPU 47 °C · 28 dB(A)</div>
+    </span>
+  </div>
+  <div class="state-row">
+    <span class="icon-well" id="wellWarn"></span>
+    <span>
+      <span class="nm">Warning <span class="k" style="letter-spacing:0; text-transform:none">triangle</span></span>
+      <div class="ex">A value is above the warning threshold or a source is missing – e.g. a drive 92 % full or an external sensor without values. Control carries on.</div>
+      <div class="tip">HardwareCockpit · 1 Warnung · BarraCuda 8 TB 92 % voll</div>
+    </span>
+  </div>
+  <div class="state-row">
+    <span class="icon-well" id="wellCrit"></span>
+    <span>
+      <span class="nm">Critical <span class="k" style="letter-spacing:0; text-transform:none">filled circle</span></span>
+      <div class="ex">The emergency rule kicks in or a sensor under control has failed: all fans run at 100 % until the cause is gone.</div>
+      <div class="tip">HardwareCockpit · Notfall · alle Lüfter 100 %</div>
+    </span>
+  </div>
+  <div class="state-row">
+    <span class="icon-well" id="wellOff"></span>
+    <span>
+      <span class="nm">Disconnected <span class="k" style="letter-spacing:0; text-transform:none">struck through</span></span>
+      <div class="ex">No connection to the service. HardwareCockpit no longer controls anything; on shutting down, the service handed all fans back to the BIOS control (failsafe).</div>
+      <div class="tip">HardwareCockpit · nicht verbunden</div>
+    </span>
+  </div>
+
+  <div class="note-foot">
+    <span>The icon never shows a number – the state is in the tooltip and in the flyout.</span>
+    <div class="seg" role="group" aria-label="Appearance" style="margin-inline-start:auto">
+      <button id="tDark" aria-pressed="true">Dark</button><button id="tLight" aria-pressed="false">Light</button>
+    </div>
+  </div>
+</section>
+
+<!-- ── Flyout ──────────────────────────────────────────────────────── -->
+<div class="flyout" id="flyout" role="dialog" aria-modal="false" aria-label="HardwareCockpit – Schnellansicht">
+  <div class="fly-head">
+    <span class="brand">
+      <svg width="15" height="15" viewBox="0 0 16 16" aria-hidden="true">
+        <circle cx="8" cy="8" r="6.5" fill="none" stroke="var(--accent)" stroke-width="1.3"/>
+        <circle cx="8" cy="8" r="2" fill="var(--accent)"/>
+      </svg>
+      HardwareCockpit
+    </span>
+    <span class="prof">Profil <b id="headProfile">Leise</b></span>
+    <button class="fly-close" id="flyClose" aria-label="Schnellansicht schließen (Esc)" title="Schließen (Esc)">
+      <svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M0 0l10 10M10 0L0 10" stroke="currentColor"/></svg>
+    </button>
+  </div>
+
+  <div class="fly-state">
+    <span class="chip"><span class="dot ok"></span>Dienst verbunden</span>
+    <span class="chip">
+      <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1 2 3v3c0 2.3 1.7 4.2 4 5 2.3-.8 4-2.7 4-5V3L6 1Z" fill="none" stroke="var(--ok)" stroke-width="1.2"/></svg>
+      Failsafe aktiv
+    </span>
+    <span class="chip" style="margin-inline-start:auto"><span class="num">1</span><span class="unit">Hz</span></span>
+  </div>
+
+  <div class="emerg-bar" id="emergBar" hidden>
+    <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true" style="flex:none"><circle cx="8" cy="8" r="6.6" fill="var(--crit)"/><path d="M8 4.4v4M8 10.6h.01" stroke="#1A0B0D" stroke-width="1.6" stroke-linecap="round"/></svg>
+    <span><b>Notfall:</b> alle Lüfter 100 % seit <span class="num" id="emergTime">0:07</span></span>
+    <button class="btn ghost" id="emergBack" data-nav style="margin-inline-start:auto; padding:3px 8px">Regelung aufnehmen</button>
+  </div>
+
+  <div class="fly-body">
+    <div class="kpis">
+      <div class="kpi">
+        <div class="top"><span class="dot ok"></span><span class="lbl">CPU</span></div>
+        <div class="val"><span id="kCpu">47</span><span class="unit">°C</span></div>
+        <div class="sub">normal · Tctl · 12 %</div>
+      </div>
+      <div class="kpi">
+        <div class="top"><span class="dot ok"></span><span class="lbl">GPU</span></div>
+        <div class="val"><span id="kGpu">38</span><span class="unit">°C</span></div>
+        <div class="sub">normal · Kern · Hotspot 49 °C</div>
+      </div>
+      <div class="kpi">
+        <div class="top"><span class="dot ok"></span><span class="lbl">Wärmster Punkt</span></div>
+        <div class="val"><span id="kHot">52</span><span class="unit">°C</span></div>
+        <div class="sub">normal · Mainboard VRM</div>
+      </div>
+      <div class="kpi">
+        <div class="top"><span class="dot idle"></span><span class="lbl">Lautstärke</span></div>
+        <div class="val"><span id="kDb">28</span><span class="unit">dB(A)</span></div>
+        <div class="sub">geschätzt · nicht gemessen</div>
+      </div>
+    </div>
+
+    <div class="fans">
+      <div class="hd"><span class="k">Lüfter</span><span class="k" style="margin-inline-start:auto" id="fanSum">9 geregelt · 1 fest</span></div>
+      <div class="fan-list" id="fanList"></div>
+    </div>
+
+    <div class="block row">
+      <span class="k">Profil</span>
+      <div class="seg" role="radiogroup" aria-label="Profil wechseln" id="profSeg" data-nav>
+        <button role="radio" aria-checked="true" data-p="Leise">Leise</button>
+        <button role="radio" aria-checked="false" data-p="Ausgewogen">Ausgewogen</button>
+        <button role="radio" aria-checked="false" data-p="Leistung">Leistung</button>
+      </div>
+    </div>
+
+    <div class="block">
+      <button class="btn danger emerg-btn" id="emergBtn" data-nav>
+        <svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2 15 13.5H1L8 2Z" stroke="currentColor" stroke-width="1.3"/><path d="M8 6.2v3.1M8 11.2h.01" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+        Alle Lüfter 100 %
+      </button>
+      <div class="confirm" id="emergConfirm" hidden>
+        <p><b>Alle Lüfter auf 100 % setzen?</b> Das übersteuert alle Kurven, bis du die Regelung wieder aufnimmst. Es wird sehr laut – gekühlt wird trotzdem sicher.</p>
+        <p style="color:var(--text-2); font-size:11.5px">Nicht geregelte Aktoren bleiben, wie sie sind: die Pumpe läuft fest weiter.</p>
+        <div class="row">
+          <button class="btn" id="emergCancel" data-nav>Abbrechen</button>
+          <button class="btn danger" id="emergOk" data-nav>Ja, 100 %</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="fly-foot">
+    <button class="btn" id="openWindow" data-nav style="flex:1">Fenster öffnen</button>
+    <button class="btn ghost" id="quitApp" data-nav>Beenden</button>
+  </div>
+  <div class="keyhint">
+    <kbd>↑</kbd><kbd>↓</kbd> bewegen · <kbd>←</kbd><kbd>→</kbd> Profil · <kbd>Leer</kbd> auslösen · <kbd>Esc</kbd> schließt ·
+    „Beenden" schließt nur die Oberfläche, der Dienst regelt weiter.
+  </div>
+</div>
+
+<p class="hint-bubble" id="reopenHint" hidden>Schnellansicht geschlossen – Symbol anklicken oder mit <kbd>Enter</kbd> öffnen.</p>
+
+<!-- ── Taskbar ─────────────────────────────────────────────────────── -->
+<div class="taskbar">
+  <div class="tb-apps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></div>
+  <div class="tray">
+    <div class="blurred" aria-hidden="true"><i></i><i></i><i></i></div>
+    <button class="tray-btn" id="trayBtn" aria-expanded="true" aria-controls="flyout"
+            title="HardwareCockpit · Leise · CPU 47 °C · 28 dB(A)">
+      <span class="sr" id="trayLabel">HardwareCockpit – Zustand normal, Schnellansicht öffnen</span>
+    </button>
+    <div class="clock"><div class="num">11:26</div><div class="num">20.09.2026</div></div>
+  </div>
+</div>
+
+<script>
+"use strict";
+const $ = id => document.getElementById(id);
+const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+/* ── Tray icon: one rotor, four states ──────────────────────────────────
+   Distinguished by the shape of the badge (no badge / triangle /
+   filled circle / struck through), not by colour alone. */
+function trayIcon(state, size) {
+  const s = size || 26;
+  const blade = `<path d="M10 10C10 6.6 11.1 4.4 13 4.4c1.6 0 2.3 1.7 1.2 3-1 1.2-2.5 2.1-4.2 2.6Z"/>`;
+  const dim = state === "off";
+  const col = dim ? "var(--idle)" : "var(--text-1)";
+  let badge = "";
+  if (state === "warn") badge = `
+    <path d="M14.6 19.4 18.2 12.6 21.8 19.4Z" fill="var(--warn)" stroke="var(--surface-1)" stroke-width="1.1" stroke-linejoin="round"/>
+    <path d="M18.2 15.4v1.7M18.2 18.2h.01" stroke="#231A08" stroke-width="1.2" stroke-linecap="round"/>`;
+  if (state === "crit") badge = `
+    <circle cx="18" cy="17.6" r="4.2" fill="var(--crit)" stroke="var(--surface-1)" stroke-width="1.1"/>
+    <path d="M18 15.2v2.4M18 19.6h.01" stroke="#1A0B0D" stroke-width="1.3" stroke-linecap="round"/>`;
+  if (state === "off") badge = `
+    <circle cx="18" cy="17.6" r="4.2" fill="var(--surface-1)" stroke="var(--idle)" stroke-width="1.3"/>
+    <path d="M15.4 20.2 20.6 15" stroke="var(--idle)" stroke-width="1.3" stroke-linecap="round"/>`;
+  return `<svg width="${s}" height="${s}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">
+    <g fill="none" stroke="${col}" stroke-width="1.25" ${dim ? 'opacity=".7"' : ""}>
+      <circle cx="10" cy="10" r="8.2" ${dim ? 'stroke-dasharray="3 2.6"' : ""}/>
+    </g>
+    <g fill="${col}" ${dim ? 'opacity=".55"' : ""}>
+      <g>${blade}</g>
+      <g transform="rotate(120 10 10)">${blade}</g>
+      <g transform="rotate(240 10 10)">${blade}</g>
+      <circle cx="10" cy="10" r="1.5" fill="var(--surface-1)" stroke="${col}" stroke-width="1.1"/>
+    </g>
+    ${badge}
+  </svg>`;
+}
+$("wellNormal").innerHTML = trayIcon("ok", 28);
+$("wellWarn").innerHTML   = trayIcon("warn", 28);
+$("wellCrit").innerHTML   = trayIcon("crit", 28);
+$("wellOff").innerHTML    = trayIcon("off", 28);
+
+const TRAY_TEXT = {
+  ok:   { tip: "HardwareCockpit · Leise · CPU 47 °C · 28 dB(A)", sr: "HardwareCockpit – Zustand normal, Schnellansicht öffnen" },
+  warn: { tip: "HardwareCockpit · 1 Warnung · BarraCuda 8 TB 92 % voll", sr: "HardwareCockpit – Zustand Warnung, Schnellansicht öffnen" },
+  crit: { tip: "HardwareCockpit · Notfall · alle Lüfter 100 %", sr: "HardwareCockpit – Zustand kritisch, Schnellansicht öffnen" },
+  off:  { tip: "HardwareCockpit · nicht verbunden", sr: "HardwareCockpit – nicht verbunden, Schnellansicht öffnen" }
+};
+function setTray(state) {
+  const btn = $("trayBtn");
+  btn.innerHTML = `<span class="sr" id="trayLabel">${TRAY_TEXT[state].sr}</span>` + trayIcon(state, 26);
+  btn.title = TRAY_TEXT[state].tip;
+}
+setTray("ok");
+
+/* ── Fans (sample data from STYLE.md) ────────────────────────────────── */
+const fans = [
+  { nm: "CPU",          rpm: 780,  pct: 28,  max: 1850, mode: "curve" },
+  { nm: "Front 1–3",    rpm: 615,  pct: 25,  max: 1200, mode: "curve", note: "Ø 3" },
+  { nm: "Heck",         rpm: 700,  pct: 30,  max: 1350, mode: "curve" },
+  { nm: "Radiator 1–2", rpm: 843,  pct: 35,  max: 2000, mode: "curve", note: "Ø 2" },
+  { nm: "Pumpe",        rpm: 2400, pct: 100, max: 2400, mode: "fixed" },
+  { nm: "GPU",          rpm: 0,    pct: 0,   max: 2600, mode: "zero",  note: "Ø 2" }
+];
+let emergency = false;
+
+function renderFans() {
+  $("fanList").innerHTML = fans.map((f, i) => {
+    const pct = emergency && f.mode !== "fixed" ? 100 : f.pct;
+    const rpm = emergency && f.mode !== "fixed" ? f.max : f.rpm;
+    const zero = f.mode === "zero" && pct === 0;
+    const bar = f.mode === "fixed"
+      ? `<span class="bar fixed" aria-hidden="true"></span>`
+      : zero
+        ? `<span class="bar zero" aria-hidden="true"></span>`
+        : `<span class="bar" aria-hidden="true"><i style="width:${pct}%"></i></span>`;
+    const tag = zero ? " · Zero-RPM, steht still" : (f.mode === "fixed" ? " · feste Drehzahl, nicht geregelt" : "");
+    return `<button class="fan" data-nav data-i="${i}"
+        aria-label="${f.nm}: ${rpm} Umdrehungen pro Minute, ${pct} Prozent${tag}. Im Fenster öffnen.">
+      <span class="nm">${f.nm}${f.note ? ` <span class="tag">${f.note}</span>` : ""}</span>
+      ${bar}
+      <span class="rpm">${rpm}<span class="unit">rpm</span></span>
+      <span class="pct">${f.mode === "fixed" ? '<span class="tag">fest</span>' : zero ? '<span class="tag">0 %</span>' : pct + " %"}</span>
+    </button>`;
+  }).join("");
+  $("fanSum").textContent = emergency ? "Notfall · Kurven übersteuert" : "9 geregelt · 1 fest";
+  syncRoving();
+}
+
+/* ── Live values: 1 Hz, static under prefers-reduced-motion ─────────── */
+const base = { cpu: 47, gpu: 38, hot: 52, db: 28 };
+let emergSince = 0;
+function tick() {
+  const j = (v, d) => Math.round((v + (Math.random() - .5) * d) * 10) / 10;
+  $("kCpu").textContent = j(base.cpu, 1.4).toFixed(0);
+  $("kGpu").textContent = j(base.gpu, 0.8).toFixed(0);
+  $("kHot").textContent = j(base.hot, 1.0).toFixed(0);
+  $("kDb").textContent  = emergency ? "51" : j(base.db, 0.8).toFixed(0);
+  if (emergency) {
+    emergSince++;
+    $("emergTime").textContent = `${Math.floor(emergSince / 60)}:${String(emergSince % 60).padStart(2, "0")}`;
+  }
+}
+/* ── Keyboard use: arrow keys move, Esc closes ──────────────────────────
+   Roving tabindex across all [data-nav]. The profile group is one stop,
+   inside it the arrows move left/right (ARIA radio group). */
+const flyout = $("flyout");
+const stops = () => [...flyout.querySelectorAll("[data-nav]")].filter(el => el.offsetParent !== null);
+const targetOf = el => el.id === "profSeg" ? el.querySelector('[aria-checked="true"]') : el;
+
+function syncRoving(active) {
+  const list = stops();
+  const cur = active && list.includes(active) ? active : list[0];
+  list.forEach(el => {
+    const t = targetOf(el);
+    if (el.id === "profSeg") el.querySelectorAll("[role=radio]").forEach(r => r.tabIndex = -1);
+    if (t) t.tabIndex = el === cur ? 0 : -1;
+  });
+}
+function focusStop(el) { const t = targetOf(el); if (t) { syncRoving(el); t.focus(); } }
+
+flyout.addEventListener("keydown", ev => {
+  if (ev.key === "Escape") { ev.preventDefault(); closeFlyout(); return; }
+  const list = stops();
+  const here = ev.target.closest("[data-nav]");
+  const i = list.indexOf(here);
+
+  if (here && here.id === "profSeg" && (ev.key === "ArrowLeft" || ev.key === "ArrowRight")) {
+    const radios = [...here.querySelectorAll("[role=radio]")];
+    const at = radios.findIndex(r => r === ev.target);
+    const next = radios[(at + (ev.key === "ArrowRight" ? 1 : radios.length - 1)) % radios.length];
+    ev.preventDefault(); setProfile(next); next.tabIndex = 0; next.focus();
+    radios.filter(r => r !== next).forEach(r => r.tabIndex = -1);
+    return;
+  }
+  if (i < 0) return;
+  let to = null;
+  if (ev.key === "ArrowDown") to = list[(i + 1) % list.length];
+  else if (ev.key === "ArrowUp") to = list[(i - 1 + list.length) % list.length];
+  else if (ev.key === "Home") to = list[0];
+  else if (ev.key === "End") to = list[list.length - 1];
+  if (to) { ev.preventDefault(); focusStop(to); }
+});
+flyout.addEventListener("focusin", ev => {
+  const here = ev.target.closest("[data-nav]");
+  if (here) syncRoving(here);
+});
+
+/* ── Opening and closing ────────────────────────────────────────────── */
+function closeFlyout() {
+  flyout.hidden = true;
+  $("reopenHint").hidden = false;
+  $("trayBtn").setAttribute("aria-expanded", "false");
+  $("trayBtn").focus();
+}
+function openFlyout() {
+  flyout.hidden = false;
+  $("reopenHint").hidden = true;
+  $("trayBtn").setAttribute("aria-expanded", "true");
+  const list = stops();
+  if (list.length) focusStop(list[0]);
+}
+$("flyClose").addEventListener("click", closeFlyout);
+$("trayBtn").addEventListener("click", () => flyout.hidden ? openFlyout() : closeFlyout());
+
+/* ── Profile switch ─────────────────────────────────────────────────── */
+function setProfile(btn) {
+  $("profSeg").querySelectorAll("[role=radio]").forEach(r => r.setAttribute("aria-checked", String(r === btn)));
+  $("headProfile").textContent = btn.dataset.p;
+  base.db = btn.dataset.p === "Leise" ? 28 : btn.dataset.p === "Ausgewogen" ? 34 : 43;
+}
+$("profSeg").querySelectorAll("[role=radio]").forEach(r => r.addEventListener("click", () => setProfile(r)));
+
+/* ── Emergency: ask first, then switch ──────────────────────────────── */
+$("emergBtn").addEventListener("click", () => {
+  $("emergConfirm").hidden = false;
+  $("emergBtn").hidden = true;
+  syncRoving(); $("emergCancel").focus();
+});
+$("emergCancel").addEventListener("click", () => {
+  $("emergConfirm").hidden = true;
+  $("emergBtn").hidden = false;
+  syncRoving(); $("emergBtn").focus();
+});
+$("emergOk").addEventListener("click", () => {
+  emergency = true; emergSince = 7;
+  $("emergConfirm").hidden = true;
+  $("emergBtn").hidden = true;
+  $("emergBar").hidden = false;
+  $("kDb").textContent = "51";
+  setTray("crit");
+  renderFans();
+  $("emergBack").focus();
+});
+$("emergBack").addEventListener("click", () => {
+  emergency = false;
+  $("emergBar").hidden = true;
+  $("emergBtn").hidden = false;
+  setTray("ok");
+  renderFans();
+  $("emergBtn").focus();
+});
+
+/* The rows and the footer have no effect in the mockup. */
+$("openWindow").addEventListener("click", () => { /* opens the main window */ });
+$("quitApp").addEventListener("click", () => { /* quits only the UI */ });
+
+/* ── Appearance ─────────────────────────────────────────────────────── */
+const setTheme = t => {
+  document.documentElement.dataset.theme = t;
+  $("tDark").setAttribute("aria-pressed", String(t === "dark"));
+  $("tLight").setAttribute("aria-pressed", String(t === "light"));
+  $("wellNormal").innerHTML = trayIcon("ok", 28);
+  $("wellWarn").innerHTML   = trayIcon("warn", 28);
+  $("wellCrit").innerHTML   = trayIcon("crit", 28);
+  $("wellOff").innerHTML    = trayIcon("off", 28);
+  setTray(emergency ? "crit" : "ok");
+};
+$("tDark").addEventListener("click", () => setTheme("dark"));
+$("tLight").addEventListener("click", () => setTheme("light"));
+
+/* Start only here: renderFans() calls syncRoving(), which needs stops(). */
+renderFans();
+if (!reduce) setInterval(tick, 1000);
+</script>
+</body>
+</html>

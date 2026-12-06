@@ -1,0 +1,696 @@
+<!doctype html>
+<html lang="de" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HardwareCockpit – Alarms &amp; rules</title>
+<!-- Status: Draft | Updated: 2026-09-20
+     Screen "Alarme & Regeln" ("Alarms & rules") (direction A "control room", expert view).
+     Style contract: STYLE.md · components from curve-editor.html and dashboard-a-control-room.html.
+     One file, no external files, no network access. -->
+<style>
+/* ── Tokens (copy of tokens.css) ────────────────────────────────────── */
+:root, :root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0B0E13; --surface-1: #0F1319; --surface-2: #151A21; --surface-3: #1B212A;
+  --line: #232B36; --line-strong: #2E3846;
+  --text-1: #E6EDF3; --text-2: #97A4B4; --text-3: #7B8A9E;
+  --accent: #22C9E0; --accent-dim: #103A44; --accent-text: #CFF7FD;
+  --ok: #3ECF8E; --warn: #E8A33D; --crit: #F2555A; --idle: #6B7A8C;
+  --ok-bg: #10281F; --warn-bg: #2A2013; --crit-bg: #2A1417;
+  --s-cpu: #3987e5; --s-gpu: #d95926; --s-cool: #199e70; --s-disk: #c98500; --s-ram: #d55181;
+  --grid: #1B222C; --grid-strong: #28323E; --hatch: #253040;
+  --shadow: 0 1px 2px rgba(0,0,0,.5), 0 18px 40px -22px rgba(0,0,0,.9);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F4F6F8; --surface-1: #FFFFFF; --surface-2: #FFFFFF; --surface-3: #EEF1F5;
+  --line: #DDE3EA; --line-strong: #C6D0DA;
+  --text-1: #12181F; --text-2: #4A5764; --text-3: #65717E;
+  --accent: #0A7688; --accent-dim: #D7F2F7; --accent-text: #05505E;
+  --ok: #157A4E; --warn: #8A5B00; --crit: #B3242C; --idle: #7E8C9B;
+  --ok-bg: #E4F5EC; --warn-bg: #FBF0DC; --crit-bg: #FBE7E8;
+  --s-cpu: #2a78d6; --s-gpu: #eb6834; --s-cool: #1baf7a; --s-disk: #eda100; --s-ram: #e87ba4;
+  --grid: #E7ECF1; --grid-strong: #D3DBE4; --hatch: #DCE3EB;
+  --shadow: 0 1px 2px rgba(16,24,32,.08), 0 14px 32px -20px rgba(16,24,32,.35);
+}
+:root {
+  --font-ui: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px;
+  --r-sm: 4px; --r-md: 6px; --r-lg: 10px; --r-pill: 999px;
+  --dur: 240ms;
+}
+@media (prefers-reduced-motion: reduce) { :root { --dur: 1ms; } }
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--text-1);
+  font-family: var(--font-ui); font-size: 13px; line-height: 1.45;
+  -webkit-font-smoothing: antialiased; overflow: hidden;
+}
+/* Important: [hidden] must beat display:flex/grid. */
+[hidden] { display: none !important; }
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.unit { color: var(--text-3); font-size: .78em; margin-inline-start: 2px; font-family: var(--font-ui); }
+.lbl, .k { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--r-sm); }
+button { font: inherit; }
+.spacer { margin-inline-start: auto; }
+
+/* ── Title bar ──────────────────────────────────────────────────────── */
+.titlebar { height: 40px; display: flex; align-items: center; gap: var(--sp-3); padding-inline-start: var(--sp-4); background: var(--surface-1); border-bottom: 1px solid var(--line); }
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.titlebar .sep { width: 1px; height: 16px; background: var(--line-strong); }
+.tb-state { display: flex; align-items: center; gap: var(--sp-4); color: var(--text-2); font-size: 12px; }
+.caption { margin-inline-start: auto; display: flex; height: 100%; }
+.caption button { width: 46px; border: 0; background: none; color: var(--text-2); cursor: pointer; display: grid; place-items: center; }
+.caption button:hover { background: var(--surface-3); color: var(--text-1); }
+.caption button.close:hover { background: #C42B1C; color: #fff; }
+.chip { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.dot.ok { background: var(--ok); } .dot.warn { background: var(--warn); }
+.dot.crit { background: var(--crit); } .dot.idle { background: var(--idle); }
+
+/* ── Frame layout ───────────────────────────────────────────────────── */
+.shell { display: grid; grid-template-columns: 208px minmax(0,1fr) 352px; height: calc(100% - 40px); }
+@media (max-width: 1320px) { .shell { grid-template-columns: 56px minmax(0,1fr) 330px; } .nav-label, .nav-section, .nav-badge { display: none; } }
+@media (max-width: 1040px) { .shell { grid-template-columns: 56px minmax(0,1fr); } aside.editor { display: none; } }
+
+nav { background: var(--surface-1); border-inline-end: 1px solid var(--line); padding: var(--sp-3) var(--sp-2); display: flex; flex-direction: column; gap: 2px; overflow: auto; }
+.nav-section { padding: var(--sp-4) var(--sp-3) var(--sp-1); }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 7px var(--sp-3); border-radius: var(--r-md); color: var(--text-2); cursor: pointer; border: 0; background: none; font: inherit; width: 100%; text-align: start; position: relative; }
+.nav-item:hover { background: var(--surface-2); color: var(--text-1); }
+.nav-item[aria-current="page"] { background: var(--accent-dim); color: var(--text-1); }
+.nav-item[aria-current="page"]::before { content: ""; position: absolute; inset-inline-start: 0; top: 8px; bottom: 8px; width: 2px; background: var(--accent); border-radius: 2px; }
+.nav-item svg { flex: none; opacity: .9; }
+.nav-badge { margin-inline-start: auto; font-size: 10px; color: var(--text-3); }
+.nav-badge.alert { background: var(--warn-bg); color: var(--warn); border-radius: var(--r-pill); padding: 0 6px; }
+
+main { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; }
+.toolbar { display: flex; align-items: center; gap: var(--sp-3); padding: 10px var(--sp-4); border-bottom: 1px solid var(--line); background: var(--surface-1); flex-wrap: wrap; }
+h1 { font-size: 17px; margin: 0; font-weight: 600; }
+.scroll { flex: 1; min-height: 0; overflow: auto; padding: var(--sp-4) var(--sp-4) var(--sp-5); display: flex; flex-direction: column; gap: var(--sp-4); }
+
+/* ── Controls ───────────────────────────────────────────────────────── */
+.seg { display: inline-flex; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-md); padding: 2px; }
+.seg button { border: 0; background: none; color: var(--text-2); font-size: 12px; padding: 4px 10px; border-radius: var(--r-sm); cursor: pointer; white-space: nowrap; }
+.seg button[aria-pressed="true"] { background: var(--surface-3); color: var(--text-1); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.seg.accent button[aria-pressed="true"] { background: var(--accent-dim); color: var(--accent-text); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 45%, transparent); }
+.btn { border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--text-1); font-size: 12px; padding: 5px 11px; border-radius: var(--r-md); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.btn:hover { background: var(--surface-3); }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn.primary { background: var(--accent-dim); border-color: color-mix(in oklab, var(--accent) 45%, transparent); color: var(--accent-text); }
+.btn.ghost { border-color: transparent; background: none; color: var(--text-2); }
+.btn.ghost:hover { background: var(--surface-2); color: var(--text-1); }
+.btn.sm { padding: 3px 8px; font-size: 11.5px; }
+.tag { font-size: 10px; padding: 1px 6px; border-radius: var(--r-pill); border: 1px solid var(--line-strong); color: var(--text-2); white-space: nowrap; }
+.tag.lock { border-color: color-mix(in oklab, var(--warn) 45%, transparent); color: var(--warn); background: var(--warn-bg); display: inline-flex; align-items: center; gap: 4px; }
+
+/* Switches: always with text beside them, never colour alone */
+.switch { display: inline-flex; align-items: center; gap: 8px; }
+.switch input { position: absolute; width: 34px; height: 19px; opacity: 0; margin: 0; cursor: pointer; }
+.switch .track { width: 34px; height: 19px; border-radius: var(--r-pill); background: var(--surface-3); border: 1px solid var(--line-strong); position: relative; flex: none; transition: background var(--dur) ease; }
+.switch .track::after { content: ""; position: absolute; top: 2px; inset-inline-start: 2px; width: 13px; height: 13px; border-radius: 50%; background: var(--text-3); transition: transform var(--dur) ease, background var(--dur) ease; }
+.switch input:checked + .track { background: var(--accent-dim); border-color: color-mix(in oklab, var(--accent) 55%, transparent); }
+.switch input:checked + .track::after { transform: translateX(15px); background: var(--accent); }
+.switch input:disabled + .track { opacity: .6; }
+.switch input:focus-visible + .track { outline: 2px solid var(--accent); outline-offset: 2px; }
+.switch .st { font-size: 11.5px; color: var(--text-2); min-width: 42px; }
+
+/* ── Rule cards ─────────────────────────────────────────────────────── */
+.sect { display: flex; align-items: center; gap: var(--sp-2); margin-bottom: 2px; }
+.sect h2 { font-size: 12px; font-weight: 600; margin: 0; letter-spacing: .01em; }
+.sect .cnt { font-size: 11px; color: var(--text-3); }
+.rules { display: flex; flex-direction: column; gap: var(--sp-2); }
+.rule { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 10px var(--sp-3) 11px; display: flex; flex-direction: column; gap: 8px; cursor: pointer; }
+.rule:hover { border-color: var(--line-strong); }
+.rule[aria-current="true"] { border-color: color-mix(in oklab, var(--accent) 50%, transparent); background: color-mix(in oklab, var(--accent-dim) 45%, var(--surface-2)); }
+.rule.system { border-inline-start: 2px solid var(--warn); }
+.rule.off .cond, .rule.off .acts { opacity: .5; }
+.rule > header { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
+.rule h3 { margin: 0; font-size: 13px; font-weight: 600; }
+.rule .last { font-size: 11px; color: var(--text-3); }
+.rule .tools { display: flex; gap: 4px; margin-inline-start: auto; }
+.cond, .acts { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; font-size: 12px; color: var(--text-2); }
+.tok { display: inline-flex; flex-direction: column; gap: 1px; padding: 3px 9px; border: 1px solid var(--line-strong); border-radius: var(--r-md); background: var(--surface-1); }
+.tok .k { font-size: 9px; letter-spacing: .06em; }
+.tok .v { font-size: 12px; color: var(--text-1); }
+.act-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; padding: 3px 9px; border-radius: var(--r-pill); border: 1px solid var(--line-strong); background: var(--surface-1); color: var(--text-2); }
+.act-pill svg { flex: none; color: var(--text-3); }
+.act-pill.hard { border-color: color-mix(in oklab, var(--warn) 45%, transparent); color: var(--warn); }
+.act-pill.hard svg { color: var(--warn); }
+.rule .why { font-size: 11.5px; color: var(--text-3); border-top: 1px dashed var(--line); padding-top: 7px; display: flex; gap: 7px; align-items: flex-start; }
+.rule .why svg { flex: none; margin-top: 1px; }
+
+/* ── Empty state ────────────────────────────────────────────────────── */
+.empty { border: 1px dashed var(--line-strong); border-radius: var(--r-lg); background: var(--surface-2); padding: var(--sp-5) var(--sp-4); text-align: center; }
+.empty h3 { margin: 10px 0 4px; font-size: 14px; }
+.empty p { margin: 0 auto; max-width: 62ch; color: var(--text-2); font-size: 12.5px; }
+.suggest { display: grid; grid-template-columns: repeat(auto-fit, minmax(270px, 1fr)); gap: var(--sp-3); margin-top: var(--sp-4); text-align: start; }
+.sugg { border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface-1); padding: var(--sp-3); display: flex; flex-direction: column; gap: 8px; }
+.sugg h4 { margin: 0; font-size: 12.5px; font-weight: 600; }
+.sugg p { margin: 0; font-size: 12px; color: var(--text-2); }
+
+/* ── Event history ──────────────────────────────────────────────────── */
+.card { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-lg); }
+.card > header { display: flex; align-items: center; gap: var(--sp-2); padding: 9px var(--sp-3); border-bottom: 1px solid var(--line); min-height: 34px; }
+.card h2 { font-size: 12px; font-weight: 600; margin: 0; }
+.card .sub { font-size: 11px; color: var(--text-3); }
+table { width: 100%; border-collapse: collapse; font-size: 12px; table-layout: fixed; }
+th { text-align: start; font-weight: 500; font-size: 10px; letter-spacing: .07em; text-transform: uppercase; color: var(--text-3); padding: 7px var(--sp-3); }
+td { padding: 6px var(--sp-3); border-top: 1px solid var(--line); vertical-align: top; }
+td.msg { color: var(--text-1); }
+td.msg .det { display: block; color: var(--text-3); font-size: 11px; }
+.sev { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.sev.ok { color: var(--ok); } .sev.warn { color: var(--warn); } .sev.crit { color: var(--crit); }
+.sev svg { flex: none; }
+tr.open td { background: color-mix(in oklab, var(--warn-bg) 55%, transparent); }
+
+/* ── Editor on the right ────────────────────────────────────────────── */
+aside.editor { background: var(--surface-1); border-inline-start: 1px solid var(--line); display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+aside.editor > .ehead { padding: 12px 14px; border-bottom: 1px solid var(--line); display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
+aside.editor h2 { margin: 0; font-size: 13px; font-weight: 600; }
+.ebody { flex: 1; min-height: 0; overflow: auto; }
+.efoot { display: flex; gap: 8px; padding: 10px 14px; border-top: 1px solid var(--line); background: var(--surface-1); flex-wrap: wrap; }
+aside.editor h3 { margin: 0; padding: 12px 14px 6px; font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--text-3); font-weight: 600; }
+.field { padding: 7px 14px; }
+.field .row { display: flex; align-items: center; gap: 10px; }
+.field label { font-size: 12.5px; color: var(--text-2); }
+.field .hint { font-size: 11px; color: var(--text-3); margin-top: 3px; }
+.field .v { margin-inline-start: auto; display: inline-flex; align-items: center; gap: 4px; }
+input[type="text"], input[type="number"], select {
+  background: var(--surface-2); border: 1px solid var(--line-strong); color: var(--text-1);
+  border-radius: var(--r-sm); padding: 4px 7px; font: inherit; font-size: 12.5px;
+}
+input[type="number"] { width: 74px; font-family: var(--font-mono); font-variant-numeric: tabular-nums; text-align: end; }
+input[type="text"] { width: 100%; }
+select { max-width: 190px; }
+input:focus, select:focus { border-color: var(--accent); outline: none; }
+input:disabled, select:disabled, .check input:disabled + span { opacity: .55; cursor: not-allowed; }
+.check { display: flex; align-items: flex-start; gap: 8px; padding: 5px 14px; font-size: 12.5px; color: var(--text-2); cursor: pointer; }
+.check input { accent-color: var(--accent); margin: 2px 0 0; flex: none; }
+.check .sub { display: block; font-size: 11px; color: var(--text-3); }
+
+.preview { margin: 8px 14px 4px; padding: 11px 12px; border-radius: var(--r-md); border: 1px solid color-mix(in oklab, var(--accent) 35%, var(--line-strong)); background: color-mix(in oklab, var(--accent-dim) 40%, var(--surface-2)); }
+.preview .k { display: block; margin-bottom: 4px; }
+.preview p { margin: 0; font-size: 12.5px; color: var(--text-1); }
+.preview p + p { margin-top: 6px; color: var(--text-2); font-size: 12px; }
+.preview b { font-weight: 600; }
+
+.banner { display: flex; gap: 10px; align-items: flex-start; margin: 12px 14px; padding: 9px 11px; border-radius: 7px; border: 1px solid var(--line-strong); background: var(--surface-2); font-size: 12px; }
+.banner.warn { background: var(--warn-bg); border-color: color-mix(in oklab, var(--warn) 40%, transparent); }
+.banner .ico { flex: none; margin-top: 1px; }
+.banner b { font-weight: 600; }
+.note { margin: 0; padding: 4px 14px 14px; font-size: 11.5px; color: var(--text-3); }
+</style>
+</head>
+<body>
+
+<div class="titlebar">
+  <div class="brand">
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+      <circle cx="8" cy="8" r="6.5" fill="none" stroke="var(--accent)" stroke-width="1.3"/>
+      <path d="M8 1.5v4M8 10.5v4M1.5 8h4M10.5 8h4" stroke="var(--accent)" stroke-width="1.3" opacity=".55"/>
+      <circle cx="8" cy="8" r="2" fill="var(--accent)"/>
+    </svg>
+    HardwareCockpit
+  </div>
+  <div class="sep"></div>
+  <div class="tb-state">
+    <span class="chip"><span class="dot ok"></span>Dienst verbunden</span>
+    <span class="chip" title="Bei Verbindungsverlust gibt der Dienst alle Lüfter an die BIOS-Regelung zurück.">
+      <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1 2 3v3c0 2.3 1.7 4.2 4 5 2.3-.8 4-2.7 4-5V3L6 1Z" fill="none" stroke="var(--ok)" stroke-width="1.2"/></svg>
+      Failsafe aktiv
+    </span>
+    <span class="chip"><span class="dot warn"></span>1 offener Alarm</span>
+  </div>
+  <div class="caption">
+    <button aria-label="Minimieren"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 5h10" stroke="currentColor"/></svg></button>
+    <button aria-label="Maximieren"><svg width="10" height="10" viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9" fill="none" stroke="currentColor"/></svg></button>
+    <button class="close" aria-label="Schließen"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 0l10 10M10 0L0 10" stroke="currentColor"/></svg></button>
+  </div>
+</div>
+
+<div class="shell">
+  <nav aria-label="Hauptnavigation">
+    <div class="nav-section lbl">Überwachen</div>
+    <button class="nav-item">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1"/><rect x="9" y="1.5" width="5.5" height="5.5" rx="1"/><rect x="1.5" y="9" width="5.5" height="5.5" rx="1"/><rect x="9" y="9" width="5.5" height="5.5" rx="1"/></svg>
+      <span class="nav-label">Dashboard</span></button>
+    <button class="nav-item">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M1.5 12.5c3-1 4-8 6.5-8s3.5 5 6.5 3"/></svg>
+      <span class="nav-label">Sensoren</span><span class="nav-badge num">42</span></button>
+    <div class="nav-section lbl">Regeln</div>
+    <button class="nav-item">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M1.5 13.5C4 13.5 5 2.5 9 2.5c3 0 4 4 5.5 4"/><circle cx="9" cy="2.5" r="1.4" fill="currentColor" stroke="none"/></svg>
+      <span class="nav-label">Kurven</span></button>
+    <button class="nav-item">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="3.5" cy="8" r="2"/><circle cx="12.5" cy="4" r="2"/><circle cx="12.5" cy="12" r="2"/><path d="M5.5 7.4 10.6 4.6M5.5 8.6l5.1 2.8"/></svg>
+      <span class="nav-label">Steuerung</span></button>
+    <button class="nav-item">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1.5" y="3.5" width="13" height="9" rx="1.5"/><path d="M4.5 6.5h3M4.5 9.5h7"/></svg>
+      <span class="nav-label">Profile</span></button>
+    <button class="nav-item" aria-current="page">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M8 1.5 14.5 13H1.5L8 1.5Z"/><path d="M8 6v3.2M8 11h.01"/></svg>
+      <span class="nav-label">Alarme</span><span class="nav-badge alert num">1</span></button>
+    <div class="nav-section lbl">System</div>
+    <button class="nav-item">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M6 6h4v4H6z"/></svg>
+      <span class="nav-label">Plugins &amp; API</span></button>
+    <button class="nav-item">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="2.5"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M12.6 3.4l-1.4 1.4M4.8 11.2l-1.4 1.4"/></svg>
+      <span class="nav-label">Einstellungen</span></button>
+  </nav>
+
+  <main>
+    <div class="toolbar">
+      <h1>Alarme &amp; Regeln</h1>
+      <div class="seg accent" role="group" aria-label="Bedientiefe">
+        <button aria-pressed="false">Einfach</button><button aria-pressed="true">Experte</button>
+      </div>
+      <span class="lbl">Example state</span>
+      <div class="seg" role="group" aria-label="Example state of the mockup">
+        <button id="stFull" aria-pressed="true">Rules present</button>
+        <button id="stEmpty" aria-pressed="false">No rules yet</button>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn" id="ackAll">Alle quittieren</button>
+      <button class="btn primary" id="newRule">+ Neue Regel</button>
+    </div>
+
+    <div class="scroll">
+      <!-- System rule -->
+      <section>
+        <div class="sect">
+          <h2>Systemregeln</h2><span class="cnt">1 · vom Dienst gesetzt</span>
+        </div>
+        <div class="rules" id="sysRules"></div>
+      </section>
+
+      <!-- Own rules -->
+      <section>
+        <div class="sect">
+          <h2>Eigene Regeln</h2><span class="cnt" id="ownCount"></span>
+          <span class="spacer"></span>
+          <span class="lbl" style="text-transform:none; letter-spacing:0; font-size:11.5px">Regel anklicken, um sie rechts zu bearbeiten</span>
+        </div>
+        <div class="rules" id="ownRules"></div>
+
+        <div class="empty" id="emptyState" hidden>
+          <svg width="26" height="26" viewBox="0 0 16 16" fill="none" stroke="var(--text-3)" stroke-width="1.2" aria-hidden="true">
+            <path d="M8 1.5 14.5 13H1.5L8 1.5Z"/><path d="M8 6v3.2M8 11h.01"/>
+          </svg>
+          <h3>Noch keine eigenen Regeln</h3>
+          <p>Die Notfallregel des Dienstes schützt die Hardware bereits. Eigene Regeln melden früher – zum Beispiel,
+             wenn ein Lüfter stehen bleibt oder die GPU dauerhaft heiß läuft. Zwei Vorschläge zum Übernehmen:</p>
+          <div class="suggest">
+            <div class="sugg">
+              <h4>GPU Hotspot kritisch</h4>
+              <p>Wenn <b>GPU Hotspot</b> 30 s lang über <b>85 °C</b> liegt, dann Benachrichtigung anzeigen, alle Lüfter auf 100 % setzen und einen Protokolleintrag schreiben.</p>
+              <div style="display:flex; gap:8px">
+                <button class="btn sm primary" data-adopt="gpu-hotspot">Übernehmen</button>
+                <button class="btn sm ghost" data-adopt-edit="gpu-hotspot">Anpassen …</button>
+              </div>
+            </div>
+            <div class="sugg">
+              <h4>Lüfter steht still</h4>
+              <p>Wenn <b>Heck (Drehzahl)</b> 10 s lang unter <b>200 rpm</b> liegt, obwohl die Kurve mindestens 25 % anfordert, dann Benachrichtigung anzeigen und einen Protokolleintrag schreiben.</p>
+              <div style="display:flex; gap:8px">
+                <button class="btn sm primary" data-adopt="fan-stall">Übernehmen</button>
+                <button class="btn sm ghost" data-adopt-edit="fan-stall">Anpassen …</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Event history -->
+      <section class="card">
+        <header>
+          <h2>Ereignisverlauf</h2><span class="sub">letzte 24 Stunden · 6 Einträge</span>
+          <span class="spacer"></span>
+          <span class="chip sub" id="openInfo"></span>
+          <button class="btn ghost sm">Protokoll öffnen</button>
+        </header>
+        <table>
+          <colgroup><col style="width:13%"><col style="width:15%"><col><col style="width:14%"><col style="width:20%"></colgroup>
+          <thead><tr><th>Zeitpunkt</th><th>Schwere</th><th>Meldung</th><th>Dauer</th><th>Quittierung</th></tr></thead>
+          <tbody id="events"></tbody>
+        </table>
+      </section>
+    </div>
+  </main>
+
+  <aside class="editor" aria-label="Regel bearbeiten">
+    <div class="ehead">
+      <h2 id="edTitle">Regel bearbeiten</h2>
+      <span class="spacer"></span>
+      <span class="chip" id="edState"></span>
+    </div>
+    <div class="ebody" id="edBody"></div>
+    <div class="efoot" id="edFoot"></div>
+  </aside>
+</div>
+
+<script>
+/* ════════════════════════════════════════════════════════════════════
+   Sample data – sensors and profiles from STYLE.md.
+   ════════════════════════════════════════════════════════════════════ */
+const SENSOR_OPTIONS = [
+  "CPU Tctl", "CPU CCD 1", "GPU Kern", "GPU Hotspot", "VRM", "Chipsatz", "Gehäuse",
+  "Wassertemperatur Vorlauf", "Samsung 990 Pro", "WD SN850X", "Seagate BarraCuda",
+  "DIMM 1", "DIMM 2", "Heck (Drehzahl)", "Pumpe (Drehzahl)", "Lautstärke (geschätzt)"
+];
+const PROFILES = ["Leise", "Ausgewogen", "Leistung"];
+
+const ACTIONS = {
+  notify:  { label: "Benachrichtigung", words: "eine Benachrichtigung anzeigen", hard: false,
+             ico: '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M4 6.5a4 4 0 1 1 8 0c0 3 1.2 4 1.2 4H2.8S4 9.5 4 6.5Z"/><path d="M6.6 13a1.6 1.6 0 0 0 2.8 0"/></svg>' },
+  fans100: { label: "Alle Lüfter 100 %", words: "alle Lüfter auf 100 % setzen", hard: true,
+             ico: '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="1.6"/><path d="M8 6.4C8 3.5 9.5 2 11.5 2c1.3 0 1.9 1.6.6 2.8L8 6.4ZM9.6 8c2.9 0 4.4 1.5 4.4 3.5 0 1.3-1.6 1.9-2.8.6L9.6 8ZM6.4 8C3.5 8 2 6.5 2 4.5 2 3.2 3.6 2.6 4.8 3.9L6.4 8Z"/></svg>' },
+  profile: { label: "Profil wechseln", words: "auf ein anderes Profil wechseln", hard: true,
+             ico: '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1.8" y="3.8" width="12.4" height="8.4" rx="1.4"/><path d="M4.6 6.6h3M4.6 9.4h6.8"/></svg>' },
+  log:     { label: "Protokolleintrag", words: "einen Protokolleintrag schreiben", hard: false,
+             ico: '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M3.5 1.8h6L12.5 5v9.2h-9V1.8Z"/><path d="M9.2 1.9V5h3.2M5.6 8.4h4.8M5.6 11h3.2"/></svg>' }
+};
+
+/* system: set by the service, cannot be deleted, changeable only with the right "Verwalten" ("Manage") */
+const RULES = [
+  { id:"sys-emergency", system:true, name:"Notfall: Übertemperatur", enabled:true,
+    sensor:"CPU Tctl", cmp:"über", thr:95, unit:"°C", hold:0, cooldown:0,
+    actions:["fans100","notify","log"], profile:"Leistung",
+    scope:"gilt für jeden Kernsensor von CPU und GPU",
+    last:"heute 13:58", why:"Vom Dienst gesetzt. Sie greift auch dann, wenn Kurven, Profile oder die Oberfläche versagen – deshalb ist sie nicht löschbar und nicht abschaltbar." },
+
+  { id:"gpu-hotspot", name:"GPU Hotspot kritisch", enabled:true,
+    sensor:"GPU Hotspot", cmp:"über", thr:85, unit:"°C", hold:30, cooldown:5,
+    actions:["notify","fans100","log"], profile:"Leistung", last:"seit Dienststart nicht" },
+
+  { id:"vrm-warm", name:"VRM warm", enabled:true,
+    sensor:"VRM", cmp:"über", thr:55, unit:"°C", hold:60, cooldown:10,
+    actions:["notify","log"], profile:"Leise", last:"heute 14:32" },
+
+  { id:"cpu-hot", name:"CPU dauerhaft heiß", enabled:true,
+    sensor:"CPU Tctl", cmp:"über", thr:88, unit:"°C", hold:120, cooldown:10,
+    actions:["notify","profile"], profile:"Leistung", last:"gestern 21:14" },
+
+  { id:"fan-stall", name:"Lüfter steht still", enabled:true,
+    sensor:"Heck (Drehzahl)", cmp:"unter", thr:200, unit:"rpm", hold:10, cooldown:15,
+    actions:["notify","log"], profile:"Leise", last:"seit Dienststart nicht",
+    why:"Greift nur, wenn die Kurve mindestens 25 % anfordert – ein im BIOS abgeschalteter Kanal löst keinen Fehlalarm aus." },
+
+  { id:"disk-warm", name:"Laufwerk warm", enabled:false,
+    sensor:"Seagate BarraCuda", cmp:"über", thr:50, unit:"°C", hold:300, cooldown:30,
+    actions:["log"], profile:"Leise", last:"nie" }
+];
+
+const EVENTS = [
+  { t:"14:32:10", sev:"warn", msg:"VRM 56,8 °C – Schwelle 55 °C überschritten", det:"Regel „VRM warm“ hat ausgelöst · Kurve „Gehäuse“ hat auf 48 % erhöht", dur:"42 s", ack:"Benutzer · 14:33" },
+  { t:"13:58:02", sev:"crit", msg:"Notfallregel: CPU Tctl 95,4 °C – alle Lüfter auf 100 %", det:"Rücknahme um 13:59:14, als der Wert unter 90 °C fiel", dur:"1 min 12 s", ack:"Benutzer · 13:59" },
+  { t:"13:47:31", sev:"ok", msg:"Profil auf „Leise“ gewechselt", det:"durch Benutzer", dur:"–", ack:"automatisch" },
+  { t:"11:20:44", sev:"warn", msg:"Sensor „Gehäuse 2 (T_SENSOR2)“ liefert keinen gültigen Wert", det:"Wert 127 °C verworfen · keine Kurve betroffen", dur:"läuft seit 3 h 11 min", ack:null },
+  { t:"09:02:15", sev:"ok", msg:"Dienst gestartet · PawnIO 2.2.0 geladen", det:"9 Aktoren erkannt, Ursprungszustand gesichert", dur:"–", ack:"automatisch" },
+  { t:"09:02:11", sev:"ok", msg:"Failsafe geprüft: Rückgabe an die BIOS-Regelung funktioniert", det:"Probe beim Start, ohne Eingriff in die Drehzahl", dur:"0,4 s", ack:"automatisch" }
+];
+
+/* ── State ──────────────────────────────────────────────────────────── */
+const state = { sel: "gpu-hotspot", empty: false };
+const rule = id => RULES.find(r => r.id === id);
+const own = () => state.empty ? [] : RULES.filter(r => !r.system);
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+
+/* Duration in words – 0 s means "sofort" ("immediately") */
+function dur(s) {
+  if (!s) return "sofort";
+  if (s < 60) return s + " s";
+  const m = s / 60;
+  return (Number.isInteger(m) ? m : m.toFixed(1).replace(".", ",")) + " min";
+}
+function actionWords(r) {
+  const parts = r.actions.map(a => a === "profile" ? `auf Profil „${r.profile}“ wechseln` : ACTIONS[a].words);
+  if (parts.length === 1) return parts[0];
+  return parts.slice(0, -1).join(", ") + " und " + parts.at(-1);
+}
+function sentence(r) {
+  const hold = r.hold ? `${dur(r.hold)} lang ` : "";
+  const val = r.unit === "rpm" ? r.thr.toLocaleString("de-DE") : String(r.thr).replace(".", ",");
+  return `Wenn <b>${esc(r.sensor)}</b> ${hold}${r.cmp} <b>${val} ${esc(r.unit)}</b> liegt, dann ${actionWords(r)}.`;
+}
+
+/* ── Rule cards ─────────────────────────────────────────────────────── */
+const ICO_LOCK = '<svg width="10" height="10" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>';
+const ICO_INFO = '<svg width="12" height="12" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><circle cx="8" cy="8" r="6.3"/><path d="M8 7.3v4M8 4.8h.01"/></svg>';
+
+function ruleCard(r) {
+  const acts = r.actions.map(a => {
+    const A = ACTIONS[a];
+    const label = a === "profile" ? `Profil → „${esc(r.profile)}“` : A.label;
+    return `<span class="act-pill ${A.hard ? "hard" : ""}">${A.ico}${label}</span>`;
+  }).join("");
+
+  const why = r.why
+    ? `<div class="why">${ICO_INFO}<span>${esc(r.why)}${r.system ? ' Änderbar nur mit dem Recht <b>Verwalten</b> (Gruppe „HardwareCockpit-Admins“).' : ""}</span></div>`
+    : "";
+
+  return `<article class="rule ${r.system ? "system" : ""} ${r.enabled ? "" : "off"}"
+        data-rule="${r.id}" ${r.id === state.sel ? 'aria-current="true"' : ""} tabindex="0">
+    <header>
+      <label class="switch" title="${r.system ? "Systemregeln lassen sich nicht abschalten." : "Regel aktivieren oder stilllegen"}">
+        <input type="checkbox" role="switch" ${r.enabled ? "checked" : ""} ${r.system ? "disabled" : ""} data-toggle="${r.id}"
+               aria-label="Regel „${esc(r.name)}“ aktiv">
+        <span class="track"></span>
+        <span class="st">${r.enabled ? "aktiv" : "aus"}</span>
+      </label>
+      <h3>${esc(r.name)}</h3>
+      ${r.system ? `<span class="tag lock">${ICO_LOCK}Systemregel · nicht löschbar</span>` : ""}
+      ${r.enabled ? "" : '<span class="tag">stillgelegt</span>'}
+      <span class="last">zuletzt ausgelöst: ${esc(r.last)}</span>
+      <div class="tools">
+        <button class="btn sm ghost" data-edit="${r.id}">Bearbeiten</button>
+        <button class="btn sm ghost" data-del="${r.id}" ${r.system ? 'disabled title="Systemregel – nicht löschbar. Sie ist das Sicherheitsnetz des Dienstes."' : ""}>Löschen</button>
+      </div>
+    </header>
+    <div class="cond">
+      <span class="k">Wenn</span>
+      <span class="tok"><span class="k">Sensor</span><span class="v">${esc(r.sensor)}</span></span>
+      <span class="tok"><span class="k">Vergleich</span><span class="v">${r.cmp}</span></span>
+      <span class="tok"><span class="k">Schwelle</span><span class="v num">${r.unit === "rpm" ? r.thr.toLocaleString("de-DE") : String(r.thr).replace(".", ",")}<span class="unit">${esc(r.unit)}</span></span></span>
+      <span class="tok"><span class="k">Mindestdauer</span><span class="v num">${dur(r.hold)}</span></span>
+      ${r.scope ? `<span class="last">${esc(r.scope)}</span>` : ""}
+    </div>
+    <div class="acts"><span class="k">Dann</span>${acts}
+      <span class="last">Ruhezeit ${r.cooldown ? dur(r.cooldown * 60) : "keine"}</span></div>
+    ${why}
+  </article>`;
+}
+
+function renderRules() {
+  document.getElementById("sysRules").innerHTML = RULES.filter(r => r.system).map(ruleCard).join("");
+  const list = own();
+  document.getElementById("ownRules").innerHTML = list.map(ruleCard).join("");
+  document.getElementById("ownRules").hidden = list.length === 0;
+  document.getElementById("emptyState").hidden = list.length > 0;
+  document.getElementById("ownCount").textContent = list.length
+    ? `${list.length} Regeln · ${list.filter(r => r.enabled).length} aktiv`
+    : "keine";
+
+  document.querySelectorAll("[data-rule]").forEach(el => {
+    el.addEventListener("click", ev => { if (!ev.target.closest("button, input, label")) select(el.dataset.rule); });
+    el.addEventListener("keydown", ev => { if (ev.key === "Enter" || ev.key === " ") { ev.preventDefault(); select(el.dataset.rule); } });
+  });
+  document.querySelectorAll("[data-edit]").forEach(b => b.addEventListener("click", () => select(b.dataset.edit)));
+  document.querySelectorAll("[data-toggle]").forEach(b => b.addEventListener("change", () => {
+    const r = rule(b.dataset.toggle); r.enabled = b.checked; renderRules(); renderEditor();
+  }));
+  document.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => {
+    const r = rule(b.dataset.del);
+    if (r.system) return;                       /* belt and braces: the button is disabled anyway */
+    RULES.splice(RULES.indexOf(r), 1);
+    if (state.sel === r.id) state.sel = (own()[0] || RULES[0]).id;
+    renderRules(); renderEditor();
+  }));
+}
+
+/* ── Event history ──────────────────────────────────────────────────── */
+const SEV = {
+  ok:   { text: "ok", ico: '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6.3"/><path d="M5.2 8.2 7.2 10.2 10.9 6.1"/></svg>' },
+  warn: { text: "Warnung", ico: '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4"><path d="M8 2 15 13.5H1L8 2Z"/><path d="M8 6.2v3.1M8 11.2h.01" stroke-linecap="round"/></svg>' },
+  crit: { text: "kritisch", ico: '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="8" cy="8" r="6.3"/><path d="M5.6 5.6 10.4 10.4M10.4 5.6 5.6 10.4"/></svg>' }
+};
+function renderEvents() {
+  document.getElementById("events").innerHTML = EVENTS.map((e, i) => `
+    <tr class="${e.ack ? "" : "open"}">
+      <td class="num" style="color:var(--text-2)">${e.t}</td>
+      <td><span class="sev ${e.sev}">${SEV[e.sev].ico}${SEV[e.sev].text}</span></td>
+      <td class="msg">${esc(e.msg)}<span class="det">${esc(e.det)}</span></td>
+      <td class="num" style="color:var(--text-2)">${esc(e.dur)}</td>
+      <td>${e.ack
+        ? `<span class="chip" style="color:var(--text-3); font-size:11.5px"><span class="dot idle"></span>quittiert · ${esc(e.ack)}</span>`
+        : `<button class="btn sm" data-ack="${i}">Quittieren</button>`}</td>
+    </tr>`).join("");
+  const open = EVENTS.filter(e => !e.ack).length;
+  document.getElementById("openInfo").innerHTML = open
+    ? `<span class="dot warn"></span>${open} offen`
+    : `<span class="dot ok"></span>alles quittiert`;
+  document.querySelectorAll("[data-ack]").forEach(b => b.addEventListener("click", () => {
+    EVENTS[+b.dataset.ack].ack = "Benutzer · jetzt"; renderEvents();
+  }));
+}
+document.getElementById("ackAll").addEventListener("click", () => {
+  EVENTS.forEach(e => { if (!e.ack) e.ack = "Benutzer · jetzt"; }); renderEvents();
+});
+
+/* ── Editor ─────────────────────────────────────────────────────────── */
+function renderEditor() {
+  const r = rule(state.sel);
+  const body = document.getElementById("edBody"), foot = document.getElementById("edFoot");
+  document.getElementById("edTitle").textContent = r ? "Regel bearbeiten" : "Keine Regel gewählt";
+
+  if (!r) {
+    document.getElementById("edState").innerHTML = "";
+    body.innerHTML = `<div class="banner"><span>Links eine Regel wählen – oder einen der beiden Vorschläge übernehmen.</span></div>`;
+    foot.innerHTML = "";
+    return;
+  }
+  const ro = !!r.system;
+  document.getElementById("edState").innerHTML =
+    `<span class="dot ${r.enabled ? "ok" : "idle"}"></span><span style="font-size:11.5px; color:var(--text-2)">${r.enabled ? "aktiv" : "stillgelegt"}</span>`;
+
+  const lockBanner = ro ? `
+    <div class="banner warn">
+      <svg class="ico" width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="var(--warn)" stroke-width="1.4" aria-hidden="true"><rect x="3" y="7" width="10" height="7" rx="1.5"/><path d="M5.5 7V5a2.5 2.5 0 0 1 5 0v2"/></svg>
+      <span><b>Systemregel – schreibgeschützt.</b> Sie ist das Sicherheitsnetz des Dienstes und lässt sich weder löschen
+      noch abschalten. Ändern der Schwelle ist nur mit dem Recht <b>Verwalten</b> möglich (Gruppe „HardwareCockpit-Admins“).</span>
+    </div>` : "";
+
+  const sensors = SENSOR_OPTIONS.map(s => `<option ${s === r.sensor ? "selected" : ""}>${esc(s)}</option>`).join("");
+  const profiles = PROFILES.map(p => `<option ${p === r.profile ? "selected" : ""}>${esc(p)}</option>`).join("");
+  const has = a => r.actions.includes(a);
+  const d = ro ? "disabled" : "";
+
+  body.innerHTML = `
+    ${lockBanner}
+    <h3>Regel</h3>
+    <div class="field"><label for="edName">Name</label>
+      <input id="edName" type="text" value="${esc(r.name)}" ${d} style="margin-top:4px">
+    </div>
+    <div class="field">
+      <div class="row"><label for="edOn">Regel aktiv</label>
+        <span class="v"><label class="switch"><input id="edOn" type="checkbox" role="switch" ${r.enabled ? "checked" : ""} ${d} aria-label="Regel aktiv">
+          <span class="track"></span><span class="st">${r.enabled ? "aktiv" : "aus"}</span></label></span></div>
+      <div class="hint">Stillgelegte Regeln bleiben erhalten, werden aber nicht geprüft.</div>
+    </div>
+
+    <h3>Bedingung</h3>
+    <div class="field"><div class="row"><label for="edSensor">Sensor</label>
+      <span class="v"><select id="edSensor" ${d}>${sensors}</select></span></div></div>
+    <div class="field"><div class="row"><label for="edCmp">Vergleich</label>
+      <span class="v"><select id="edCmp" ${d}>
+        <option ${r.cmp === "über" ? "selected" : ""}>über</option>
+        <option ${r.cmp === "unter" ? "selected" : ""}>unter</option>
+      </select></span></div></div>
+    <div class="field"><div class="row"><label for="edThr">Schwelle</label>
+      <span class="v"><input id="edThr" type="number" value="${r.thr}" step="${r.unit === "rpm" ? 10 : 1}" ${d}><span class="unit">${esc(r.unit)}</span></span></div></div>
+    <div class="field"><div class="row"><label for="edHold">Mindestdauer</label>
+      <span class="v"><input id="edHold" type="number" value="${r.hold}" min="0" max="3600" step="5" ${d}><span class="unit">s</span></span></div>
+      <div class="hint">Kurze Spitzen lösen nichts aus. 0 bedeutet: sofort.</div></div>
+
+    <h3>Aktion</h3>
+    <label class="check"><input type="checkbox" data-act="notify" ${has("notify") ? "checked" : ""} ${d}>
+      <span>Benachrichtigung anzeigen<span class="sub">Windows-Benachrichtigung und Eintrag im Verlauf</span></span></label>
+    <label class="check"><input type="checkbox" data-act="fans100" ${has("fans100") ? "checked" : ""} ${d}>
+      <span>Alle Lüfter auf 100 %<span class="sub">Greift sofort in die Regelung ein. HardwareCockpit gibt die Lüfter an die Kurve zurück, sobald die Bedingung nicht mehr gilt.</span></span></label>
+    <label class="check"><input type="checkbox" data-act="profile" ${has("profile") ? "checked" : ""} ${d}>
+      <span>Profil wechseln<span class="sub">Das aktive Profil wird ersetzt, bis es jemand zurückstellt.</span></span></label>
+    <div class="field" style="padding-top:0"><div class="row"><label for="edProfile" style="font-size:12px">Zielprofil</label>
+      <span class="v"><select id="edProfile" ${has("profile") && !ro ? "" : "disabled"}>${profiles}</select></span></div></div>
+    <label class="check"><input type="checkbox" data-act="log" ${has("log") ? "checked" : ""} ${d}>
+      <span>Protokolleintrag schreiben<span class="sub">Immer empfehlenswert – auch ohne Benachrichtigung nachvollziehbar</span></span></label>
+
+    <div class="field"><div class="row"><label for="edCool">Ruhezeit</label>
+      <span class="v"><input id="edCool" type="number" value="${r.cooldown}" min="0" max="120" ${d}><span class="unit">min</span></span></div>
+      <div class="hint">So lange löst die Regel nach einem Treffer nicht erneut aus.</div></div>
+
+    <h3>Vorschau</h3>
+    <div class="preview">
+      <span class="k">So liest der Dienst die Regel</span>
+      <p id="edPreview"></p>
+      <p id="edPreview2"></p>
+    </div>
+    <p class="note">Die Vorschau ist der verbindliche Wortlaut: Was hier steht, steht auch im Protokoll, wenn die Regel auslöst.</p>`;
+
+  foot.innerHTML = ro
+    ? `<button class="btn" disabled title="Erfordert das Recht „Verwalten“">Speichern</button>
+       <button class="btn ghost" disabled>Verwerfen</button>
+       <span class="spacer"></span>
+       <button class="btn sm ghost" title="Zeigt nur die Meldung, greift nicht in die Lüfter ein.">Probelauf</button>`
+    : `<button class="btn primary">Speichern</button>
+       <button class="btn ghost" data-revert>Verwerfen</button>
+       <span class="spacer"></span>
+       <button class="btn sm ghost" title="Zeigt nur die Meldung, greift nicht in die Lüfter ein.">Probelauf</button>`;
+
+  updatePreview();
+  if (ro) return;
+
+  const on = (id, ev, fn) => document.getElementById(id)?.addEventListener(ev, fn);
+  on("edName", "input", e => { r.name = e.target.value || "Ohne Namen"; renderRules(); });
+  on("edOn", "change", e => { r.enabled = e.target.checked; renderRules(); renderEditor(); });
+  on("edSensor", "change", e => { r.sensor = e.target.value; r.unit = /Drehzahl/.test(r.sensor) ? "rpm" : /Lautstärke/.test(r.sensor) ? "dB(A)" : "°C"; renderRules(); renderEditor(); });
+  on("edCmp", "change", e => { r.cmp = e.target.value; renderRules(); updatePreview(); });
+  on("edThr", "input", e => { r.thr = +e.target.value; renderRules(); updatePreview(); });
+  on("edHold", "input", e => { r.hold = Math.max(0, +e.target.value); renderRules(); updatePreview(); });
+  on("edCool", "input", e => { r.cooldown = Math.max(0, +e.target.value); renderRules(); updatePreview(); });
+  on("edProfile", "change", e => { r.profile = e.target.value; renderRules(); updatePreview(); });
+  body.querySelectorAll("[data-act]").forEach(c => c.addEventListener("change", () => {
+    const a = c.dataset.act;
+    if (c.checked) { if (!r.actions.includes(a)) r.actions.push(a); }
+    else r.actions = r.actions.filter(x => x !== a);
+    document.getElementById("edProfile").disabled = !r.actions.includes("profile");
+    renderRules(); updatePreview();
+  }));
+  body.querySelector("[data-revert]")?.addEventListener("click", () => renderEditor());
+}
+
+function updatePreview() {
+  const r = rule(state.sel); if (!r) return;
+  document.getElementById("edPreview").innerHTML = sentence(r);
+  const extra = [];
+  if (r.cooldown) extra.push(`Danach ${dur(r.cooldown * 60)} Ruhe, bevor die Regel erneut auslöst.`);
+  if (r.actions.includes("fans100")) extra.push("Die Lüfter gehen an die Kurve zurück, sobald die Bedingung nicht mehr gilt.");
+  if (!r.enabled) extra.push("Die Regel ist stillgelegt und wird zurzeit nicht geprüft.");
+  document.getElementById("edPreview2").textContent = extra.join(" ");
+}
+
+/* ── Selection and example state ────────────────────────────────────── */
+function select(id) { state.sel = id; renderRules(); renderEditor(); }
+
+document.querySelectorAll("[data-adopt]").forEach(b => b.addEventListener("click", () => {
+  state.empty = false; setStateButtons(); select(b.dataset.adopt);
+}));
+document.querySelectorAll("[data-adopt-edit]").forEach(b => b.addEventListener("click", () => {
+  state.empty = false; setStateButtons(); select(b.dataset.adoptEdit);
+}));
+document.getElementById("newRule").addEventListener("click", () => {
+  const r = { id: "r" + Date.now(), name: "Neue Regel", enabled: false, sensor: "CPU Tctl", cmp: "über",
+              thr: 80, unit: "°C", hold: 30, cooldown: 5, actions: ["notify","log"], profile: "Leise", last: "nie" };
+  RULES.push(r); state.empty = false; setStateButtons(); select(r.id);
+});
+
+function setStateButtons() {
+  document.getElementById("stFull").setAttribute("aria-pressed", String(!state.empty));
+  document.getElementById("stEmpty").setAttribute("aria-pressed", String(state.empty));
+}
+document.getElementById("stFull").addEventListener("click", () => {
+  state.empty = false; setStateButtons(); state.sel = "gpu-hotspot"; renderRules(); renderEditor();
+});
+document.getElementById("stEmpty").addEventListener("click", () => {
+  state.empty = true; setStateButtons(); state.sel = "sys-emergency"; renderRules(); renderEditor();
+});
+
+/* ── First start ────────────────────────────────────────────────────── */
+renderRules(); renderEvents(); renderEditor(); setStateButtons();
+</script>
+</body>
+</html>

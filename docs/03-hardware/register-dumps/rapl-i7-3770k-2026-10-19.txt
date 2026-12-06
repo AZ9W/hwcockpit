@@ -1,0 +1,39 @@
+processor: Intel(R) Core(TM) i7-3770K CPU @ 3.50GHz (Intel, family 0x6, model 0x3a)
+package   opened: the register answers and has counted
+cores     opened: the register answers and has counted
+graphics  not offered: no register for it on this processor, a unit that reads as nothing, or a counter that reads nought
+memory    not offered: the register cannot be read - pawnio_execute failed:  (0xC0000096)
+platform  not offered: the register cannot be read - pawnio_execute failed:  (0xC0000096)
+
+watts, once a second for 30 s:
+  package     cores
+     8.85      4.68
+     8.36      4.21
+     8.12      3.98
+     9.32      5.13
+     7.96      3.81
+     8.11      3.97
+     8.02      3.88
+     7.98      3.84
+    13.53      9.24
+    13.07      8.74
+     8.40      4.24
+     8.89      4.73
+     9.56      5.39
+     8.62      4.44
+     9.37      5.19
+     8.29      4.12
+     8.06      3.89
+     8.10      3.94
+     8.10      3.96
+     9.09      4.95
+     8.11      3.96
+     9.15      4.99
+     8.20      4.05
+     8.00      3.86
+     8.04      3.89
+     8.69      4.54
+     8.08      3.94
+     7.88      3.74
+     7.89      3.73
+     8.00      3.86

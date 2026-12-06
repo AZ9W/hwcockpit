@@ -1,0 +1,944 @@
+<!doctype html>
+<html lang="de" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>HardwareCockpit – First-run setup</title>
+<style>
+/* ── Tokens (copy of tokens.css) ────────────────────────────────────── */
+:root, :root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0B0E13; --surface-1: #0F1319; --surface-2: #151A21; --surface-3: #1B212A;
+  --line: #232B36; --line-strong: #2E3846;
+  --text-1: #E6EDF3; --text-2: #97A4B4; --text-3: #7B8A9E;
+  --accent: #22C9E0; --accent-dim: #103A44; --accent-text: #CFF7FD;
+  --ok: #3ECF8E; --warn: #E8A33D; --crit: #F2555A; --idle: #6B7A8C;
+  --ok-bg: #10281F; --warn-bg: #2A2013; --crit-bg: #2A1417;
+  --s-cpu: #3987e5; --s-gpu: #d95926; --s-cool: #199e70; --s-disk: #c98500; --s-ram: #d55181;
+  --grid: #1B222C; --grid-strong: #28323E; --hatch: #253040;
+  --shadow: 0 1px 2px rgba(0,0,0,.5), 0 18px 40px -22px rgba(0,0,0,.9);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F4F6F8; --surface-1: #FFFFFF; --surface-2: #FFFFFF; --surface-3: #EEF1F5;
+  --line: #DDE3EA; --line-strong: #C6D0DA;
+  --text-1: #12181F; --text-2: #4A5764; --text-3: #65717E;
+  --accent: #0A7688; --accent-dim: #D7F2F7; --accent-text: #05505E;
+  --ok: #157A4E; --warn: #8A5B00; --crit: #B3242C; --idle: #7E8C9B;
+  --ok-bg: #E4F5EC; --warn-bg: #FBF0DC; --crit-bg: #FBE7E8;
+  --s-cpu: #2a78d6; --s-gpu: #eb6834; --s-cool: #1baf7a; --s-disk: #eda100; --s-ram: #e87ba4;
+  --grid: #E7ECF1; --grid-strong: #D3DBE4; --hatch: #DCE3EB;
+  --shadow: 0 1px 2px rgba(16,24,32,.08), 0 14px 32px -20px rgba(16,24,32,.35);
+}
+:root {
+  --font-ui: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px;
+  --r-sm: 4px; --r-md: 6px; --r-lg: 10px; --r-xl: 12px;
+  --dur-fast: 120ms; --dur: 240ms; --ease: cubic-bezier(.2,.7,.3,1);
+}
+@media (prefers-reduced-motion: reduce) { :root { --dur-fast: 1ms; --dur: 1ms; } }
+
+* { box-sizing: border-box; }
+body {
+  margin: 0; background: var(--bg); color: var(--text-1);
+  font-family: var(--font-ui); font-size: 13px; line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+  padding: var(--sp-5) var(--sp-4) 64px;
+}
+/* Important: [hidden] must beat display:flex/grid. */
+[hidden] { display: none !important; }
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.unit { color: var(--text-3); font-size: .78em; margin-inline-start: 2px; font-family: var(--font-ui); }
+.k { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
+.muted { color: var(--text-3); }
+.spacer { margin-inline-start: auto; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--r-sm); }
+button, input, select { font: inherit; }
+.sr {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+
+/* ── Mockup header and subheadings ──────────────────────────────────── */
+.sheet { width: min(960px, 100%); margin: 0 auto var(--sp-5); }
+.sheet h1 { font-size: 17px; margin: 0 0 2px; font-weight: 600; }
+.sheet p { margin: 0; color: var(--text-3); font-size: 12px; }
+.sec { width: min(960px, 100%); margin: 56px auto 4px; }
+.sec h2 { font-size: 15px; margin: 0; font-weight: 600; }
+.sec p { margin: 2px 0 0; color: var(--text-3); font-size: 12px; max-width: 76ch; }
+
+/* ── Window ─────────────────────────────────────────────────────────── */
+.frame {
+  width: min(960px, 100%); margin: 0 auto; background: var(--surface-1);
+  border: 1px solid var(--line-strong); border-radius: var(--r-xl);
+  box-shadow: var(--shadow); overflow: hidden;
+}
+/* The three secondary steps appear smaller, but stay complete. */
+/* Holder, so that the smaller windows sit flush under their heading. */
+.hold { width: min(960px, 100%); margin: 0 auto; }
+.frame.mini { zoom: .85; margin: var(--sp-3) 0 0; }
+
+.titlebar {
+  height: 40px; display: flex; align-items: center; gap: var(--sp-3);
+  padding-inline-start: var(--sp-4); border-bottom: 1px solid var(--line); background: var(--surface-1);
+}
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.brand svg { display: block; }
+.titlebar .sep { width: 1px; height: 16px; background: var(--line-strong); }
+.tb-state { display: flex; align-items: center; gap: var(--sp-4); color: var(--text-2); font-size: 12px; flex-wrap: wrap; }
+.caption { margin-inline-start: auto; display: flex; height: 100%; }
+.caption button { width: 46px; border: 0; background: none; color: var(--text-2); cursor: pointer; display: grid; place-items: center; }
+.caption button:hover { background: var(--surface-3); color: var(--text-1); }
+.caption .close:hover { background: #C42B1C; color: #fff; }
+.chip { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.dot.ok { background: var(--ok); } .dot.warn { background: var(--warn); }
+.dot.crit { background: var(--crit); } .dot.idle { background: var(--idle); }
+
+/* ── Step indicator ─────────────────────────────────────────────────── */
+.steps {
+  list-style: none; margin: 0; padding: var(--sp-4) var(--sp-5) var(--sp-3);
+  display: flex; align-items: flex-start; gap: var(--sp-2); flex-wrap: wrap;
+  border-bottom: 1px solid var(--line); background: var(--surface-1);
+}
+.step { display: flex; align-items: center; gap: var(--sp-2); min-width: 0; }
+.step + .step::before {
+  content: ""; inline-size: 26px; block-size: 1px; background: var(--line-strong);
+  margin-inline-end: var(--sp-2); flex: none;
+}
+.bullet {
+  inline-size: 22px; block-size: 22px; border-radius: 50%; flex: none;
+  display: grid; place-items: center; font-size: 11.5px;
+  font-family: var(--font-mono); font-variant-numeric: tabular-nums;
+  border: 1px solid var(--line-strong); color: var(--text-3); background: var(--surface-2);
+}
+.step .t { font-size: 12.5px; color: var(--text-3); white-space: nowrap; }
+.step.done .bullet { background: var(--ok-bg); border-color: color-mix(in oklab, var(--ok) 45%, transparent); color: var(--ok); }
+.step.done .t { color: var(--text-2); }
+.step.current .bullet { background: var(--accent-dim); border-color: color-mix(in oklab, var(--accent) 55%, transparent); color: var(--accent-text); }
+.step.current .t { color: var(--text-1); font-weight: 600; }
+
+/* ── Work area ──────────────────────────────────────────────────────── */
+.stage { padding: var(--sp-5) var(--sp-5) var(--sp-5); display: flex; flex-direction: column; gap: var(--sp-4); }
+.stage h2 { font-size: 20px; margin: 0; font-weight: 600; letter-spacing: -.01em; }
+.lede { margin: -6px 0 0; color: var(--text-2); font-size: 13.5px; max-width: 78ch; }
+
+/* Banners */
+.banner { display: flex; gap: 10px; align-items: flex-start; padding: 11px 13px; border-radius: 8px; border: 1px solid var(--line-strong); background: var(--surface-2); font-size: 12.5px; color: var(--text-2); }
+.banner .ico { flex: none; margin-top: 2px; }
+.banner b { color: var(--text-1); font-weight: 600; }
+.banner.warn { background: var(--warn-bg); border-color: color-mix(in oklab, var(--warn) 40%, transparent); }
+.banner .act { margin-inline-start: auto; display: flex; gap: var(--sp-2); align-items: center; flex: none; }
+.banner p { margin: 0; }
+.banner p + p { margin-top: 5px; }
+
+/* Buttons */
+.btn {
+  border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--text-1);
+  font-size: 12.5px; padding: 6px 13px; border-radius: var(--r-md); cursor: pointer;
+  display: inline-flex; align-items: center; gap: 7px; white-space: nowrap;
+}
+.btn:hover { background: var(--surface-3); }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn.primary { background: var(--accent-dim); border-color: color-mix(in oklab, var(--accent) 45%, transparent); color: var(--accent-text); }
+.btn.primary:hover { background: color-mix(in oklab, var(--accent) 22%, var(--surface-2)); }
+.btn.ghost { border-color: transparent; background: none; color: var(--text-2); }
+.btn.ghost:hover { background: var(--surface-2); color: var(--text-1); }
+
+/* Progress */
+.progline { display: flex; align-items: baseline; gap: var(--sp-3); flex-wrap: wrap; font-size: 12.5px; color: var(--text-2); }
+.progline strong { color: var(--text-1); font-weight: 600; }
+.prog { height: 6px; border-radius: 3px; background: var(--surface-3); overflow: hidden; }
+.prog > i { display: block; block-size: 100%; background: var(--accent); inline-size: 0; transition: inline-size var(--dur) var(--ease); }
+.prog.sm { height: 4px; }
+.prog.sm > i { background: var(--s-cool); }
+
+/* Panels */
+.panel { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-lg); }
+.panel > h3 { margin: 0; padding: 11px 14px; border-bottom: 1px solid var(--line); font-size: 12px; font-weight: 600; display: flex; align-items: center; gap: var(--sp-2); }
+.panel .count { margin-inline-start: auto; font-size: 11px; color: var(--text-3); font-family: var(--font-mono); }
+.panel .foot { margin: 0; padding: 11px 14px; border-top: 1px solid var(--line); font-size: 11.5px; color: var(--text-3); }
+.two { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--sp-3); align-items: start; }
+@media (max-width: 860px) { .two { grid-template-columns: minmax(0, 1fr); } }
+
+/* Fan rows (step 2) */
+.frow {
+  display: grid; grid-template-columns: 20px minmax(130px, 1.3fr) 112px 112px 128px;
+  gap: 5px var(--sp-3); align-items: center; padding: 10px 14px; border-top: 1px solid var(--line);
+}
+.frow.head { padding-block: 8px; border-top: 0; background: var(--surface-3); border-radius: var(--r-lg) var(--r-lg) 0 0; }
+.frow .nm { font-size: 12.5px; min-width: 0; }
+.frow .nm em { font-style: normal; color: var(--text-3); font-size: 11.5px; display: block; }
+.frow .v { font-size: 12.5px; }
+.frow .v em { font-style: normal; color: var(--text-3); font-size: 11px; display: block; }
+.frow .sub2 { grid-column: 2 / -1; display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; font-size: 11.5px; color: var(--text-2); }
+.frow .sub2 .prog { flex: 1 1 140px; min-inline-size: 90px; }
+.frow.running { background: color-mix(in oklab, var(--accent) 7%, transparent); }
+.frow.skip .nm, .frow.skip .v { color: var(--text-3); }
+.frow .why { grid-column: 2 / -1; font-size: 11.5px; color: var(--text-3); margin: 0; }
+.ico-state { display: grid; place-items: center; }
+.kl { display: block; inline-size: 100%; block-size: 30px; }
+
+.tag { font-size: 10px; padding: 1px 7px; border-radius: 999px; border: 1px solid var(--line-strong); color: var(--text-2); white-space: nowrap; }
+.tag.ro { border-style: dashed; color: var(--text-3); }
+.tag.ok { border-color: color-mix(in oklab, var(--ok) 45%, transparent); color: var(--ok); }
+
+/* Assignment question */
+.ask { background: var(--surface-2); border: 1px solid color-mix(in oklab, var(--accent) 35%, var(--line-strong)); border-radius: var(--r-lg); padding: var(--sp-4); display: flex; flex-direction: column; gap: var(--sp-3); }
+.ask h3 { margin: 0; font-size: 15px; font-weight: 600; }
+.ask > p { margin: 0; color: var(--text-2); font-size: 12.5px; max-width: 78ch; }
+.radios { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: var(--sp-2); }
+.radios label {
+  display: flex; align-items: flex-start; gap: var(--sp-2); padding: 9px 11px;
+  border: 1px solid var(--line-strong); border-radius: var(--r-md); background: var(--surface-1);
+  cursor: pointer; font-size: 12.5px;
+}
+.radios label:hover { background: var(--surface-3); }
+.radios input { accent-color: var(--accent); margin: 2px 0 0; flex: none; }
+.radios em { font-style: normal; display: block; color: var(--text-3); font-size: 11.5px; }
+.radios input:checked ~ span { color: var(--text-1); }
+.radios label:has(input:checked) { border-color: color-mix(in oklab, var(--accent) 55%, transparent); background: var(--accent-dim); }
+.askfoot { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; }
+
+/* Footer bar */
+.footbar {
+  display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap;
+  padding: 12px var(--sp-5); border-top: 1px solid var(--line); background: var(--surface-1);
+}
+.footbar .hint { font-size: 11.5px; color: var(--text-3); }
+
+/* Lists (steps 1 and 4) */
+.list { list-style: none; margin: 0; padding: 0; }
+.list li { display: flex; gap: 10px; padding: 11px 14px; border-top: 1px solid var(--line); align-items: flex-start; }
+.list li:first-child { border-top: 0; }
+.list .ico { flex: none; margin-top: 2px; }
+.list b { font-weight: 600; font-size: 12.5px; }
+.list p { margin: 2px 0 0; font-size: 11.5px; color: var(--text-2); }
+.list .hd { display: flex; align-items: center; gap: var(--sp-2); flex-wrap: wrap; }
+
+/* Presets (step 3) */
+.presets { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: var(--sp-3); align-items: stretch; }
+.preset {
+  display: flex; flex-direction: column; gap: var(--sp-2); cursor: pointer;
+  border: 1px solid var(--line-strong); border-radius: var(--r-lg); background: var(--surface-2); padding: var(--sp-4);
+}
+.preset:hover { background: var(--surface-3); }
+.preset:has(input:checked) { border-color: color-mix(in oklab, var(--accent) 60%, transparent); background: var(--accent-dim); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 25%, transparent); }
+.preset .top { display: flex; align-items: center; gap: var(--sp-2); }
+.preset input { accent-color: var(--accent); flex: none; }
+.preset .name { font-size: 14px; font-weight: 600; }
+.preset .rec { margin-inline-start: auto; }
+.preset .loud { display: flex; align-items: baseline; gap: 6px; }
+.preset .loud .v { font-size: 26px; font-family: var(--font-mono); font-variant-numeric: tabular-nums; line-height: 1.1; }
+.meter { position: relative; height: 5px; border-radius: 3px; background: var(--surface-1); border: 1px solid var(--line); }
+.meter > i { position: absolute; top: -3px; inline-size: 3px; block-size: 9px; border-radius: 2px; background: var(--accent); }
+.meter-l { display: flex; justify-content: space-between; font-size: 10.5px; color: var(--text-3); }
+/* List as a chain of spans: <label> accepts only phrasing content, no <ul>. */
+.preset .feat { display: flex; flex-direction: column; gap: 5px; font-size: 12px; color: var(--text-2); }
+.preset .feat > span { display: flex; gap: 7px; align-items: flex-start; }
+.preset .feat > span::before { content: "·"; color: var(--text-3); }
+.preset .prev { display: block; inline-size: 100%; block-size: 56px; }
+
+/* Options (step 4) */
+.opt { display: flex; gap: 10px; padding: 12px 14px; border-top: 1px solid var(--line); align-items: flex-start; cursor: pointer; }
+.opt:first-of-type { border-top: 0; }
+.opt:hover { background: var(--surface-3); }
+.opt input { accent-color: var(--accent); margin-top: 3px; flex: none; }
+.opt b { display: block; font-size: 12.5px; font-weight: 600; }
+.opt em { font-style: normal; display: block; font-size: 11.5px; color: var(--text-2); margin-top: 2px; }
+.tray { margin: 0 14px 14px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface-1); padding: 9px 11px; display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--text-2); flex-wrap: wrap; }
+.tray .clock { margin-inline-start: auto; font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--text-3); text-align: end; }
+
+/* Dialog */
+dialog {
+  border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--text-1);
+  border-radius: var(--r-xl); padding: 0; width: min(480px, 92vw); box-shadow: var(--shadow);
+}
+dialog::backdrop { background: rgba(0,0,0,.55); }
+dialog .head { padding: 18px 20px 0; display: flex; gap: var(--sp-3); align-items: flex-start; }
+dialog h2 { margin: 0 0 5px; font-size: 16px; }
+dialog p { margin: 0; color: var(--text-2); font-size: 12.5px; }
+dialog .body { padding: 14px 20px 0; display: flex; flex-direction: column; gap: 9px; }
+dialog .foot { display: flex; gap: var(--sp-2); justify-content: flex-end; padding: 18px 20px 20px; flex-wrap: wrap; }
+.countdown { height: 4px; border-radius: 2px; background: var(--surface-3); overflow: hidden; }
+.countdown > i { display: block; block-size: 100%; background: var(--warn); inline-size: 100%; }
+</style>
+</head>
+<body>
+
+<div class="sheet">
+  <h1>HardwareCockpit – First-run setup</h1>
+  <p>Four steps, a narrow window of its own, no left-hand navigation. Worked out in full below: step 2. Underneath, the other three steps at a smaller scale.</p>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════
+     STEP 2 – worked-out state
+     ══════════════════════════════════════════════════════════════════ -->
+<div class="frame">
+  <div class="titlebar">
+    <div class="brand">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+        <circle cx="8" cy="8" r="6.5" fill="none" stroke="var(--accent)" stroke-width="1.3"/>
+        <path d="M8 1.5v4M8 10.5v4M1.5 8h4M10.5 8h4" stroke="var(--accent)" stroke-width="1.3" opacity=".55"/>
+        <circle cx="8" cy="8" r="2" fill="var(--accent)"/>
+      </svg>
+      HardwareCockpit
+    </div>
+    <div class="sep"></div>
+    <div class="tb-state">
+      <span class="chip"><span class="dot ok"></span>Dienst verbunden</span>
+      <span class="chip" title="Verliert die Oberfläche den Dienst, geben alle Anschlüsse die Regelung sofort an das BIOS zurück.">
+        <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1 2 3v3c0 2.3 1.7 4.2 4 5 2.3-.8 4-2.7 4-5V3L6 1Z" fill="none" stroke="var(--ok)" stroke-width="1.2"/></svg>
+        Failsafe aktiv
+      </span>
+    </div>
+    <div class="caption">
+      <button aria-label="Minimieren"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 5h10" stroke="currentColor"/></svg></button>
+      <button aria-label="Maximieren"><svg width="10" height="10" viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9" fill="none" stroke="currentColor"/></svg></button>
+      <button class="close" aria-label="Schließen"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 0l10 10M10 0L0 10" stroke="currentColor"/></svg></button>
+    </div>
+  </div>
+
+  <ol class="steps" data-step="2" aria-label="Ersteinrichtung, Schritt 2 von 4"></ol>
+
+  <div class="stage">
+    <h2>Lüfter kalibrieren</h2>
+    <p class="lede">
+      HardwareCockpit dreht jeden Anschluss einmal langsam hoch und wieder herunter. Dabei lernt es, ab wie viel Prozent
+      ein Lüfter anläuft, wann er wieder stehen bleibt und welche Drehzahl zu welcher Leistung gehört. Diese drei
+      Werte nennt man die <b>Kennlinie</b>. Ohne sie müsste HardwareCockpit raten – und raten tut es nicht.
+    </p>
+
+    <div class="banner warn">
+      <svg class="ico" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <path d="M8 2 15 13.5H1L8 2Z" stroke="var(--warn)" stroke-width="1.3"/>
+        <path d="M8 6.2v3.1M8 11.2h.01" stroke="var(--warn)" stroke-width="1.4" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <p><b>Die Lüfter drehen dabei kurz hörbar hoch.</b> Das ist normal und dauert je Anschluss etwa 30 Sekunden.
+           Kurz laut, danach wieder leise.</p>
+        <p>Du kannst jederzeit abbrechen. HardwareCockpit stellt dann sofort die Drehzahlen wieder her, die vor dem Start
+           eingestellt waren – nichts bleibt in einem halben Zustand stehen.</p>
+      </div>
+      <div class="act"><button class="btn" id="cancelBtn">Kalibrierung abbrechen</button></div>
+    </div>
+
+    <div>
+      <div class="progline">
+        <span class="k">Fortschritt</span>
+        <strong>Anschluss <span class="num">5</span> von <span class="num">7</span></strong>
+        <span class="muted">zwei Anschlüsse werden übersprungen, siehe unten</span>
+        <span class="spacer num" id="eta">noch etwa 2:10</span>
+      </div>
+      <div class="prog" style="margin-top:7px"><i id="progAll" style="inline-size:64%"></i></div>
+    </div>
+
+    <section class="panel" aria-label="Lüfteranschlüsse">
+      <div class="frow head">
+        <span></span>
+        <span class="k">Anschluss</span>
+        <span class="k">Läuft an ab</span>
+        <span class="k">Bleibt stehen ab</span>
+        <span class="k">Kennlinie</span>
+      </div>
+      <div id="fanRows"></div>
+    </section>
+
+    <section class="ask" aria-labelledby="askH">
+      <h3 id="askH">Welcher Lüfter dreht gerade?</h3>
+      <p>
+        Gerade läuft <b>Anschluss SYS_FAN2</b> auf dem Mainboard. Der Chip weiß nicht, wo dieser Lüfter im Gehäuse
+        sitzt – aber du hörst es. Sag HardwareCockpit, welcher es ist; dann heißt er später so, wie du ihn kennst, statt
+        „SYS_FAN2“.
+      </p>
+      <div class="radios" role="radiogroup" aria-labelledby="askH">
+        <label><input type="radio" name="assign" value="heck" checked><span>Hecklüfter<em>hinten oben, bläst heraus</em></span></label>
+        <label><input type="radio" name="assign" value="front"><span>Gehäuse vorne<em>saugt Luft an</em></span></label>
+        <label><input type="radio" name="assign" value="rad"><span>Radiator<em>am Wasserkühler</em></span></label>
+        <label><input type="radio" name="assign" value="side"><span>Seitenteil<em>neben der Grafikkarte</em></span></label>
+        <label><input type="radio" name="assign" value="later"><span>Weiß ich nicht<em>später zuordnen, heißt solange SYS_FAN2</em></span></label>
+      </div>
+      <div class="askfoot">
+        <button class="btn">Noch einmal hochdrehen</button>
+        <button class="btn primary">Zuordnen und weiter messen</button>
+        <span class="hint muted" style="font-size:11.5px">Namen lassen sich später jederzeit ändern.</span>
+      </div>
+    </section>
+
+    <div class="banner">
+      <svg class="ico" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <circle cx="8" cy="8" r="6.6" stroke="var(--text-3)" stroke-width="1.3"/>
+        <path d="M8 7.2v4M8 4.6h.01" stroke="var(--text-3)" stroke-width="1.4" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <p><b>Die Grafikkarte wird nicht vermessen.</b> Die GeForce RTX 5080 hält ihre Lüfter unterhalb von 55 °C
+           vollständig an – das nennt sich Zero-RPM – und nimmt Werte unter 30 % gar nicht erst an. Eine Messung
+           würde dort nur Lärm machen und keine brauchbaren Zahlen liefern.</p>
+        <p>HardwareCockpit übernimmt die Grenzen deshalb direkt von der Karte: Start ab 55 °C, Minimum 30 %. Im
+           Kurveneditor siehst du den nicht erreichbaren Bereich später schraffiert statt versteckt.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="footbar">
+    <button class="btn ghost">Einrichtung später fortsetzen</button>
+    <span class="hint">„Weiter“ wird frei, sobald alle sieben Anschlüsse vermessen sind.</span>
+    <span class="spacer"></span>
+    <button class="btn">Zurück</button>
+    <button class="btn primary" disabled>Weiter</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════
+     STEP 1 – Detect hardware
+     ══════════════════════════════════════════════════════════════════ -->
+<div class="sec">
+  <h2>Step 1 · Detect hardware</h2>
+  <p>First screen after launch. On the left, what HardwareCockpit has found for certain; on the right, in just as much detail, what it has not found and why. Nothing is hidden by greying it out.</p>
+</div>
+<div class="hold">
+<div class="frame mini">
+  <div class="titlebar">
+    <div class="brand">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+        <circle cx="8" cy="8" r="6.5" fill="none" stroke="var(--accent)" stroke-width="1.3"/>
+        <path d="M8 1.5v4M8 10.5v4M1.5 8h4M10.5 8h4" stroke="var(--accent)" stroke-width="1.3" opacity=".55"/>
+        <circle cx="8" cy="8" r="2" fill="var(--accent)"/>
+      </svg>
+      HardwareCockpit
+    </div>
+    <div class="sep"></div>
+    <div class="tb-state">
+      <span class="chip"><span class="dot ok"></span>Dienst verbunden</span>
+      <span class="chip"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1 2 3v3c0 2.3 1.7 4.2 4 5 2.3-.8 4-2.7 4-5V3L6 1Z" fill="none" stroke="var(--ok)" stroke-width="1.2"/></svg>Failsafe aktiv</span>
+    </div>
+    <div class="caption">
+      <button aria-label="Minimieren"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 5h10" stroke="currentColor"/></svg></button>
+      <button aria-label="Maximieren"><svg width="10" height="10" viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9" fill="none" stroke="currentColor"/></svg></button>
+      <button class="close" aria-label="Schließen"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 0l10 10M10 0L0 10" stroke="currentColor"/></svg></button>
+    </div>
+  </div>
+
+  <ol class="steps" data-step="1" aria-label="Ersteinrichtung, Schritt 1 von 4"></ol>
+
+  <div class="stage">
+    <h2>Das steckt in deinem Rechner</h2>
+    <p class="lede">
+      HardwareCockpit hat einmal nachgesehen. Gefunden heißt: Der Chip ist bekannt und HardwareCockpit weiß, wie man mit ihm
+      redet. Alles andere wird höchstens gelesen – beschrieben wird nur, was sicher erkannt ist.
+    </p>
+
+    <div class="two">
+      <section class="panel">
+        <h3><span class="dot ok"></span>Gefunden und nutzbar <span class="count">7</span></h3>
+        <ul class="list">
+          <li>
+            <svg class="ico" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" stroke="var(--ok)" stroke-width="1.2"/><path d="M4.6 8.2 6.9 10.5 11.4 5.6" stroke="var(--ok)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div><div class="hd"><b>Nuvoton NCT6798D</b><span class="tag">Super-I/O</span></div>
+              <p>Der Chip auf dem Mainboard, der die Lüfter tatsächlich dreht. Bekanntes Modell, lesen und schreiben möglich:
+                 9 Lüfteranschlüsse, 6 Temperaturfühler, 3 Spannungen.</p></div>
+          </li>
+          <li>
+            <svg class="ico" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" stroke="var(--ok)" stroke-width="1.2"/><path d="M4.6 8.2 6.9 10.5 11.4 5.6" stroke="var(--ok)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div><div class="hd"><b>AMD Ryzen 7 9800X3D</b><span class="tag">Prozessor</span></div>
+              <p>Tctl <span class="num">47</span> °C · <span class="num">12</span> % ausgelastet · <span class="num">4,72</span> GHz · <span class="num">38</span> W.</p></div>
+          </li>
+          <li>
+            <svg class="ico" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" stroke="var(--ok)" stroke-width="1.2"/><path d="M4.6 8.2 6.9 10.5 11.4 5.6" stroke="var(--ok)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div><div class="hd"><b>GeForce RTX 5080</b><span class="tag">über NVAPI</span></div>
+              <p>Kern <span class="num">38</span> °C, Hotspot <span class="num">49</span> °C, <span class="num">21</span> W.
+                 NVAPI ist die Schnittstelle von NVIDIA; über sie darf HardwareCockpit die Lüfter ab 30 % steuern.</p></div>
+          </li>
+          <li>
+            <svg class="ico" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" stroke="var(--ok)" stroke-width="1.2"/><path d="M4.6 8.2 6.9 10.5 11.4 5.6" stroke="var(--ok)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div><div class="hd"><b>Zwei NVMe-SSDs</b></div>
+              <p>Samsung 990 Pro 2 TB (<span class="num">41</span> °C) und WD SN850X 1 TB (<span class="num">44</span> °C).
+                 Die Temperatur liefern die Laufwerke selbst.</p></div>
+          </li>
+          <li>
+            <svg class="ico" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" stroke="var(--ok)" stroke-width="1.2"/><path d="M4.6 8.2 6.9 10.5 11.4 5.6" stroke="var(--ok)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div><div class="hd"><b>Eine Festplatte</b><span class="tag">dreht mechanisch</span></div>
+              <p>Seagate BarraCuda 8 TB, <span class="num">33</span> °C, zu <span class="num">92</span> % belegt.</p></div>
+          </li>
+          <li>
+            <svg class="ico" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" stroke="var(--ok)" stroke-width="1.2"/><path d="M4.6 8.2 6.9 10.5 11.4 5.6" stroke="var(--ok)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div><div class="hd"><b>32 GB DDR5-6000</b><span class="tag">Arbeitsspeicher</span></div>
+              <p>Zwei Riegel mit eigenem Fühler: <span class="num">42</span> °C und <span class="num">43</span> °C.</p></div>
+          </li>
+          <li>
+            <svg class="ico" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" stroke="var(--ok)" stroke-width="1.2"/><path d="M4.6 8.2 6.9 10.5 11.4 5.6" stroke="var(--ok)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div><div class="hd"><b>PawnIO 2.2.0</b><span class="tag">Treiber</span></div>
+              <p>Der geprüfte Treiber, über den HardwareCockpit den Mainboard-Chip erreicht. Geladen, Signatur und Prüfsumme stimmen.</p></div>
+          </li>
+        </ul>
+      </section>
+
+      <section class="panel">
+        <h3><span class="dot idle"></span>Nicht gefunden – und warum</h3>
+        <ul class="list">
+          <li>
+            <svg class="ico" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" stroke="var(--text-3)" stroke-width="1.2" stroke-dasharray="3 2.6"/><path d="M5.5 8h5" stroke="var(--text-3)" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <div><div class="hd"><b>Netzteil</b></div>
+              <p>Dein Netzteil hat keine Datenverbindung zum Mainboard. Ohne die gibt es nichts zu lesen – weder
+                 Leistung noch Temperatur, und der Netzteillüfter bleibt dem Netzteil überlassen.</p></div>
+          </li>
+          <li>
+            <svg class="ico" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" stroke="var(--text-3)" stroke-width="1.2" stroke-dasharray="3 2.6"/><path d="M5.5 8h5" stroke="var(--text-3)" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <div><div class="hd"><b>Temperaturfühler an SYS_TEMP3</b></div>
+              <p>Der Anschluss ist da, es hängt kein Fühler daran. Er meldet konstant <span class="num">0</span> °C.
+                 HardwareCockpit blendet ihn aus, statt eine erfundene Zahl anzuzeigen.</p></div>
+          </li>
+          <li>
+            <svg class="ico" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 3.5h12v9H2z" stroke="var(--text-3)" stroke-width="1.2" stroke-dasharray="3 2.6"/></svg>
+            <div><div class="hd"><b>Gehäusefühler an SYS_TEMP1</b><span class="tag ro">nur lesbar</span></div>
+              <p>Gefunden, zeigt <span class="num">31</span> °C – aber an diesem Anschluss hängt kein Lüfter. HardwareCockpit
+                 zeigt den Wert an und regelt nichts damit. Du kannst ihn trotzdem als Quelle für eine Kurve wählen.</p></div>
+          </li>
+          <li>
+            <svg class="ico" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M2 3.5h12v9H2z" stroke="var(--text-3)" stroke-width="1.2" stroke-dasharray="3 2.6"/></svg>
+            <div><div class="hd"><b>Grafikkarte unter 30 %</b><span class="tag ro">nicht erreichbar</span></div>
+              <p>Die RTX 5080 nimmt Werte zwischen 1 % und 29 % nicht an. Möglich sind nur „aus“ oder mindestens 30 %.
+                 HardwareCockpit zeigt diesen Bereich später schraffiert an, statt so zu tun, als ginge es.</p></div>
+          </li>
+          <li>
+            <svg class="ico" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" stroke="var(--text-3)" stroke-width="1.2" stroke-dasharray="3 2.6"/><path d="M5.5 8h5" stroke="var(--text-3)" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <div><div class="hd"><b>Beleuchtung (RGB)</b></div>
+              <p>HardwareCockpit steuert bewusst keine Beleuchtung. Jeder Hersteller kocht dort sein eigenes Süppchen; das
+                 würde den Dienst groß und unsicher machen.</p></div>
+          </li>
+        </ul>
+        <p class="foot">
+          Warum so vorsichtig? Auf einen Chip, den HardwareCockpit nicht sicher kennt, wird grundsätzlich nicht geschrieben.
+          Ein falsch beschriebenes Register kann einen Lüfter dauerhaft abschalten – und das merkt man erst, wenn es
+          zu spät ist.
+        </p>
+      </section>
+    </div>
+  </div>
+
+  <div class="footbar">
+    <button class="btn ghost">Liste als Text kopieren</button>
+    <span class="hint">Gefunden wurden <span class="num">42</span> Sensoren und <span class="num">9</span> Lüfteranschlüsse.</span>
+    <span class="spacer"></span>
+    <button class="btn" disabled>Zurück</button>
+    <button class="btn primary">Weiter</button>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════
+     STEP 3 – Choose a preset
+     ══════════════════════════════════════════════════════════════════ -->
+<div class="sec">
+  <h2>Step 3 · Choose a preset</h2>
+  <p>Three cards with expected loudness and temperature behaviour. "Leise" ("Quiet") is preselected. Estimated values are labelled as such.</p>
+</div>
+<div class="hold">
+<div class="frame mini">
+  <div class="titlebar">
+    <div class="brand">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+        <circle cx="8" cy="8" r="6.5" fill="none" stroke="var(--accent)" stroke-width="1.3"/>
+        <path d="M8 1.5v4M8 10.5v4M1.5 8h4M10.5 8h4" stroke="var(--accent)" stroke-width="1.3" opacity=".55"/>
+        <circle cx="8" cy="8" r="2" fill="var(--accent)"/>
+      </svg>
+      HardwareCockpit
+    </div>
+    <div class="sep"></div>
+    <div class="tb-state">
+      <span class="chip"><span class="dot ok"></span>Dienst verbunden</span>
+      <span class="chip"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1 2 3v3c0 2.3 1.7 4.2 4 5 2.3-.8 4-2.7 4-5V3L6 1Z" fill="none" stroke="var(--ok)" stroke-width="1.2"/></svg>Failsafe aktiv</span>
+    </div>
+    <div class="caption">
+      <button aria-label="Minimieren"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 5h10" stroke="currentColor"/></svg></button>
+      <button aria-label="Maximieren"><svg width="10" height="10" viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9" fill="none" stroke="currentColor"/></svg></button>
+      <button class="close" aria-label="Schließen"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 0l10 10M10 0L0 10" stroke="currentColor"/></svg></button>
+    </div>
+  </div>
+
+  <ol class="steps" data-step="3" aria-label="Ersteinrichtung, Schritt 3 von 4"></ol>
+
+  <div class="stage">
+    <h2>Wie soll dein Rechner klingen?</h2>
+    <p class="lede">
+      Eine Voreinstellung ist ein fertiger Satz Kurven für alle Lüfter – also die Regel, welche Temperatur welche
+      Drehzahl auslöst. Sie ist nur der Startpunkt: Jeden einzelnen Lüfter kannst du danach anders einstellen.
+    </p>
+
+    <div class="presets" role="radiogroup" aria-label="Voreinstellung">
+      <label class="preset">
+        <span class="top"><input type="radio" name="preset" value="leise" checked><span class="name">Leise</span><span class="tag ok rec">empfohlen</span></span>
+        <span class="loud"><span class="v">28</span><span class="unit">dB(A)</span><span class="tag ro" title="Aus Drehzahl und Lüftertyp berechnet, nicht gemessen.">geschätzt</span></span>
+        <span class="meter-l"><span>leise</span><span>laut</span></span>
+        <span class="meter"><i style="inset-inline-start:20%"></i></span>
+        <svg class="prev" data-prev="leise" viewBox="0 0 220 56" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <span class="feat">
+          <span>CPU unter Volllast etwa <span class="num">72</span> °C, Grafikkarte etwa <span class="num">64</span> °C</span>
+          <span>Lüfter laufen träge an und regeln langsam ab – kein Auf und Ab</span>
+          <span>Grafikkarte bleibt bis <span class="num">55</span> °C völlig still</span>
+        </span>
+      </label>
+
+      <label class="preset">
+        <span class="top"><input type="radio" name="preset" value="ausgewogen"><span class="name">Ausgewogen</span></span>
+        <span class="loud"><span class="v">34</span><span class="unit">dB(A)</span><span class="tag ro" title="Aus Drehzahl und Lüftertyp berechnet, nicht gemessen.">geschätzt</span></span>
+        <span class="meter-l"><span>leise</span><span>laut</span></span>
+        <span class="meter"><i style="inset-inline-start:47%"></i></span>
+        <svg class="prev" data-prev="ausgewogen" viewBox="0 0 220 56" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <span class="feat">
+          <span>CPU unter Volllast etwa <span class="num">66</span> °C, Grafikkarte etwa <span class="num">60</span> °C</span>
+          <span>Reagiert zügig auf Lastspitzen, bleibt im Leerlauf ruhig</span>
+          <span>Guter Startpunkt, wenn du dich nicht entscheiden willst</span>
+        </span>
+      </label>
+
+      <label class="preset">
+        <span class="top"><input type="radio" name="preset" value="leistung"><span class="name">Leistung</span></span>
+        <span class="loud"><span class="v">42</span><span class="unit">dB(A)</span><span class="tag ro" title="Aus Drehzahl und Lüftertyp berechnet, nicht gemessen.">geschätzt</span></span>
+        <span class="meter-l"><span>leise</span><span>laut</span></span>
+        <span class="meter"><i style="inset-inline-start:74%"></i></span>
+        <svg class="prev" data-prev="leistung" viewBox="0 0 220 56" preserveAspectRatio="none" aria-hidden="true"></svg>
+        <span class="feat">
+          <span>CPU unter Volllast etwa <span class="num">58</span> °C, Grafikkarte etwa <span class="num">55</span> °C</span>
+          <span>Lüfter folgen der Temperatur sofort – unter Last deutlich hörbar</span>
+          <span>Sinnvoll beim Übertakten oder bei langen Videoexporten</span>
+        </span>
+      </label>
+    </div>
+
+    <div class="banner">
+      <svg class="ico" width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+        <circle cx="8" cy="8" r="6.6" stroke="var(--text-3)" stroke-width="1.3"/>
+        <path d="M8 7.2v4M8 4.6h.01" stroke="var(--text-3)" stroke-width="1.4" stroke-linecap="round"/>
+      </svg>
+      <div>
+        <p>Alle Lautstärken sind <b>geschätzt</b>: berechnet aus der gemessenen Drehzahl und dem Lüftertyp, nicht mit
+           einem Mikrofon gemessen. Die Temperaturen gelten für zehn Minuten Volllast auf Prozessor und Grafikkarte
+           in deinem Gehäuse bei <span class="num">22</span> °C Raumtemperatur.</p>
+        <p>Ein Wechsel gilt sofort und lässt sich jederzeit zurücknehmen.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="footbar">
+    <button class="btn ghost">Ohne Voreinstellung beginnen</button>
+    <span class="hint">Du kannst später jederzeit zwischen allen dreien umschalten.</span>
+    <span class="spacer"></span>
+    <button class="btn">Zurück</button>
+    <button class="btn primary">Weiter</button>
+  </div>
+</div>
+</div>
+
+<!-- ══════════════════════════════════════════════════════════════════════
+     STEP 4 – Done
+     ══════════════════════════════════════════════════════════════════ -->
+<div class="sec">
+  <h2>Step 4 · Done</h2>
+  <p>Summary of what is now set up, plus the two settings one has to understand at this point: autostart and the notification area.</p>
+</div>
+<div class="hold">
+<div class="frame mini">
+  <div class="titlebar">
+    <div class="brand">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+        <circle cx="8" cy="8" r="6.5" fill="none" stroke="var(--accent)" stroke-width="1.3"/>
+        <path d="M8 1.5v4M8 10.5v4M1.5 8h4M10.5 8h4" stroke="var(--accent)" stroke-width="1.3" opacity=".55"/>
+        <circle cx="8" cy="8" r="2" fill="var(--accent)"/>
+      </svg>
+      HardwareCockpit
+    </div>
+    <div class="sep"></div>
+    <div class="tb-state">
+      <span class="chip"><span class="dot ok"></span>Dienst verbunden</span>
+      <span class="chip"><svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1 2 3v3c0 2.3 1.7 4.2 4 5 2.3-.8 4-2.7 4-5V3L6 1Z" fill="none" stroke="var(--ok)" stroke-width="1.2"/></svg>Failsafe aktiv</span>
+    </div>
+    <div class="caption">
+      <button aria-label="Minimieren"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 5h10" stroke="currentColor"/></svg></button>
+      <button aria-label="Maximieren"><svg width="10" height="10" viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9" fill="none" stroke="currentColor"/></svg></button>
+      <button class="close" aria-label="Schließen"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 0l10 10M10 0L0 10" stroke="currentColor"/></svg></button>
+    </div>
+  </div>
+
+  <ol class="steps" data-step="4" aria-label="Ersteinrichtung, Schritt 4 von 4"></ol>
+
+  <div class="stage">
+    <h2>Fertig – ab jetzt regelt HardwareCockpit</h2>
+    <p class="lede">
+      Das war alles. Deine Lüfter folgen ab sofort den Kurven, die aus der Kalibrierung und der Voreinstellung
+      entstanden sind. Was hier steht, findest du später alles wieder – nichts davon ist endgültig.
+    </p>
+
+    <div class="two">
+      <section class="panel">
+        <h3><span class="dot ok"></span>Das ist jetzt eingerichtet</h3>
+        <ul class="list">
+          <li>
+            <svg class="ico" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" stroke="var(--ok)" stroke-width="1.2"/><path d="M4.6 8.2 6.9 10.5 11.4 5.6" stroke="var(--ok)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div><b><span class="num">7</span> von <span class="num">9</span> Anschlüssen werden geregelt</b>
+              <p>Die Pumpe läuft fest auf <span class="num">2.400</span> rpm, die Grafikkarte regelt sich ab
+                 <span class="num">55</span> °C selbst. Beides mit Absicht.</p></div>
+          </li>
+          <li>
+            <svg class="ico" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" stroke="var(--ok)" stroke-width="1.2"/><path d="M4.6 8.2 6.9 10.5 11.4 5.6" stroke="var(--ok)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div><b>Fünf Kurven angelegt</b>
+              <p>„CPU leise“, „Gehäuse“, „Radiator-Mix“, „GPU leise“ und „Pumpe fest“. Eine Kurve sagt: bei dieser
+                 Temperatur diese Drehzahl.</p></div>
+          </li>
+          <li>
+            <svg class="ico" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" stroke="var(--ok)" stroke-width="1.2"/><path d="M4.6 8.2 6.9 10.5 11.4 5.6" stroke="var(--ok)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div><b>Profil „Leise“ ist aktiv</b>
+              <p>Geschätzt <span class="num">28</span> dB(A). Umschalten auf „Ausgewogen“ oder „Leistung“ geht jederzeit
+                 mit einem Klick – auch aus dem Infobereich.</p></div>
+          </li>
+          <li>
+            <svg class="ico" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" stroke="var(--ok)" stroke-width="1.2"/><path d="M4.6 8.2 6.9 10.5 11.4 5.6" stroke="var(--ok)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div><b><span class="num">42</span> Sensoren im Sekundentakt</b>
+              <p>Temperaturen, Drehzahlen, Spannungen und Belegung – einmal pro Sekunde, nicht öfter. Das reicht und
+                 kostet fast keine Rechenzeit.</p></div>
+          </li>
+          <li>
+            <svg class="ico" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 1.5 13.5 3.8v4.1c0 3.1-2.3 5.7-5.5 6.6-3.2-.9-5.5-3.5-5.5-6.6V3.8L8 1.5Z" stroke="var(--ok)" stroke-width="1.2"/><path d="M5.6 8.1 7.4 9.9l3.2-3.6" stroke="var(--ok)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+            <div><b>Failsafe ist scharf</b>
+              <p>Sollte der Dienst je ausfallen oder abstürzen, geben alle Anschlüsse die Regelung sofort an das BIOS
+                 zurück. Deine Lüfter stehen nie ungeregelt still.</p></div>
+          </li>
+        </ul>
+      </section>
+
+      <section class="panel">
+        <h3>Damit es so bleibt</h3>
+        <label class="opt">
+          <input type="checkbox" checked>
+          <span><b>HardwareCockpit mit Windows starten</b>
+            <em>Der Dienst startet im Hintergrund und regelt schon, bevor du dich anmeldest. Ohne Autostart übernimmt
+                nach jedem Neustart wieder das BIOS – deine Kurven gelten dann erst, wenn du HardwareCockpit von Hand
+                startest.</em></span>
+        </label>
+        <label class="opt">
+          <input type="checkbox" checked>
+          <span><b>Fenster schließen beendet HardwareCockpit nicht</b>
+            <em>Das Programm läuft weiter im Infobereich neben der Uhr. Dort siehst du die wärmste Temperatur und das
+                aktive Profil und kannst mit einem Klick umschalten. Beenden geht über das Rechtsklickmenü des
+                Symbols.</em></span>
+        </label>
+        <div class="tray" aria-label="Beispiel: Infobereich neben der Uhr">
+          <span class="muted">Infobereich</span>
+          <span aria-hidden="true" class="muted">›</span>
+          <span class="chip">
+            <svg width="14" height="14" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="var(--accent)" stroke-width="1.3"/><circle cx="8" cy="8" r="2" fill="var(--accent)"/></svg>
+            HardwareCockpit
+          </span>
+          <span class="num">52 °C</span>
+          <span class="tag">Leise</span>
+          <span class="clock">14:07<br>20.09.2026</span>
+        </div>
+        <p class="foot">Beide Schalter findest du später unter <b>Einstellungen · Start und Infobereich</b> wieder.</p>
+      </section>
+    </div>
+  </div>
+
+  <div class="footbar">
+    <button class="btn ghost">Einrichtung noch einmal durchlaufen</button>
+    <span class="hint">Nächster Halt: das Dashboard.</span>
+    <span class="spacer"></span>
+    <button class="btn">Zurück</button>
+    <button class="btn primary">Fertig</button>
+  </div>
+</div>
+</div>
+
+<!-- Confirmation with countdown and safe default (pattern: curve-editor.html) -->
+<dialog id="cancelDlg" aria-labelledby="cdTitle">
+  <div class="head">
+    <svg width="20" height="20" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+      <path d="M8 2 15 13.5H1L8 2Z" stroke="var(--warn)" stroke-width="1.3"/>
+      <path d="M8 6.2v3.1M8 11.2h.01" stroke="var(--warn)" stroke-width="1.4" stroke-linecap="round"/>
+    </svg>
+    <div>
+      <h2 id="cdTitle">Kalibrierung abbrechen?</h2>
+      <p>Die vier bereits vermessenen Anschlüsse behalten ihre Werte. SYS_FAN2 wird sofort auf die Drehzahl von
+         vorher zurückgesetzt, die übrigen zwei bleiben unvermessen.</p>
+    </div>
+  </div>
+  <div class="body">
+    <p>Ohne Messwerte regelt HardwareCockpit diese Anschlüsse vorsichtig: Es hält sie über dem Anlaufpunkt, den das
+       Mainboard meldet. Das funktioniert, ist aber lauter als nötig. Nachholen kannst du die Messung jederzeit
+       unter <b>Einstellungen · Lüfter kalibrieren</b>.</p>
+    <p class="num" style="color:var(--text-1)">Ohne Antwort wird in <span id="cdNum">15</span> s weitergemessen.</p>
+    <div class="countdown"><i id="cdBar"></i></div>
+  </div>
+  <div class="foot">
+    <button class="btn" id="cdStop">Abbrechen und zurücksetzen</button>
+    <button class="btn primary" id="cdGo">Weiter messen</button>
+  </div>
+</dialog>
+
+<script>
+/* ── Step indicator ─────────────────────────────────────────────────── */
+const STEPS = ["Hardware erkennen", "Lüfter kalibrieren", "Voreinstellung wählen", "Fertig"];
+const CHECK = '<svg width="11" height="11" viewBox="0 0 12 12" fill="none" aria-hidden="true"><path d="M2.4 6.3 4.8 8.7 9.6 3.4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+document.querySelectorAll(".steps").forEach(ol => {
+  const cur = Number(ol.dataset.step);
+  ol.innerHTML = STEPS.map((label, i) => {
+    const n = i + 1;
+    const state = n < cur ? "done" : n === cur ? "current" : "todo";
+    const sr = state === "done" ? "abgeschlossen" : state === "current" ? "aktueller Schritt" : "noch offen";
+    return `<li class="step ${state}"${state === "current" ? ' aria-current="step"' : ""}>
+      <span class="bullet" aria-hidden="true">${state === "done" ? CHECK : n}</span>
+      <span class="t">${n} ${label}</span><span class="sr">(${sr})</span></li>`;
+  }).join("");
+});
+
+/* ── Step 2: ports ──────────────────────────────────────────────────── */
+/* start/stop in percent, plus the speed measured there. */
+const PORTS = [
+  { nm: "CPU-Kühler",  port: "CPU_FAN",  state: "done",    start: 18, startRpm: 390, stop: 12, stopRpm: 330, max: 1980 },
+  { nm: "Front 1",     port: "SYS_FAN1", state: "done",    start: 20, startRpm: 500, stop: 14, stopRpm: 410, max: 1450 },
+  { nm: "Front 2",     port: "SYS_FAN3", state: "done",    start: 20, startRpm: 495, stop: 14, stopRpm: 405, max: 1440 },
+  { nm: "Front 3",     port: "SYS_FAN4", state: "done",    start: 21, startRpm: 505, stop: 15, stopRpm: 420, max: 1455 },
+  { nm: "SYS_FAN2",    port: "noch nicht zugeordnet", state: "running", start: 19, startRpm: 470, max: null },
+  { nm: "Radiator 1",  port: "SYS_FAN5", state: "queued" },
+  { nm: "Radiator 2",  port: "SYS_FAN6", state: "queued" },
+  { nm: "Pumpe",       port: "PUMP_FAN", state: "skip",
+    why: "Läuft fest auf 2.400 rpm und wird nicht geregelt. Eine Kennlinie bringt hier nichts – und eine kurz stehende Pumpe wollen wir nicht riskieren." },
+  { nm: "GPU-Lüfter",  port: "RTX 5080 · NVAPI", state: "skip",
+    why: "Zero-RPM: Die Karte hält die Lüfter unter 55 °C an und nimmt Werte unter 30 % nicht an. Messen würde nur Lärm machen." }
+];
+
+const ICONS = {
+  done:    '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" stroke="var(--ok)" stroke-width="1.2"/><path d="M4.6 8.2 6.9 10.5 11.4 5.6" stroke="var(--ok)" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/></svg>',
+  running: '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" stroke="var(--accent)" stroke-width="1.2" stroke-dasharray="22 10"/><circle cx="8" cy="8" r="2.4" fill="var(--accent)"/></svg>',
+  queued:  '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" stroke="var(--line-strong)" stroke-width="1.2"/></svg>',
+  skip:    '<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="7" stroke="var(--text-3)" stroke-width="1.2" stroke-dasharray="3 2.6"/><path d="M5.5 8h5" stroke="var(--text-3)" stroke-width="1.5" stroke-linecap="round"/></svg>'
+};
+const SR = { done: "vermessen", running: "wird gerade vermessen", queued: "wartet", skip: "übersprungen" };
+const de = n => n.toLocaleString("de-DE");
+
+/* Characteristic curve: speed over power; below the start point the fan stands still. */
+function kennlinie(f) {
+  if (f.state !== "done") return "";
+  const w = 128, h = 30, pad = 3;
+  const x = p => pad + (p / 100) * (w - pad * 2);
+  const y = r => h - pad - (r / f.max) * (h - pad * 2);
+  let d = `M${x(0).toFixed(1)} ${y(0).toFixed(1)} L${x(f.start).toFixed(1)} ${y(0).toFixed(1)}`;
+  for (let p = f.start; p <= 100; p += 5) {
+    const t = (p - f.start) / (100 - f.start);
+    d += ` L${x(p).toFixed(1)} ${y(f.startRpm + (f.max - f.startRpm) * Math.pow(t, 0.88)).toFixed(1)}`;
+  }
+  return `<svg class="kl" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" role="img"
+      aria-label="Kennlinie: ${de(f.startRpm)} bis ${de(f.max)} Umdrehungen pro Minute">
+    <line x1="${pad}" x2="${w - pad}" y1="${h - pad}" y2="${h - pad}" stroke="var(--grid)"/>
+    <path d="${d}" fill="none" stroke="var(--s-cool)" stroke-width="1.6" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>
+    <circle cx="${x(f.start).toFixed(1)}" cy="${y(f.startRpm).toFixed(1)}" r="2.2" fill="var(--s-cool)"/>
+  </svg>`;
+}
+
+document.getElementById("fanRows").innerHTML = PORTS.map(f => {
+  if (f.state === "skip") {
+    return `<div class="frow skip">
+      <span class="ico-state">${ICONS.skip}<span class="sr">${SR.skip}</span></span>
+      <span class="nm">${f.nm}<em>${f.port}</em></span>
+      <span class="v"><span class="tag ro">übersprungen</span></span>
+      <span class="v muted">–</span>
+      <span class="v muted">–</span>
+      <p class="why">${f.why}</p>
+    </div>`;
+  }
+  if (f.state === "queued") {
+    return `<div class="frow">
+      <span class="ico-state">${ICONS.queued}<span class="sr">${SR.queued}</span></span>
+      <span class="nm">${f.nm}<em>${f.port}</em></span>
+      <span class="v muted">wartet</span>
+      <span class="v muted">wartet</span>
+      <span class="v muted">–</span>
+    </div>`;
+  }
+  if (f.state === "running") {
+    return `<div class="frow running">
+      <span class="ico-state">${ICONS.running}<span class="sr">${SR.running}</span></span>
+      <span class="nm">${f.nm}<em>${f.port}</em></span>
+      <span class="v num">${f.start} <span class="unit">%</span><em class="num">${de(f.startRpm)} rpm</em></span>
+      <span class="v muted">wird ermittelt</span>
+      <span class="v muted">wird gezeichnet</span>
+      <span class="sub2">
+        <span>Misst gerade bei <b class="num" id="curPct">45</b> % · <b class="num" id="curRpm">612</b> rpm</span>
+        <span class="prog sm"><i id="curProg" style="inline-size:46%"></i></span>
+        <span class="num muted" id="curLeft">noch 17 s</span>
+      </span>
+    </div>`;
+  }
+  return `<div class="frow">
+    <span class="ico-state">${ICONS.done}<span class="sr">${SR.done}</span></span>
+    <span class="nm">${f.nm}<em>${f.port}</em></span>
+    <span class="v num">${f.start} <span class="unit">%</span><em class="num">${de(f.startRpm)} rpm</em></span>
+    <span class="v num">${f.stop} <span class="unit">%</span><em class="num">unter ${de(f.stopRpm)} rpm</em></span>
+    <span class="v">${kennlinie(f)}</span>
+  </div>`;
+}).join("");
+
+/* ── Step 3: curve preview per preset ───────────────────────────────── */
+const PREVIEW = {
+  leise:      [[20, 0], [45, 22], [62, 38], [75, 62], [88, 100]],
+  ausgewogen: [[20, 12], [40, 30], [58, 52], [72, 78], [84, 100]],
+  leistung:   [[20, 30], [35, 48], [52, 72], [66, 92], [78, 100]]
+};
+document.querySelectorAll("[data-prev]").forEach(svg => {
+  const pts = PREVIEW[svg.dataset.prev];
+  const w = 220, h = 56, pad = 4;
+  const X = t => pad + ((t - 20) / 70) * (w - pad * 2);
+  const Y = p => h - pad - (p / 100) * (h - pad * 2);
+  const d = pts.map(([t, p], i) => `${i ? "L" : "M"}${X(t).toFixed(1)} ${Y(p).toFixed(1)}`).join(" ");
+  let g = "";
+  for (let p = 0; p <= 100; p += 50) {
+    g += `<line x1="${pad}" x2="${w - pad}" y1="${Y(p)}" y2="${Y(p)}" stroke="var(--grid)"/>`;
+  }
+  g += `<path d="${d} L${X(90)} ${Y(0)} L${X(20)} ${Y(0)} Z" fill="var(--s-cool)" opacity=".10"/>
+        <path d="${d}" fill="none" stroke="var(--s-cool)" stroke-width="1.8" vector-effect="non-scaling-stroke" stroke-linejoin="round"/>`;
+  svg.innerHTML = g;
+  svg.setAttribute("role", "img");
+  svg.setAttribute("aria-label", "Vorschau der Kurve: Lüfterleistung über Temperatur");
+});
+
+/* ── Cancel dialog: countdown with safe default ─────────────────────── */
+const dlg = document.getElementById("cancelDlg");
+let cdTimer = null;
+document.getElementById("cancelBtn").addEventListener("click", () => {
+  dlg.showModal();
+  let left = 15;
+  const num = document.getElementById("cdNum"), bar = document.getElementById("cdBar");
+  num.textContent = left; bar.style.inlineSize = "100%";
+  clearInterval(cdTimer);
+  cdTimer = setInterval(() => {
+    left--; num.textContent = left; bar.style.inlineSize = (left / 15 * 100) + "%";
+    if (left <= 0) { clearInterval(cdTimer); dlg.close(); }   /* safe default: keep measuring */
+  }, 1000);
+});
+const closeDlg = () => { clearInterval(cdTimer); dlg.close(); };
+document.getElementById("cdGo").addEventListener("click", closeDlg);
+document.getElementById("cdStop").addEventListener("click", closeDlg);
+dlg.addEventListener("close", () => clearInterval(cdTimer));
+
+/* ── Live tick: at most 1 Hz, static under reduced motion ───────────── */
+if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  let pct = 45, left = 17, overall = 64;
+  const curPct = document.getElementById("curPct"), curRpm = document.getElementById("curRpm");
+  const curProg = document.getElementById("curProg"), curLeft = document.getElementById("curLeft");
+  const progAll = document.getElementById("progAll"), eta = document.getElementById("eta");
+  setInterval(() => {
+    pct = pct >= 100 ? 20 : pct + 5;
+    left = left <= 1 ? 30 : left - 1;
+    overall = Math.min(92, overall + 0.35);
+    const rpm = Math.round(470 + (1320 - 470) * ((pct - 19) / 81));
+    curPct.textContent = pct;
+    curRpm.textContent = de(Math.max(0, rpm));
+    curProg.style.inlineSize = pct + "%";
+    curLeft.textContent = "noch " + left + " s";
+    progAll.style.inlineSize = overall.toFixed(0) + "%";
+    const secs = Math.round((100 - overall) * 3.4);
+    eta.textContent = "noch etwa " + Math.floor(secs / 60) + ":" + String(secs % 60).padStart(2, "0");
+  }, 1000);
+}
+</script>
+</body>
+</html>

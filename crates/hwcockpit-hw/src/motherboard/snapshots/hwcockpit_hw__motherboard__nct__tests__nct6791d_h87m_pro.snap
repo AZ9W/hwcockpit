@@ -1,0 +1,334 @@
+---
+source: crates/hwcockpit-hw/src/motherboard/nct.rs
+expression: "read(0xC803, &dump_of(REFERENCE))"
+---
+Sensors {
+    voltages: [
+        Voltage {
+            index: 0,
+            volts: 0.88000005,
+            name: Some(
+                "CPUVC",
+            ),
+        },
+        Voltage {
+            index: 1,
+            volts: 1.016,
+            name: Some(
+                "VIN1",
+            ),
+        },
+        Voltage {
+            index: 2,
+            volts: 3.2800002,
+            name: Some(
+                "AVSB",
+            ),
+        },
+        Voltage {
+            index: 3,
+            volts: 3.2800002,
+            name: Some(
+                "3VCC",
+            ),
+        },
+        Voltage {
+            index: 4,
+            volts: 1.008,
+            name: Some(
+                "VIN0",
+            ),
+        },
+        Voltage {
+            index: 5,
+            volts: 0.16800001,
+            name: Some(
+                "VIN8",
+            ),
+        },
+        Voltage {
+            index: 6,
+            volts: 0.85600007,
+            name: Some(
+                "VIN4",
+            ),
+        },
+        Voltage {
+            index: 7,
+            volts: 3.2800002,
+            name: Some(
+                "3VSB",
+            ),
+        },
+        Voltage {
+            index: 8,
+            volts: 3.2640002,
+            name: Some(
+                "VBAT",
+            ),
+        },
+        Voltage {
+            index: 9,
+            volts: 1.0,
+            name: Some(
+                "VTT",
+            ),
+        },
+        Voltage {
+            index: 10,
+            volts: 0.16800001,
+            name: Some(
+                "VIN5",
+            ),
+        },
+        Voltage {
+            index: 11,
+            volts: 0.14400001,
+            name: Some(
+                "VIN6",
+            ),
+        },
+        Voltage {
+            index: 12,
+            volts: 0.14400001,
+            name: Some(
+                "VIN2",
+            ),
+        },
+        Voltage {
+            index: 13,
+            volts: 0.14400001,
+            name: Some(
+                "VIN3",
+            ),
+        },
+        Voltage {
+            index: 14,
+            volts: 0.14400001,
+            name: Some(
+                "VIN7",
+            ),
+        },
+    ],
+    temperatures: [
+        Temperature {
+            index: 0,
+            name: "SYSTIN",
+            origin: Input,
+            celsius: Some(
+                112.0,
+            ),
+        },
+        Temperature {
+            index: 1,
+            name: "CPUTIN",
+            origin: Input,
+            celsius: Some(
+                29.5,
+            ),
+        },
+        Temperature {
+            index: 2,
+            name: "AUXTIN0",
+            origin: Input,
+            celsius: Some(
+                34.0,
+            ),
+        },
+        Temperature {
+            index: 3,
+            name: "AUXTIN1",
+            origin: Input,
+            celsius: Some(
+                106.0,
+            ),
+        },
+        Temperature {
+            index: 4,
+            name: "AUXTIN2",
+            origin: Input,
+            celsius: Some(
+                104.0,
+            ),
+        },
+        Temperature {
+            index: 5,
+            name: "AUXTIN3",
+            origin: Input,
+            celsius: Some(
+                104.0,
+            ),
+        },
+        Temperature {
+            index: 6,
+            name: "Fan 1 source",
+            origin: FanChannel {
+                fan: 0,
+                follows: Some(
+                    "PECI_0",
+                ),
+            },
+            celsius: Some(
+                33.0,
+            ),
+        },
+        Temperature {
+            index: 7,
+            name: "Fan 2 source",
+            origin: FanChannel {
+                fan: 1,
+                follows: Some(
+                    "PECI_0",
+                ),
+            },
+            celsius: Some(
+                29.0,
+            ),
+        },
+        Temperature {
+            index: 8,
+            name: "Fan 3 source",
+            origin: FanChannel {
+                fan: 2,
+                follows: Some(
+                    "PECI_0",
+                ),
+            },
+            celsius: Some(
+                33.0,
+            ),
+        },
+        Temperature {
+            index: 9,
+            name: "Fan 4 source",
+            origin: FanChannel {
+                fan: 3,
+                follows: Some(
+                    "PECI_0",
+                ),
+            },
+            celsius: Some(
+                33.0,
+            ),
+        },
+        Temperature {
+            index: 10,
+            name: "Fan 5 source",
+            origin: FanChannel {
+                fan: 4,
+                follows: Some(
+                    "AUXTIN0",
+                ),
+            },
+            celsius: Some(
+                34.0,
+            ),
+        },
+    ],
+    fans: [
+        Fan {
+            index: 0,
+            rpm: Some(
+                0,
+            ),
+            supply_volts: None,
+            current_amps: None,
+            power_watts: None,
+        },
+        Fan {
+            index: 1,
+            rpm: Some(
+                0,
+            ),
+            supply_volts: None,
+            current_amps: None,
+            power_watts: None,
+        },
+        Fan {
+            index: 2,
+            rpm: Some(
+                0,
+            ),
+            supply_volts: None,
+            current_amps: None,
+            power_watts: None,
+        },
+        Fan {
+            index: 3,
+            rpm: Some(
+                0,
+            ),
+            supply_volts: None,
+            current_amps: None,
+            power_watts: None,
+        },
+        Fan {
+            index: 4,
+            rpm: Some(
+                0,
+            ),
+            supply_volts: None,
+            current_amps: None,
+            power_watts: None,
+        },
+        Fan {
+            index: 5,
+            rpm: Some(
+                0,
+            ),
+            supply_volts: None,
+            current_amps: None,
+            power_watts: None,
+        },
+    ],
+    controls: [
+        Control {
+            index: 0,
+            duty_percent: Some(
+                61.960785,
+            ),
+            mode: SmartFan4,
+            dc_output: false,
+        },
+        Control {
+            index: 1,
+            duty_percent: Some(
+                29.80392,
+            ),
+            mode: SmartFan4,
+            dc_output: false,
+        },
+        Control {
+            index: 2,
+            duty_percent: Some(
+                61.960785,
+            ),
+            mode: SmartFan4,
+            dc_output: false,
+        },
+        Control {
+            index: 3,
+            duty_percent: Some(
+                61.960785,
+            ),
+            mode: SmartFan4,
+            dc_output: false,
+        },
+        Control {
+            index: 4,
+            duty_percent: Some(
+                100.0,
+            ),
+            mode: Off,
+            dc_output: false,
+        },
+        Control {
+            index: 5,
+            duty_percent: Some(
+                100.0,
+            ),
+            mode: Off,
+            dc_output: false,
+        },
+    ],
+}

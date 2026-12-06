@@ -1,0 +1,98 @@
+[package]
+name = "hwcockpit-hw"
+version = "0.1.0"
+description = "Hardware access: PawnIO, Super I/O, GPU, CPU, storage"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+sha2 = { workspace = true }
+thiserror = { workspace = true }
+
+[target.'cfg(windows)'.dependencies]
+# The binding to `wlanapi.dll` lives there, so that the window can search
+# for the networks in range without carrying this crate (ADR-0279). The only
+# crate of this workspace the hardware layer depends on.
+hwcockpit-platform = { path = "../hwcockpit-platform" }
+# Pure Rust on Windows: the windows-native feature talks to the operating
+# system directly instead of building the bundled C library, so no C toolchain
+# is needed and no unsafe code lands in HardwareCockpit (ADR-0015).
+hidapi = { version = "2.6", default-features = false, features = ["windows-native"] }
+windows = { workspace = true, features = [
+    # D3DKMT, for the load and memory of graphics adapters (ADR-0024).
+    "Wdk_Graphics_Direct3D",
+    "Win32_Devices_DeviceAndDriverInstallation",
+    "Win32_Devices_Display",
+    "Win32_Foundation",
+    "Win32_System_LibraryLoader",
+    # The memory callback ADL allocates through (`gpu/amd/library.rs`,
+    # ADR-0118): `LocalAlloc`, as the porting source hands it
+    # `Marshal.AllocHGlobal`.
+    "Win32_System_Memory",
+    "Win32_Security",
+    # The security descriptor the shared bus lock is created with (ADR-0101).
+    # Written as SDDL and converted here rather than assembled from an ACL by
+    # hand: one call and a readable string against four calls and a buffer.
+    "Win32_Security_Authorization",
+    # PawnIOLib's Authenticode signature and its signer, asked before it is
+    # loaded (ADR-0234, `pawnio/signature.rs`): WinVerifyTrust, the
+    # provider's signer chain, and the certificate's name.
+    "Win32_Security_Cryptography",
+    "Win32_Security_Cryptography_Catalog",
+    "Win32_Security_Cryptography_Sip",
+    "Win32_Security_WinTrust",
+    # Drive temperature and health, without a driver (F-034, ADR-0033).
+    "Win32_Storage_FileSystem",
+    "Win32_System_IO",
+    "Win32_System_Ioctl",
+    # Whether a hard disk is spun down, asked before reading it (ADR-0166).
+    "Win32_System_Power",
+    # The network interfaces and their counters (F-036, ADR-0035): the call
+    # lives in IpHelper, the structures it fills in Ndis.
+    "Win32_NetworkManagement_IpHelper",
+    "Win32_NetworkManagement_Ndis",
+    # The probes that measured the wireless calls, `examples/probe-wlan.rs`
+    # (ADR-0157) and `examples/probe-scan.rs` (ADR-0278). The binding itself
+    # left this crate for `hwcockpit-platform` (ADR-0279); `network/wireless.rs`
+    # makes readings of what it answers and names no Windows type.
+    "Win32_NetworkManagement_WiFi",
+    # Memory usage without a driver (F-035, ADR-0032).
+    "Win32_System_ProcessStatus",
+    # The memory's standby list and cache through the performance counters
+    # (ADR-0158): for now only the probe `examples/probe-memory.rs`.
+    "Win32_System_Performance",
+    "Win32_System_Registry",
+    "Win32_System_SystemInformation",
+    "Win32_System_Threading",
+    # How busy each logical processor has been, without a driver (ADR-0049).
+    "Wdk_System_SystemInformation",
+    # An ASUS notebook's fans through the firmware's ACPI-WMI interface
+    # (ADR-0185, `acpi/asus/wmi.rs`): COM and its proxy security, the WMI
+    # client, and the VARIANTs a WMI property travels in.
+    "Win32_System_Com",
+    "Win32_System_Ole",
+    "Win32_System_Rpc",
+    "Win32_System_Variant",
+    "Win32_System_Wmi",
+    # The programs folder as a known folder, not from the environment: where
+    # PawnIO lies when its uninstall key does not say (`pawnio.rs`).
+    "Win32_UI_Shell",
+] }
+
+[features]
+# Tests against real hardware. Run manually only, with admin rights and after
+# explicit approval - never in CI (AGENTS.md).
+hw-tests = []
+
+[dev-dependencies]
+criterion = { workspace = true }
+insta = { workspace = true }
+
+[[bench]]
+name = "decode"
+harness = false
+
+[lints]
+workspace = true

@@ -1,0 +1,710 @@
+<!doctype html>
+<html lang="de" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>HardwareCockpit – Wireless scanner, three ways to draw it</title>
+<style>
+/* ── Tokens (dark/light) – copy of tokens.css, inline by the style contract ── */
+:root, :root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0B0E13; --surface-1: #0F1319; --surface-2: #151A21; --surface-3: #1B212A;
+  --line: #232B36; --line-strong: #2E3846;
+  --text-1: #E6EDF3; --text-2: #97A4B4; --text-3: #7B8A9E;
+  --accent: #22C9E0; --accent-dim: #103A44; --accent-text: #CFF7FD;
+  --ok: #3ECF8E; --warn: #E8A33D; --crit: #F2555A; --idle: #6B7A8C;
+  --ok-bg: #10281F; --warn-bg: #2A2013; --crit-bg: #2A1417;
+  --s-cpu: #3987e5; --s-gpu: #d95926; --s-cool: #199e70; --s-disk: #c98500; --s-ram: #d55181;
+  --grid: #1B222C; --grid-strong: #28323E; --hatch: #253040;
+  --shadow: 0 1px 2px rgba(0,0,0,.5), 0 18px 40px -22px rgba(0,0,0,.9);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F4F6F8; --surface-1: #FFFFFF; --surface-2: #FFFFFF; --surface-3: #EEF1F5;
+  --line: #DDE3EA; --line-strong: #C6D0DA;
+  --text-1: #12181F; --text-2: #4A5764; --text-3: #65717E;
+  --accent: #0A7688; --accent-dim: #D7F2F7; --accent-text: #05505E;
+  --ok: #157A4E; --warn: #8A5B00; --crit: #B3242C; --idle: #7E8C9B;
+  --ok-bg: #E4F5EC; --warn-bg: #FBF0DC; --crit-bg: #FBE7E8;
+  --grid: #E7ECF1; --grid-strong: #D3DBE4; --hatch: #DCE3EB;
+  --shadow: 0 1px 2px rgba(16,24,32,.08), 0 14px 32px -20px rgba(16,24,32,.35);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0 auto; padding: 28px 24px 80px; max-width: 1180px;
+  background: var(--bg); color: var(--text-1);
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; font-size: 13px; line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+h1 { font-size: 21px; margin: 0 0 4px; font-weight: 600; }
+h2 { font-size: 15px; margin: 34px 0 10px; font-weight: 600; }
+h3 { margin: 0 0 10px; font-size: 13px; }
+p.lede { color: var(--text-3); margin: 0 0 18px; }
+.num { font-family: "Cascadia Mono", Consolas, ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+.unit { color: var(--text-3); font-size: .78em; margin-inline-start: 2px; }
+.k { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+button { font: inherit; }
+.note {
+  border: 1px solid var(--line-strong); border-inline-start: 3px solid var(--accent);
+  background: var(--surface-2); border-radius: 8px; padding: 14px 16px; margin: 0 0 8px; color: var(--text-2);
+}
+.note b { color: var(--text-1); font-weight: 600; }
+.minor { appearance: none; cursor: pointer; font: inherit; font-size: 12px; padding: 2px 8px;
+  border: 1px solid var(--line-strong); border-radius: 5px; background: var(--surface-3); color: var(--text-2); }
+.themeswitch { position: fixed; inset-block-start: 12px; inset-inline-end: 12px; display: flex; gap: 4px; z-index: 5; }
+
+/* ── Window frame ───────────────────────────────────── */
+.window { border: 1px solid var(--line-strong); border-radius: 10px; overflow: hidden; box-shadow: var(--shadow); background: var(--bg); }
+.titlebar { height: 40px; display: flex; align-items: center; gap: 14px; padding-inline-start: 16px; border-bottom: 1px solid var(--line); background: var(--surface-1); }
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.tb { display: flex; gap: 16px; color: var(--text-2); font-size: 12px; }
+.caption { margin-inline-start: auto; display: flex; height: 100%; }
+.caption button { width: 46px; border: 0; background: none; color: var(--text-2); cursor: pointer; display: grid; place-items: center; }
+.caption button:hover { background: var(--surface-3); color: var(--text-1); }
+.caption .close:hover { background: #C42B1C; color: #fff; }
+.chip { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.dot.ok { background: var(--ok); } .dot.warn { background: var(--warn); } .dot.idle { background: var(--idle); }
+.shell { display: grid; grid-template-columns: 206px minmax(0,1fr) 274px; min-height: 640px; }
+.pane { background: var(--surface-1); border-inline-end: 1px solid var(--line); padding-bottom: 10px; }
+aside.right { background: var(--surface-1); border-inline-start: 1px solid var(--line); padding: 0 0 10px; }
+.pane h4, aside h4 { margin: 0; padding: 12px 14px 6px; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); font-weight: 600; }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 6px 14px; color: var(--text-2);
+  cursor: pointer; border: 0; background: none; width: 100%; text-align: start; position: relative; }
+.nav-item:hover { background: var(--surface-2); color: var(--text-1); }
+.nav-item[aria-current="page"] { background: var(--accent-dim); color: var(--text-1); }
+.nav-item[aria-current="page"]::before { content: ""; position: absolute; inset-inline-start: 0; top: 6px; bottom: 6px; width: 2px; background: var(--accent); }
+.nav-badge { margin-inline-start: auto; font-size: 10.5px; color: var(--text-3); }
+main { display: flex; flex-direction: column; min-width: 0; }
+.toolbar { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--surface-1); flex-wrap: wrap; }
+.toolbar h5 { font-size: 15px; margin: 0; font-weight: 600; }
+.canvas { padding: 14px 16px; display: flex; flex-direction: column; gap: 12px; }
+.seg { display: inline-flex; background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 2px; }
+.seg button { border: 0; background: none; color: var(--text-2); font-size: 12px; padding: 4px 10px; border-radius: 4px; cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--surface-3); color: var(--text-1); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.seg.accent button[aria-pressed="true"] { background: var(--accent-dim); color: var(--accent-text); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 45%, transparent); }
+.btn { border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--text-1); font-size: 12px;
+  padding: 5px 11px; border-radius: 6px; cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.btn:hover { background: var(--surface-3); }
+.btn.primary { background: var(--accent-dim); border-color: color-mix(in oklab, var(--accent) 45%, transparent); color: var(--accent-text); }
+.btn.ghost { border-color: transparent; background: none; color: var(--text-2); }
+.banner { display: flex; gap: 10px; align-items: flex-start; padding: 9px 12px; border-radius: 7px;
+  border: 1px solid var(--line-strong); background: var(--surface-2); font-size: 12.5px; color: var(--text-2); }
+.banner.warn { background: var(--warn-bg); border-color: color-mix(in oklab, var(--warn) 40%, transparent); }
+.banner b { color: var(--text-1); font-weight: 600; }
+.banner .act { margin-inline-start: auto; display: flex; gap: 8px; flex: none; }
+
+/* ── Cards, plots, tables ───────────────────────────── */
+.card { border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); padding: 12px 14px; }
+.plot { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px 8px; }
+.plot > header { display: flex; align-items: center; gap: 14px; margin-bottom: 8px; flex-wrap: wrap; }
+.legend { display: flex; gap: 14px; margin-inline-start: auto; flex-wrap: wrap; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--text-2); }
+.legend i { width: 14px; height: 10px; display: block; flex: none; }
+.legend i.own { border: 2px solid var(--text-1); background: color-mix(in oklab, var(--text-1) 14%, transparent); }
+.legend i.other { border: 1.5px solid var(--text-3); }
+.legend i.line-own { height: 2px; background: var(--text-1); }
+.legend i.line-other { height: 0; border-top: 2px dashed var(--text-3); }
+svg.graph { display: block; width: 100%; height: auto; }
+[hidden] { display: none !important; }
+svg text { font-family: "Cascadia Mono", Consolas, ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+.hint { font-size: 11.5px; color: var(--text-3); margin: 6px 2px 2px; }
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+th { text-align: start; font-size: 10px; letter-spacing: .07em; text-transform: uppercase; color: var(--text-3); font-weight: 500; padding: 7px 10px; }
+td { padding: 5px 10px; border-top: 1px solid var(--line); color: var(--text-2); }
+tr.own td { color: var(--text-1); }
+tr.own td:first-child { box-shadow: inset 2px 0 0 var(--text-1); }
+.rows { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 5px 14px; }
+.rows dt { color: var(--text-2); }
+.rows dd { margin: 0; font-family: "Cascadia Mono", Consolas, ui-monospace, monospace; font-size: 12px; }
+.says { color: var(--text-3); font-size: 11.5px; margin: 10px 0 0; }
+.tag { padding: 1px 6px; border-radius: 999px; font-size: 11px; background: var(--surface-3); color: var(--text-3); }
+
+/* Variant C: channel strip */
+.strip { display: grid; grid-template-columns: 58px minmax(0,1fr) 150px 72px; gap: 4px 10px; align-items: center; font-size: 12.5px; }
+.strip .ch { font-family: "Cascadia Mono", Consolas, ui-monospace, monospace; color: var(--text-2); }
+.strip .bar { height: 14px; background: var(--surface-3); border: 1px solid var(--line); border-radius: 3px; overflow: hidden; }
+.strip .bar > i { display: block; height: 100%; background: var(--text-3); }
+.strip .who { color: var(--text-3); font-size: 11.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.strip .sig { font-family: "Cascadia Mono", Consolas, ui-monospace, monospace; color: var(--text-2); text-align: end; }
+.strip .mine .bar > i { background: var(--text-1); }
+.strip .mine .ch, .strip .mine .sig { color: var(--text-1); }
+
+.two { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.three { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+@media (max-width: 900px) { .two, .three { grid-template-columns: 1fr; } .shell { grid-template-columns: 1fr; } }
+ol.ask { padding-inline-start: 22px; }
+ol.ask li { margin-bottom: 12px; }
+ol.ask b { color: var(--text-1); }
+.prop { color: var(--text-3); }
+</style>
+</head>
+<body>
+
+<div class="themeswitch">
+  <button class="minor" onclick="document.documentElement.dataset.theme='dark'">Dark</button>
+  <button class="minor" onclick="document.documentElement.dataset.theme='light'">Light</button>
+</div>
+
+<h1>The radio around the machine – a scanner, and three ways to draw it</h1>
+<p class="lede">Design space, binds nothing (ADR-0077). Both themes switchable, top right. Asked for on 2026-11-22.</p>
+
+<div class="note">
+  <b>The decision this contradicts comes first.</b> ADR-0133 chose this machine's
+  own connection, no scan, and rejected the scanner for four
+  reasons that have not changed: <code>WlanScan</code> and
+  <code>WlanGetNetworkBssList</code> need the consent to precise location; a scan
+  lets the driver send probe requests and "may increase latency until the network
+  scan is complete", so it worsens the connection it measures; every call puts
+  HardwareCockpit into the location recent activity; and a BSS list is the neighbours'
+  MAC addresses in a program that refuses to read its own
+  (<code>02-architecture/data-model.md</code>). ADR-0157 then measured what is
+  readable and built three readings – signal in dBm, channel, standard.
+  <br><br>
+  <b>One argument has turned up on the other side since.</b> ADR-0157
+  left the band out because "Windows reports a channel's number, not its
+  frequency", and the same number exists in 2.4, 5 and 6 GHz. The frequency
+  <i>is</i> in the BSS list. <b>The scanner is therefore the only thing that could
+  make the channel row say which band it means</b> – which is exactly what every
+  picture below needs to put a network anywhere on an axis.
+  <br><br>
+  Drawn here is the shape ADR-0133 named for this case: <b>A3 + B1 + C3 + D2</b> –
+  read in the window and not in the service, on a page of its own, and only when
+  somebody presses a button. Nothing of it is built.
+  <br><br>
+  <b>Chosen from these drawings on 2026-11-22: the combination of A and C</b> – the
+  page <i>and</i> the card. What that means, and the one hard place in it, is the
+  section "A + C" below. <b>ADR-0278 took it the same day</b> and supersedes ADR-0133
+  in part: the page is built as A draws it, the card keeps the band alone, and
+  variant B – the signal over time – is kept as a possible extension. What holds is
+  the ADR – these drawings go on binding nothing (ADR-0077).
+</div>
+
+<h2>What stands today, for comparison</h2>
+
+<div class="three">
+  <div class="card">
+    <h3>Built (ADR-0157)</h3>
+    <dl class="rows">
+      <dt>Signal</dt><dd>−53 <span class="unit">dBm</span></dd>
+      <dt>Kanal</dt><dd>116</dd>
+      <dt>Standard</dt><dd>Wi-Fi 6</dd>
+    </dl>
+    <p class="says">Three rows on the card of the wireless interface, read by the
+      service every cycle. No band – that is the gap.</p>
+  </div>
+  <div class="card">
+    <h3>Built, location off</h3>
+    <dl class="rows">
+      <dt>Signal</dt><dd>−53 <span class="unit">dBm</span></dd>
+      <dt>Kanal</dt><dd>116</dd>
+      <dt>Standard</dt><dd style="color:var(--text-3)">–</dd>
+    </dl>
+    <p class="says">„nicht verfügbar – Standort in Windows aus". Measured: the RSSI and
+      the channel answer anyway, <code>current_connection</code> does not.</p>
+  </div>
+  <div class="card">
+    <h3>What a scanner would add</h3>
+    <p class="says" style="margin-top:0">Per BSS: SSID, BSSID, <b>frequency</b> (and so
+      the band), channel width, signal, security, standard, beacon interval, vendor from
+      the OUI. Plus what only a list gives: how crowded a channel is, and which one is not.</p>
+  </div>
+</div>
+
+<!-- ══════════════ A ══════════════ -->
+<h2>A – Channel occupancy, the page as it would look</h2>
+<p class="lede">The conventional picture, and the only one here that needs a page of its
+  own: frequency across the width, signal up the side, every network as wide as its
+  channel actually is. One tab per band, because 2.4, 5 and 6 GHz cannot share an axis.</p>
+
+<div class="window">
+  <div class="titlebar">
+    <div class="brand">
+      <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="var(--accent)" stroke-width="1.3"/><circle cx="8" cy="8" r="2" fill="var(--accent)"/></svg>
+      HardwareCockpit
+    </div>
+    <div class="tb">
+      <span class="chip"><span class="dot ok"></span>Dienst verbunden</span>
+      <span class="chip"><span class="dot ok"></span>Failsafe aktiv</span>
+    </div>
+    <div class="caption">
+      <button aria-label="Minimieren"><svg width="10" height="10"><path d="M0 5h10" stroke="currentColor"/></svg></button>
+      <button aria-label="Maximieren"><svg width="10" height="10"><rect x=".5" y=".5" width="9" height="9" fill="none" stroke="currentColor"/></svg></button>
+      <button class="close" aria-label="Schließen"><svg width="10" height="10"><path d="M0 0l10 10M10 0L0 10" stroke="currentColor"/></svg></button>
+    </div>
+  </div>
+
+  <div class="shell">
+    <div class="pane">
+      <h4>Überwachen</h4>
+      <button class="nav-item">Übersicht</button>
+      <button class="nav-item">Sensoren<span class="nav-badge num">46</span></button>
+      <h4>Hardware</h4>
+      <button class="nav-item">Prozessor<span class="nav-badge num">47 °C</span></button>
+      <button class="nav-item">Mainboard</button>
+      <button class="nav-item">Grafik</button>
+      <button class="nav-item">Laufwerke<span class="nav-badge num">3</span></button>
+      <button class="nav-item">Netzwerk<span class="nav-badge num">3</span></button>
+      <button class="nav-item" aria-current="page">Funk<span class="nav-badge num">11</span></button>
+      <h4>Regeln</h4>
+      <button class="nav-item">Kurven</button>
+      <button class="nav-item">Steuerung</button>
+      <button class="nav-item">Alarme</button>
+    </div>
+
+    <main>
+      <div class="toolbar">
+        <h5>Funk</h5>
+        <div class="seg accent" role="group" aria-label="Band">
+          <button aria-pressed="false" data-band="b24">2,4 GHz · 5</button>
+          <button aria-pressed="true" data-band="b5">5 GHz · 6</button>
+          <button aria-pressed="false" data-band="b6">6 GHz · 1</button>
+        </div>
+        <div style="margin-inline-start:auto; display:flex; gap:10px; align-items:center">
+          <span class="k">Gesucht 14:08:21 · vor 2 min</span>
+          <button class="btn primary">Jetzt suchen</button>
+        </div>
+      </div>
+
+      <div class="canvas">
+        <div class="banner">
+          <svg class="ico" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true" style="flex:none;margin-top:1px"><circle cx="8" cy="8" r="6.5" stroke="var(--text-3)" stroke-width="1.3"/><path d="M8 7v4.5M8 4.6h.01" stroke="var(--text-3)" stroke-width="1.4" stroke-linecap="round"/></svg>
+          <span>Eine Suche sendet Probe Requests und bremst die eigene Verbindung, solange
+            sie läuft – darum sucht HardwareCockpit nur auf Knopfdruck, nie von selbst.
+            <b>Der Dienst sucht nie</b>; das tut dieses Fenster.</span>
+        </div>
+
+        <div class="plot">
+          <header>
+            <span class="k">Belegung über der Frequenz</span>
+            <div class="legend">
+              <span><i class="own"></i>Diese Verbindung</span>
+              <span><i class="other"></i>Andere Netze</span>
+            </div>
+          </header>
+
+          <!-- 5 GHz -->
+          <svg class="graph" id="b5" viewBox="0 0 900 310" role="img"
+               aria-label="Kanalbelegung im 5-GHz-Band: sechs Netze über Frequenz und Signalstärke.">
+            <g stroke="var(--grid)" stroke-width="1">
+              <path d="M60 28H880M60 87H880M60 147H880M60 206H880M60 265H880"/>
+            </g>
+            <g fill="var(--text-3)" font-size="10" text-anchor="end">
+              <text x="52" y="31">−30</text><text x="52" y="90">−45</text>
+              <text x="52" y="150">−60</text><text x="52" y="209">−75</text>
+              <text x="52" y="268">−90</text>
+            </g>
+            <text x="16" y="150" fill="var(--text-3)" font-size="10" transform="rotate(-90 16 150)" text-anchor="middle">Signal dBm</text>
+            <path d="M60 285H880" stroke="var(--grid-strong)" stroke-width="1"/>
+            <g stroke="var(--grid-strong)" stroke-width="1">
+              <path d="M84 285v4M181 285v4M253 285v4M470 285v4M566 285v4M663 285v4M766 285v4M862 285v4"/>
+            </g>
+            <g fill="var(--text-3)" font-size="10" text-anchor="middle">
+              <text x="84" y="301">36</text><text x="181" y="301">52</text><text x="253" y="301">64</text>
+              <text x="470" y="301">100</text><text x="566" y="301">116</text><text x="663" y="301">132</text>
+              <text x="766" y="301">149</text><text x="862" y="301">165</text>
+            </g>
+            <text x="470" y="313" fill="var(--text-3)" font-size="10" text-anchor="middle">Kanal</text>
+
+            <!-- foreign networks: outline only, no entity colour -->
+            <g fill="none" stroke="var(--text-3)" stroke-width="1.5">
+              <path d="M60 285 L60 190 L148 190 L156 285 Z"/>
+              <path d="M132 285 L140 218 L173 218 L181 285 Z"/>
+              <path d="M717 285 L725 170 L806 170 L814 285 Z"/>
+              <path d="M627 285 L631 241 L647 241 L651 285 Z"/>
+              <path d="M522 285 L526 131 L607 131 L611 285 Z"/>
+            </g>
+            <g fill="var(--text-3)" font-size="10">
+              <text x="70" y="184">Nachbar-5 · −71</text>
+              <text x="142" y="212">Werkstatt · −78</text>
+              <text x="727" y="164">Hotspot-7 · −66</text>
+              <text x="600" y="237" text-anchor="middle">(verborgen) · −84</text>
+              <text x="565" y="125" text-anchor="middle">Heimnetz-Gast · −56</text>
+            </g>
+
+            <!-- this connection: filled, 2 px, labelled -->
+            <path d="M518 285 L526 119 L607 119 L615 285 Z"
+                  fill="color-mix(in oklab, var(--text-1) 14%, transparent)"
+                  stroke="var(--text-1)" stroke-width="2"/>
+            <text x="566" y="112" fill="var(--text-1)" font-size="11" text-anchor="middle">Heimnetz · −53 dBm</text>
+
+            <!-- the bracket that says which room is ours -->
+            <path d="M518 272 v8 H615 v-8" fill="none" stroke="var(--text-1)" stroke-width="1"/>
+            <text x="566" y="282" fill="var(--text-1)" font-size="9" text-anchor="middle">Kanal 116 · 80 MHz</text>
+          </svg>
+
+          <!-- 2.4 GHz -->
+          <svg class="graph" id="b24" hidden viewBox="0 0 900 310" role="img"
+               aria-label="Kanalbelegung im 2,4-GHz-Band: fünf Netze, die sich überlappen.">
+            <g stroke="var(--grid)" stroke-width="1">
+              <path d="M60 28H880M60 87H880M60 147H880M60 206H880M60 265H880"/>
+            </g>
+            <g fill="var(--text-3)" font-size="10" text-anchor="end">
+              <text x="52" y="31">−30</text><text x="52" y="90">−45</text>
+              <text x="52" y="150">−60</text><text x="52" y="209">−75</text>
+              <text x="52" y="268">−90</text>
+            </g>
+            <text x="16" y="150" fill="var(--text-3)" font-size="10" transform="rotate(-90 16 150)" text-anchor="middle">Signal dBm</text>
+            <path d="M60 285H880" stroke="var(--grid-strong)"/>
+            <g stroke="var(--grid-strong)"><path d="M169 285v4M260 285v4M397 285v4M534 285v4M625 285v4M716 285v4"/></g>
+            <g fill="var(--text-3)" font-size="10" text-anchor="middle">
+              <text x="169" y="301">1</text><text x="260" y="301">3</text><text x="397" y="301">6</text>
+              <text x="534" y="301">9</text><text x="625" y="301">11</text><text x="716" y="301">13</text>
+            </g>
+            <text x="440" y="313" fill="var(--text-3)" font-size="10" text-anchor="middle">Kanal</text>
+            <g fill="none" stroke="var(--text-3)" stroke-width="1.5">
+              <path d="M78 285 L94 139 L244 139 L260 285 Z"/>
+              <path d="M306 285 L322 174 L472 174 L488 285 Z"/>
+              <path d="M312 285 L328 194 L466 194 L482 285 Z"/>
+              <path d="M534 285 L550 151 L700 151 L716 285 Z"/>
+              <path d="M540 285 L556 226 L694 226 L710 285 Z"/>
+            </g>
+            <g fill="var(--text-3)" font-size="10" text-anchor="middle">
+              <text x="169" y="133">Heimnetz · −58</text>
+              <text x="397" y="168">Nachbar-24 · −67</text>
+              <text x="397" y="190">Gastzugang · −72</text>
+              <text x="625" y="145">Repeater · −61</text>
+              <text x="625" y="222">Drucker-Direkt · −80</text>
+            </g>
+            <text x="440" y="60" fill="var(--text-3)" font-size="11" text-anchor="middle">Hier steht die eigene Verbindung nicht – sie funkt auf 5 GHz.</text>
+          </svg>
+
+          <!-- 6 GHz -->
+          <svg class="graph" id="b6" hidden viewBox="0 0 900 310" role="img"
+               aria-label="Kanalbelegung im 6-GHz-Band: ein Netz, das Band ist fast leer.">
+            <g stroke="var(--grid)" stroke-width="1">
+              <path d="M60 28H880M60 87H880M60 147H880M60 206H880M60 265H880"/>
+            </g>
+            <g fill="var(--text-3)" font-size="10" text-anchor="end">
+              <text x="52" y="31">−30</text><text x="52" y="90">−45</text>
+              <text x="52" y="150">−60</text><text x="52" y="209">−75</text>
+              <text x="52" y="268">−90</text>
+            </g>
+            <text x="16" y="150" fill="var(--text-3)" font-size="10" transform="rotate(-90 16 150)" text-anchor="middle">Signal dBm</text>
+            <path d="M60 285H880" stroke="var(--grid-strong)"/>
+            <g stroke="var(--grid-strong)"><path d="M204 285v4M375 285v4M546 285v4M717 285v4M862 285v4"/></g>
+            <g fill="var(--text-3)" font-size="10" text-anchor="middle">
+              <text x="204" y="301">37</text><text x="375" y="301">87</text><text x="546" y="301">137</text>
+              <text x="717" y="301">187</text><text x="862" y="301">229</text>
+            </g>
+            <text x="470" y="313" fill="var(--text-3)" font-size="10" text-anchor="middle">Kanal</text>
+            <path d="M149 285 L157 204 L250 204 L258 285 Z" fill="none" stroke="var(--text-3)" stroke-width="1.5"/>
+            <text x="204" y="198" fill="var(--text-3)" font-size="10" text-anchor="middle">Heimnetz-6G · −74</text>
+            <text x="560" y="150" fill="var(--text-3)" font-size="11" text-anchor="middle">In diesem Band steht fast nichts.</text>
+          </svg>
+
+          <p class="hint">Jedes Netz ist so breit gezeichnet, wie sein Kanal wirklich ist –
+            darum liegen im 2,4-GHz-Band fünf Netze übereinander und im 6-GHz-Band eines
+            allein. Die eigene Verbindung ist gefüllt, nicht farbig: Akzent- und
+            Statusfarben sind vergeben (STYLE.md).</p>
+        </div>
+
+        <div class="card" style="padding:0">
+          <table>
+            <thead>
+              <tr><th>Netz</th><th>Kanal</th><th>Breite</th><th>Signal</th><th>Standard</th><th>Sicherheit</th><th>Überlappt</th></tr>
+            </thead>
+            <tbody>
+              <tr class="own"><td>Heimnetz <span class="tag">diese Verbindung</span></td><td class="num">116</td><td class="num">80 MHz</td><td class="num">−53 dBm</td><td>Wi-Fi 6</td><td>WPA3</td><td class="num">1</td></tr>
+              <tr><td>Heimnetz-Gast</td><td class="num">116</td><td class="num">80 MHz</td><td class="num">−56 dBm</td><td>Wi-Fi 6</td><td>WPA2</td><td class="num">1</td></tr>
+              <tr><td>Hotspot-7</td><td class="num">149</td><td class="num">80 MHz</td><td class="num">−66 dBm</td><td>Wi-Fi 5</td><td>WPA2</td><td class="num">0</td></tr>
+              <tr><td>Nachbar-5</td><td class="num">40</td><td class="num">80 MHz</td><td class="num">−71 dBm</td><td>Wi-Fi 6</td><td>WPA2</td><td class="num">1</td></tr>
+              <tr><td>Werkstatt</td><td class="num">48</td><td class="num">40 MHz</td><td class="num">−78 dBm</td><td>Wi-Fi 4</td><td>WPA2</td><td class="num">1</td></tr>
+              <tr><td>(verborgen)</td><td class="num">128</td><td class="num">20 MHz</td><td class="num">−84 dBm</td><td>Wi-Fi 5</td><td>WPA2</td><td class="num">0</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="hint">Fuß der Seite: „Gesucht um 14:08:21, auf Knopfdruck. Die Liste ist
+          so alt wie die Suche – HardwareCockpit sucht nicht von selbst nach."</p>
+      </div>
+    </main>
+
+    <aside class="right">
+      <h4>Diese Verbindung</h4>
+      <div style="padding:0 14px">
+        <dl class="rows">
+          <dt>Netz</dt><dd>Heimnetz</dd>
+          <dt>Signal</dt><dd>−53 <span class="unit">dBm</span></dd>
+          <dt>Kanal</dt><dd>116 · 5 GHz</dd>
+          <dt>Breite</dt><dd>80 <span class="unit">MHz</span></dd>
+          <dt>Standard</dt><dd>Wi-Fi 6</dd>
+          <dt>Verbindung</dt><dd>516 <span class="unit">Mbit/s</span></dd>
+        </dl>
+        <p class="says"><b style="color:var(--text-1)">Das Band steht hier nur, weil
+          gesucht wurde.</b> Ohne Suche nennt Windows die Frequenz nicht, und die Zeile
+          sagt „Kanal 116" ohne Band (ADR-0157).</p>
+      </div>
+      <h4>Beurteilung</h4>
+      <div style="padding:0 14px">
+        <p style="margin:0; color:var(--text-2)">Auf Kanal 116 stehen zwei Netze, beide
+          vom selben Zugangspunkt. Am wenigsten belegt ist <b style="color:var(--text-1)">Kanal
+          149</b>: ein Netz, −66 dBm.</p>
+        <p class="says">Eine Empfehlung bleibt ein Satz und wird keine Farbe: Statusfarben
+          sind für Zustände der Hardware reserviert.</p>
+      </div>
+    </aside>
+  </div>
+</div>
+
+<!-- ══════════════ B ══════════════ -->
+<h2>B – Signal over time, in the chart that exists
+  <span class="tag" style="font-size:11px; vertical-align:middle">kept as an extension</span></h2>
+<p class="lede">No new chart type: the card's hour, with the neighbours beside the own
+  connection. The style contract allows at most three series – so three is what this
+  draws, the own connection and the two strongest neighbours. <b>ADR-0278 does not build
+  this, and does not discard it</b> – the own connection's line exists already
+  (ADR-0157); what is missing is the neighbours, and with them the scanning that fills
+  them.</p>
+
+<div class="plot">
+  <header>
+    <span class="k">Signal über zehn Minuten</span>
+    <div class="legend">
+      <span><i class="line-own"></i>Heimnetz (diese Verbindung)</span>
+      <span><i class="line-other"></i>Hotspot-7</span>
+      <span><i class="line-other" style="border-top-style:dotted"></i>Nachbar-5</span>
+    </div>
+  </header>
+  <svg class="graph" viewBox="0 0 900 230" role="img"
+       aria-label="Signalstärke dreier Netze über zehn Minuten.">
+    <g stroke="var(--grid)"><path d="M60 20H880M60 54H880M60 88H880M60 122H880M60 156H880M60 190H880"/></g>
+    <g fill="var(--text-3)" font-size="10" text-anchor="end">
+      <text x="52" y="23">−40</text><text x="52" y="57">−50</text><text x="52" y="91">−60</text>
+      <text x="52" y="125">−70</text><text x="52" y="159">−80</text><text x="52" y="193">−90</text>
+    </g>
+    <text x="16" y="105" fill="var(--text-3)" font-size="10" transform="rotate(-90 16 105)" text-anchor="middle">Signal dBm</text>
+    <path d="M60 190H880" stroke="var(--grid-strong)"/>
+    <g fill="var(--text-3)" font-size="10" text-anchor="middle">
+      <text x="60" y="206">−10 min</text><text x="470" y="206">−5 min</text><text x="880" y="206">jetzt</text>
+    </g>
+    <polyline fill="none" stroke="var(--text-3)" stroke-width="1.8" stroke-dasharray="6 4"
+      points="60,112 142,108 224,118 306,104 388,110 470,116 552,106 634,112 716,108 798,114 880,108"/>
+    <polyline fill="none" stroke="var(--text-3)" stroke-width="1.8" stroke-dasharray="2 3"
+      points="60,128 142,134 224,126 306,130 388,140 470,132 552,128 634,136 716,130 798,126 880,125"/>
+    <polyline fill="none" stroke="var(--text-1)" stroke-width="2"
+      points="60,70 142,64 224,68 306,58 388,76 470,92 552,86 634,66 716,62 798,66 880,64"/>
+    <circle cx="880" cy="64" r="3" fill="var(--text-1)"/>
+    <text x="872" y="52" fill="var(--text-1)" font-size="11" text-anchor="end">−53 dBm</text>
+  </svg>
+  <p class="hint">Was das kann und A nicht: zeigen, dass der Einbruch um −5 min die Luft
+    war und nicht die Leitung – die Nachbarn fielen mit. Was es nicht kann: sagen, wo im
+    Band etwas frei ist. <b>Und der Preis:</b> eine Linie über zehn Minuten heißt zehn
+    Minuten lang suchen, also zehn Minuten lang die eigene Verbindung bremsen.
+    <br><br>
+    <b>Die Fassung, die das nicht kostet</b> (ADR-0278, „Not discarded"): keine Linie,
+    sondern die Suchen, die ohnehin gedrückt wurden – je Suche ein Punkt je Netz, mit
+    offenen Lücken dazwischen. Ein Protokoll der Suchen, keine Messung über die Zeit.</p>
+</div>
+
+<!-- ══════════════ C ══════════════ -->
+<h2>C – The channels as a strip, as a card on the page that exists</h2>
+<p class="lede">The cheapest of the three: no new chart, no page, no side-bar entry. One
+  row per channel, how much stands on it, and the verdict in words. Fits in the card of
+  the wireless interface on <i>Netzwerk</i>. <b>ADR-0278 takes the half of it that does
+  not rot:</b> the card gets the band, not the count of networks – that belongs where
+  somebody has just pressed.</p>
+
+<div class="two">
+  <div class="card">
+    <h3>Kanäle, 5 GHz</h3>
+    <div class="strip">
+      <span class="ch k" style="font-size:10px">Kanal</span><span class="k">Belegung</span><span class="k">Netze</span><span class="k" style="text-align:end">Stärkstes</span>
+
+      <span class="ch">36–48</span><span class="bar"><i style="width:46%"></i></span><span class="who">Nachbar-5, Werkstatt</span><span class="sig">−71</span>
+      <span class="ch">100–112</span><span class="bar"><i style="width:0%"></i></span><span class="who">–</span><span class="sig">–</span>
+      <div class="mine" style="display:contents"><span class="ch">116</span><span class="bar"><i style="width:82%"></i></span><span class="who">Heimnetz, Heimnetz-Gast</span><span class="sig">−53</span></div>
+      <span class="ch">128</span><span class="bar"><i style="width:18%"></i></span><span class="who">(verborgen)</span><span class="sig">−84</span>
+      <span class="ch">149–161</span><span class="bar"><i style="width:34%"></i></span><span class="who">Hotspot-7</span><span class="sig">−66</span>
+    </div>
+    <p class="says">Die eigene Zeile ist durch die Schrift und den Balken ausgezeichnet,
+      nicht durch Farbe. Belegung = Zahl der Netze, gewichtet mit ihrem Signal.</p>
+  </div>
+  <div class="card">
+    <h3>Als Karte auf <i>Netzwerk</i></h3>
+    <dl class="rows">
+      <dt>Signal</dt><dd>−53 <span class="unit">dBm</span></dd>
+      <dt>Kanal</dt><dd>116 · 5 GHz</dd>
+      <dt>Standard</dt><dd>Wi-Fi 6</dd>
+      <dt>Auf diesem Kanal</dt><dd>2 Netze</dd>
+      <dt>Am freiesten</dt><dd>149</dd>
+    </dl>
+    <p class="says" style="margin-top:14px"><b style="color:var(--text-1)">Das ist die
+      kleinste Fassung, die etwas Neues sagt.</b> Zwei Zeilen mehr auf der Karte, die es
+      gibt, und die Suche hinter einem Knopf in deren Kopf. Keine Seite, keine
+      Seitenleiste, kein neues Diagramm – aber auch keine Übersicht über das Band.</p>
+    <p class="says">Und auch diese Fassung braucht die Standort-Einwilligung und sendet
+      Probe Requests. Billiger wird nur die Zeichnung, nicht der Zugriff.</p>
+  </div>
+</div>
+
+<!-- ══════════════ A + C ══════════════ -->
+<h2>A + C – and the one hard place in it</h2>
+<p class="lede">Chosen on 2026-11-22. Both places are the window, so they share one list
+  and cost nothing between them – but the card on <i>Netzwerk</i> stands where nobody
+  has pressed anything, and a scan happens only on a press.</p>
+
+<div class="note">
+  <b>The problem the combination creates.</b> A page is opened on purpose: whoever is
+  there pressed "Jetzt suchen" a moment ago, and what stands there is as old as that
+  press. The card on <i>Netzwerk</i> is passed by. Before the first scan it has nothing
+  to say; after one, what it says ages – and "Auf diesem Kanal: 2 Netze" in tabular
+  figures ages into a lie that looks like a reading. The three cards below are the three
+  ways out; the middle one was chosen (ADR-0278).
+</div>
+
+<div class="three">
+  <div class="card">
+    <h3>1 – The card keeps the verdict, and says how old</h3>
+    <dl class="rows">
+      <dt>Kanal</dt><dd>116 · 5 GHz</dd>
+      <dt>Auf diesem Kanal</dt><dd>2 Netze</dd>
+      <dt>Am freiesten</dt><dd>149</dd>
+    </dl>
+    <p class="says">„Aus der Suche von 11:04 – vor 3 Stunden."</p>
+    <p class="says">Sagt am meisten und altert am schlechtesten: eine Zahl mit einem
+      Datum daneben wird trotzdem als Zustand gelesen. Und die Karte kann sich nicht
+      selbst auffrischen, ohne heimlich zu funken.</p>
+  </div>
+
+  <div class="card" style="border-color: var(--line-strong); border-inline-start: 3px solid var(--text-1)">
+    <h3>2 – The card keeps only the band <span class="tag">chosen</span></h3>
+    <dl class="rows">
+      <dt>Signal</dt><dd>−53 <span class="unit">dBm</span></dd>
+      <dt>Kanal</dt><dd>116 · 5 GHz</dd>
+      <dt>Standard</dt><dd>Wi-Fi 6</dd>
+    </dl>
+    <p class="says">„Das Band stammt aus der letzten Suche."</p>
+    <p class="says">Alles, was sich schnell ändert, bleibt auf der Seite. Das Band ist
+      das Einzige aus der Suche, das stillsteht, solange die Verbindung dieselbe ist –
+      und es war der Grund für die Kombination. Die Karte behält ihre drei Zeilen und
+      bekommt vier Zeichen dazu.</p>
+  </div>
+
+  <div class="card">
+    <h3>3 – The card carries the button</h3>
+    <dl class="rows">
+      <dt>Kanal</dt><dd>116 · 5 GHz</dd>
+      <dt>Auf diesem Kanal</dt><dd>2 Netze</dd>
+    </dl>
+    <div style="margin-top:10px"><button class="btn">Erneut suchen</button></div>
+    <p class="says">Immer frisch, wenn jemand drückt – aber dann gibt es zwei Knöpfe,
+      die funken, und als Nächstes will ihn die Übersicht auch. Je mehr Orte suchen
+      dürfen, desto öfter steht das Standortsymbol im Infobereich.</p>
+  </div>
+</div>
+
+<h3 style="margin-top:22px">When the band may still be shown, and when not</h3>
+<div class="two">
+  <div class="card">
+    <h3>Gesucht, und der Kanal ist noch derselbe</h3>
+    <dl class="rows">
+      <dt>Kanal</dt><dd>116 · 5 GHz</dd>
+    </dl>
+    <p class="says">Die Suche sah die eigene Verbindung auf Kanal 116 bei 5.580 MHz.
+      Windows meldet weiterhin 116 – also gilt das Band.</p>
+  </div>
+  <div class="card">
+    <h3>Der Kanal hat sich seither geändert</h3>
+    <dl class="rows">
+      <dt>Kanal</dt><dd>6</dd>
+    </dl>
+    <p class="says"><b style="color:var(--text-1)">Das Band fällt weg, nicht die
+      Zeile.</b> Die Verbindung ist auf einen anderen Kanal gewechselt; welches Band das
+      ist, weiß nur die nächste Suche. Lieber keine Angabe als eine, die stimmen könnte
+      (ADR-0157: nichts auf der Karte wird geraten).</p>
+  </div>
+</div>
+
+<div class="two" style="margin-top:12px">
+  <div class="card">
+    <h3>Who does what</h3>
+    <dl class="rows">
+      <dt>Seite <i>Funk</i></dt><dd>Bild, Tabelle, Knopf, Beurteilung</dd>
+      <dt>Karte <i>Netzwerk</i></dt><dd>Band an der Kanalzeile</dd>
+      <dt>Übersicht</dt><dd>unverändert</dd>
+      <dt>Dienst</dt><dd>unverändert</dd>
+      <dt>Sensoren</dt><dd>unverändert</dd>
+    </dl>
+    <p class="says">Die Übersicht bleibt außen vor: sie zeigt, was jeder Zyklus liefert,
+      und ein Wert, der von einem Knopfdruck abhängt, gehört dort nicht hin.</p>
+  </div>
+  <div class="card">
+    <h3>Why the side bar can carry it after all</h3>
+    <p style="margin:0; color:var(--text-2)">The group <i>Hardware</i> means "one page
+      per detected device" (<code>information-architecture.md</code>, 2), and the
+      neighbourhood is no device of this machine. <b style="color:var(--text-1)">But the
+      wireless card is.</b> The page is that card's page – what it reads, what it hears –
+      and not a page about the neighbours. That is also the honest name for it:
+      <i>Funk</i> sits where <i>Netzwerk</i> sits, one level down, for the one interface
+      that has more to say than a throughput.</p>
+  </div>
+</div>
+
+<!-- ══════════════ States ══════════════ -->
+<h2>The three states every one of them needs</h2>
+
+<div class="three">
+  <div class="card">
+    <h3>Standort aus</h3>
+    <div class="banner warn">
+      <svg class="ico" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true" style="flex:none;margin-top:1px"><path d="M8 2 15 13.5H1L8 2Z" stroke="var(--warn)" stroke-width="1.3"/><path d="M8 6.2v3.1M8 11.2h.01" stroke="var(--warn)" stroke-width="1.4" stroke-linecap="round"/></svg>
+      <span><b>Suchen nicht möglich.</b> Windows gibt die Liste der Netze nur frei, wenn
+        Programme auf den genauen Standort zugreifen dürfen – aus den Netzen in der Nähe
+        lässt sich der Ort bestimmen.</span>
+    </div>
+    <div style="margin-top:10px; display:flex; gap:8px">
+      <button class="btn">Windows-Einstellung öffnen</button>
+    </div>
+    <p class="says">Signal und Kanal stehen trotzdem – gemessen am 2026-10-16.</p>
+  </div>
+  <div class="card">
+    <h3>Noch nicht gesucht</h3>
+    <div class="banner">
+      <svg class="ico" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true" style="flex:none;margin-top:1px"><circle cx="8" cy="8" r="6.5" stroke="var(--text-3)" stroke-width="1.3"/><path d="M8 4.5V8l2.5 1.5" stroke="var(--text-3)" stroke-width="1.3" stroke-linecap="round"/></svg>
+      <span><b>Keine Liste.</b> HardwareCockpit sucht nicht von selbst: eine Suche bremst die
+        Verbindung, die sie messen soll.</span>
+    </div>
+    <div style="margin-top:10px"><button class="btn primary">Jetzt suchen</button></div>
+    <p class="says">Der leere Zustand ist hier der Normalfall beim Öffnen – nicht ein Fehler.</p>
+  </div>
+  <div class="card">
+    <h3>Wird gesucht</h3>
+    <div class="banner">
+      <svg class="ico" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true" style="flex:none;margin-top:1px"><circle cx="8" cy="8" r="6.5" stroke="var(--text-3)" stroke-width="1.3" stroke-dasharray="4 3"/></svg>
+      <span><b>Suche läuft</b> – bis zu vier Sekunden. Die Verbindung ist in dieser Zeit
+        langsamer.</span>
+    </div>
+    <p class="says">Vier Sekunden sind die Frist, die ein Treiber nach Microsofts
+      Logo-Anforderung einhalten muss; danach gilt die Suche als fehlgeschlagen und sagt
+      das.</p>
+  </div>
+</div>
+
+<div class="note" style="margin-top:22px">
+  <b>What is drawn in no variant.</b> No BSSID in the log, in an event, in a report or in
+  the diagnostic bundle – only on this machine's screen. A list of the neighbourhood is a
+  fingerprint of where the machine stands, and <code>02-architecture/data-model.md</code>
+  refuses even the machine's own MAC address. ADR-0133 settles that; none of these
+  variants changes it.
+</div>
+
+<script>
+// Band tabs of variant A. No dependency, no network, nothing animated.
+document.querySelectorAll('[data-band]').forEach(function (tab) {
+  tab.addEventListener('click', function () {
+    document.querySelectorAll('[data-band]').forEach(function (other) {
+      other.setAttribute('aria-pressed', String(other === tab));
+    });
+    // setAttribute, not the `hidden` property: that one is defined on
+    // HTMLElement and is not reflected by an SVG element, so assigning it
+    // would flip a plain JavaScript field and leave the picture as it was.
+    ['b24', 'b5', 'b6'].forEach(function (id) {
+      var plot = document.getElementById(id);
+      if (id === tab.dataset.band) { plot.removeAttribute('hidden'); }
+      else { plot.setAttribute('hidden', ''); }
+    });
+  });
+});
+</script>
+</body>
+</html>

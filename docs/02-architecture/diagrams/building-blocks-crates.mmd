@@ -1,0 +1,30 @@
+%% Crates and allowed dependencies – embedded in components.md
+flowchart TB
+    subgraph bins["Binaries – Windows, without unsafe"]
+        daemon["hwcockpitd<br/>service"]
+        cli["hwcockpit<br/>CLI"]
+        ui["hwcockpit-ui<br/>window and tray, egui"]
+    end
+    subgraph neutral["Platform-neutral – forbid(unsafe_code)"]
+        engine["hwcockpit-engine<br/>sensors, curves, control"]
+        ipc["hwcockpit-ipc<br/>protocol, codec"]
+        config["hwcockpit-config<br/>model, schema, migration"]
+    end
+    subgraph windows["Windows – unsafe with SAFETY comment"]
+        hw["hwcockpit-hw<br/>hardware access"]
+        platform["hwcockpit-platform<br/>service, pipe ACL, token, power"]
+    end
+
+    daemon --> engine
+    daemon --> ipc
+    daemon --> config
+    daemon --> hw
+    daemon --> platform
+    cli --> ipc
+    cli --> config
+    cli --> platform
+    ui --> ipc
+    ui --> config
+    ui --> platform
+    engine --> config
+    ipc --> config

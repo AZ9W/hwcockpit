@@ -1,0 +1,162 @@
+<!doctype html>
+<html lang="de" data-theme="light">
+<head>
+<meta charset="utf-8">
+<title>HardwareCockpit – The key palette, measured</title>
+<style>
+:root, :root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F4F6F8; --surface-1: #FFFFFF; --surface-2: #FFFFFF; --surface-3: #EEF1F5;
+  --line: #DDE3EA; --line-strong: #C6D0DA;
+  --text-1: #12181F; --text-2: #4A5764; --text-3: #65717E;
+  --accent: #0A7688; --ok: #157A4E; --warn: #8A5B00; --crit: #B3242C;
+  --sunken: #EEF1F5; --panel: #FFFFFF;
+  --a1:#345C8A; --a2:#5A3894; --a3:#913791; --a4:#943860; --a5:#AB6141; --a6:#948057; --a7:#389469; --a8:#244F5E;
+  --b1:#2E5078; --b2:#353594; --b3:#663D9C; --b4:#9327A3; --b5:#82316A; --b6:#6B293A;
+  --series1:#2F9FB8; --series2:#BD831F; --series3:#9270D4; --series4:#AC4E87;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0D1014; --surface-1: #14181E; --surface-2: #14181E; --surface-3: #090B0E;
+  --line: #232B36; --line-strong: #2E3846;
+  --text-1: #E6EDF3; --text-2: #97A4B4; --text-3: #7B8A9E;
+  --accent: #56B6C2; --ok: #64B97F; --warn: #D9A441; --crit: #E2686B;
+  --sunken: #090B0E; --panel: #14181E;
+  --a1:#4B8AD1; --a2:#8450DE; --a3:#D158D1; --a4:#D6518B; --a5:#D48A6A; --a6:#F0C165; --a7:#5BD99E; --a8:#65CBF0;
+  --b1:#347DD1; --b2:#5B5BF0; --b3:#8E40F5; --b4:#CF5CE0; --b5:#D979BC; --b6:#D62051;
+}
+* { box-sizing: border-box; }
+body { margin: 0 auto; padding: 28px 24px 60px; max-width: 1000px; background: var(--bg); color: var(--text-1);
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; font-size: 13px; line-height: 1.5; }
+h1 { font-size: 20px; margin: 0 0 4px; font-weight: 600; }
+h2 { font-size: 15px; margin: 28px 0 8px; font-weight: 600; }
+p.lede { color: var(--text-3); margin: 0 0 16px; }
+.minor { appearance: none; cursor: pointer; font: inherit; font-size: 12px; padding: 2px 8px;
+  border: 1px solid var(--line-strong); border-radius: 5px; background: var(--surface-3); color: var(--text-2); }
+.themeswitch { position: fixed; inset-block-start: 12px; inset-inline-end: 12px; display: flex; gap: 4px; }
+.on { border: 1px solid var(--line); border-radius: 8px; padding: 12px 14px; margin-bottom: 10px; }
+.on.panel { background: var(--panel); }
+.on.sunken { background: var(--sunken); }
+.k { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); margin-bottom: 8px; }
+.strip { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-end; }
+.chip { display: grid; gap: 4px; justify-items: center; }
+.chip .dot { width: 46px; height: 26px; border-radius: 4px; }
+.chip .line { width: 46px; height: 0; border-top-width: 2px; border-top-style: solid; }
+.chip code { font-family: "Cascadia Mono", Consolas, ui-monospace, monospace; font-size: 10px; color: var(--text-3); }
+.res { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 6px; }
+.res span { display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; color: var(--text-2); }
+.res i { width: 14px; height: 14px; border-radius: 3px; display: block; }
+table { border-collapse: collapse; font-size: 12.5px; margin-top: 6px; }
+td, th { padding: 4px 10px 4px 0; text-align: start; }
+th { font-size: 10px; letter-spacing: .07em; text-transform: uppercase; color: var(--text-3); font-weight: 500; }
+td.num { font-family: "Cascadia Mono", Consolas, ui-monospace, monospace; }
+.note { border: 1px solid var(--line-strong); border-inline-start: 3px solid var(--accent); background: var(--surface-2);
+  border-radius: 8px; padding: 12px 14px; color: var(--text-2); }
+.note b { color: var(--text-1); }
+</style>
+</head>
+<body>
+<div class="themeswitch">
+  <button class="minor" onclick="document.documentElement.dataset.theme='light'">Light</button>
+  <button class="minor" onclick="document.documentElement.dataset.theme='dark'">Dark</button>
+</div>
+
+<h1>The key palette, measured</h1>
+<p class="lede">ADR-0281 asks for hues that key a row to its shape and mean nothing. Here are the two sets the
+  measurement allows, on the grounds they are drawn on. Switch the theme, top right: each set has its own
+  colours per theme, as every token of this window but the four series has.</p>
+
+<h2>A · eight hues, kept 8 units from every reserved colour</h2>
+<div class="on panel">
+  <div class="k">on the card (panel)</div>
+  <div class="strip">
+    <div class="chip"><span class="dot" style="background:var(--a1)"></span><code>1</code></div>
+    <div class="chip"><span class="dot" style="background:var(--a2)"></span><code>2</code></div>
+    <div class="chip"><span class="dot" style="background:var(--a3)"></span><code>3</code></div>
+    <div class="chip"><span class="dot" style="background:var(--a4)"></span><code>4</code></div>
+    <div class="chip"><span class="dot" style="background:var(--a5)"></span><code>5</code></div>
+    <div class="chip"><span class="dot" style="background:var(--a6)"></span><code>6</code></div>
+    <div class="chip"><span class="dot" style="background:var(--a7)"></span><code>7</code></div>
+    <div class="chip"><span class="dot" style="background:var(--a8)"></span><code>8</code></div>
+  </div>
+</div>
+<div class="on sunken">
+  <div class="k">on the plot's ground (sunken), as lines</div>
+  <div class="strip">
+    <div class="chip"><span class="line" style="border-color:var(--a1)"></span><code>1</code></div>
+    <div class="chip"><span class="line" style="border-color:var(--a2)"></span><code>2</code></div>
+    <div class="chip"><span class="line" style="border-color:var(--a3)"></span><code>3</code></div>
+    <div class="chip"><span class="line" style="border-color:var(--a4)"></span><code>4</code></div>
+    <div class="chip"><span class="line" style="border-color:var(--a5)"></span><code>5</code></div>
+    <div class="chip"><span class="line" style="border-color:var(--a6)"></span><code>6</code></div>
+    <div class="chip"><span class="line" style="border-color:var(--a7)"></span><code>7</code></div>
+    <div class="chip"><span class="line" style="border-color:var(--a8)"></span><code>8</code></div>
+  </div>
+</div>
+<table>
+  <tr><th>Was</th><th>Wert</th></tr>
+  <tr><td>schlechtester Grund</td><td class="num">3,11:1 (hell) · 3,11:1 (dunkel) – die Schwelle ist 3:1</td></tr>
+  <tr><td>Abstand zu den reservierten Farben</td><td class="num">mindestens 8,0 Oklab-Einheiten</td></tr>
+  <tr><td>Abstand untereinander</td><td class="num">mindestens 8,0</td></tr>
+  <tr><td>die beiden Engstellen</td><td class="num">Ton 7 zu „good" 8,6 · Ton 6 zu „warn" 8,1</td></tr>
+</table>
+
+<h2>B · six hues, kept 11 units away</h2>
+<div class="on panel">
+  <div class="k">on the card (panel)</div>
+  <div class="strip">
+    <div class="chip"><span class="dot" style="background:var(--b1)"></span><code>1</code></div>
+    <div class="chip"><span class="dot" style="background:var(--b2)"></span><code>2</code></div>
+    <div class="chip"><span class="dot" style="background:var(--b3)"></span><code>3</code></div>
+    <div class="chip"><span class="dot" style="background:var(--b4)"></span><code>4</code></div>
+    <div class="chip"><span class="dot" style="background:var(--b5)"></span><code>5</code></div>
+    <div class="chip"><span class="dot" style="background:var(--b6)"></span><code>6</code></div>
+  </div>
+</div>
+<div class="on sunken">
+  <div class="k">on the plot's ground (sunken), as lines</div>
+  <div class="strip">
+    <div class="chip"><span class="line" style="border-color:var(--b1)"></span><code>1</code></div>
+    <div class="chip"><span class="line" style="border-color:var(--b2)"></span><code>2</code></div>
+    <div class="chip"><span class="line" style="border-color:var(--b3)"></span><code>3</code></div>
+    <div class="chip"><span class="line" style="border-color:var(--b4)"></span><code>4</code></div>
+    <div class="chip"><span class="line" style="border-color:var(--b5)"></span><code>5</code></div>
+    <div class="chip"><span class="line" style="border-color:var(--b6)"></span><code>6</code></div>
+  </div>
+</div>
+<table>
+  <tr><th>Was</th><th>Wert</th></tr>
+  <tr><td>schlechtester Grund</td><td class="num">3,11:1 – dieselbe Schwelle</td></tr>
+  <tr><td>Abstand zu den reservierten Farben</td><td class="num">mindestens 11,1</td></tr>
+  <tr><td>Abstand untereinander</td><td class="num">mindestens 9,0</td></tr>
+  <tr><td>was es kostet</td><td class="num">nur Blau bis Rosa – kein Grün, kein Orange, kein Türkis</td></tr>
+</table>
+
+<h2>What they must stay away from</h2>
+<div class="on panel">
+  <div class="res">
+    <span><i style="background:var(--accent)"></i>accent</span>
+    <span><i style="background:var(--ok)"></i>good</span>
+    <span><i style="background:var(--warn)"></i>warn</span>
+    <span><i style="background:var(--crit)"></i>bad</span>
+    <span><i style="background:var(--series1)"></i>Reihe 1</span>
+    <span><i style="background:var(--series2)"></i>Reihe 2</span>
+    <span><i style="background:var(--series3)"></i>Reihe 3</span>
+    <span><i style="background:var(--series4)"></i>Reihe 4</span>
+  </div>
+</div>
+
+<div class="note" style="margin-top:20px">
+  <b>Why there are two sets at all.</b> A key has to read on white and on near-black. The four series manage
+  it with one set because four mid-tone colours fit the narrow band where both hold; eight do not - the
+  search found three. Every other colour of this window already has a value per theme, so the keys take one
+  too, at the same hues, so that the palette is recognisably the same in both.
+  <br><br>
+  <b>And what the choice really is:</b> A can draw a colour circle and comes within 8 units of "good" and
+  "warn" doing it. B cannot be mistaken for a state and cannot do green, orange or teal. The keys are drawn
+  only inside the spectrum and as a swatch in the Wifi table, never where a state is meant - but 8 units is
+  close enough to see.
+</div>
+
+</body>
+</html>

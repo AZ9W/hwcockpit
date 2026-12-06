@@ -1,0 +1,27 @@
+[package]
+name = "hwcockpit"
+version = "0.1.0"
+description = "HardwareCockpit command line"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+hwcockpit-config = { path = "../hwcockpit-config" }
+hwcockpit-ipc = { path = "../hwcockpit-ipc", features = ["internal"] }
+hwcockpit-platform = { path = "../hwcockpit-platform" }
+serde_json = { workspace = true }
+# The digest of the PawnIO setup, compared before `driver install` starts it
+# (`src/driver.rs`).
+sha2 = { workspace = true }
+thiserror = { workspace = true }
+# The command line's own log, `cli.<date>.log` (`hwcockpit_platform::userlog`).
+tracing = { workspace = true }
+
+[dev-dependencies]
+# A failed command's line, caught in a test's own subscriber (`src/main.rs`).
+tracing-subscriber = { workspace = true }
+
+[lints]
+workspace = true

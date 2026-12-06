@@ -1,0 +1,73 @@
+# What `cargo about` may find, and for which machine.
+#
+# The generated result is `docs/08-legal/third-party.md`, written by
+# `scripts/generate-notices.ps1`. It is never edited by hand (AGENTS.md).
+#
+# `THIRD-PARTY-NOTICES` names what HardwareCockpit ships and what it borrows code
+# from, one entry at a time and written by a person. This file covers the other
+# half: every crate that ends up linked into the programs, which is far too
+# many to keep by hand and changes with every dependency bump.
+
+# The licence policy, in one place. Two checks read it: `cargo deny` at build
+# time from its own copy in `deny.toml`, and `cargo about` when the notices are
+# generated.
+#
+# Anything not named here is refused rather than quietly accepted. GPL is absent
+# on purpose (AGENTS.md rule 6). MPL-2.0 is here for the files ported from
+# LibreHardwareMonitor and DiskInfoToolkit, and since ADR-0010 also for HardwareCockpit
+# itself.
+#
+# **The order is a rank, not decoration.** For a crate offering a choice,
+# `cargo about` takes the first entry of this list that the crate offers.
+# Verified on 2026-09-28: `adler2` is `0BSD OR MIT OR Apache-2.0` and lands
+# under 0BSD where that is the first line here, under Apache-2.0 where 0BSD sits
+# at the end. So the 166 crates resolving to Apache-2.0 today are not a fact
+# about those crates - they follow from "Apache-2.0" sorting near the top.
+#
+# Alphabetical order happens to be the order wanted, which is why it can stay:
+#
+#   0BSD first    - it asks for nothing at all, not even attribution.
+#   Apache-2.0    - takes the mass of `MIT OR Apache-2.0` crates. One copy of
+#                   its text covers many of them, where MIT would need every
+#                   copyright line separately and make the document several
+#                   times longer for no gain. It also carries a patent grant.
+#
+# Anyone reordering this list changes which licence HardwareCockpit operates under for
+# a few hundred crates. That is a decision, and it belongs in a commit message.
+#
+# `deny.toml` is one entry shorter. 0BSD reaches HardwareCockpit through adler2's
+# choice; a crate that offered *only* 0BSD would be stopped by `cargo deny`,
+# which is the safe direction for the two lists to differ in.
+accepted = [
+    "0BSD",
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BSL-1.0",
+    "CC0-1.0",
+    "ISC",
+    "MIT",
+    "MIT-0",
+    "MPL-2.0",
+    "Unicode-3.0",
+    "Zlib",
+]
+
+# Windows only (ADR-0002). Without this the list would carry crates for
+# platforms this program never runs on - a Linux-only dependency of a
+# dependency is not something HardwareCockpit distributes, and naming it would make
+# the document longer and less true at once.
+targets = ["x86_64-pc-windows-msvc"]
+
+# Neither kind is linked into what anybody receives: a build script runs on the
+# machine that compiles, a test dependency never leaves it. A notice that named
+# them would claim HardwareCockpit distributes code it does not.
+ignore-build-dependencies = true
+ignore-dev-dependencies = true
+
+# HardwareCockpit's own crates. They are MPL-2.0 since ADR-0010 and `publish = false`,
+# and `LICENSE` in the root says so for all of them - repeating each one here
+# would be the program citing itself as a third party.
+[private]
+ignore = true

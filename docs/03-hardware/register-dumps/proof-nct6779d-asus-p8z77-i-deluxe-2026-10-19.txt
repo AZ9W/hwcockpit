@@ -1,0 +1,26 @@
+# Proof run Nuvoton NCT6779D (ADR-0173, S4)
+#
+# Chip:     Nuvoton NCT6779D, lpc/nct6779d
+#           written on: proven
+# Board:    ASUSTeK COMPUTER INC. P8Z77-I DELUXE
+# Output:   lpc/nct6779d/control/1
+# Measured: lpc/nct6779d/fan/1
+# Run:      2026-10-19 (UTC), hwcockpitd 0.1.0
+
+## 1 - watched while the board regulates it
+speed:  1204 rpm, wobbling by 12
+
+## 2 - taken over and driven
+duty:   100 %
+kind:   superio-nct-v1
+saved:  0x0202 = 0x40
+saved:  0x0209 = 0x62
+speed:  2457 rpm
+
+## 3 - handed back
+check:  every byte the hand-back puts back is in its register again
+
+## 4 - the board regulates it again
+speed:  1271 rpm
+
+result: PASSED

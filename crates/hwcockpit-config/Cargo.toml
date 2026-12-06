@@ -1,0 +1,30 @@
+[package]
+name = "hwcockpit-config"
+version = "0.1.0"
+description = "Configuration model, versioning and migration"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+# Optional: only the test that writes `config.schema.json` needs the derive
+# (ADR-0008, `src/schema.rs`), and a build of the service has no use for it.
+schemars = { workspace = true, optional = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+
+[features]
+# The configuration's JSON schema, derived from these types (ADR-0008),
+# written to `config.schema.json` by a test that `scripts/test.ps1` runs
+# with this feature.
+schema = ["dep:schemars"]
+
+[dev-dependencies]
+# The same inputs as the fuzz targets in `fuzz/`, but on the pinned toolchain
+# (`docs/06-quality/fuzzing.md`).
+proptest = { workspace = true }
+
+[lints]
+workspace = true

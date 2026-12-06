@@ -1,0 +1,245 @@
+[workspace]
+resolver = "3"
+members = ["crates/*"]
+# `fuzz` needs nightly and a sanitizer; as a member it would make every stable
+# build of the workspace fail (`docs/06-quality/fuzzing.md`).
+exclude = ["fuzz"]
+
+[workspace.package]
+edition = "2024"
+rust-version = "1.99"
+# MPL-2.0 throughout (ADR-0010, decided 2026-09-28). One licence for the whole
+# repository: `hwcockpit-hw` already consists largely of files ported from
+# LibreHardwareMonitor and DiskInfoToolkit that stay MPL-2.0 anyway, and a
+# second licence beside them would be a distinction every contributor has to
+# keep straight for no gain. File-level copyleft: whoever changes a HardwareCockpit
+# file keeps that file open, whoever only builds on the crates may keep their
+# own work closed.
+license = "MPL-2.0"
+# Still false. Deciding the licence was not deciding to publish to crates.io -
+# that is its own step, and this keeps it from happening by accident.
+publish = false
+
+[workspace.dependencies]
+# One place for all versions. Member crates write `serde = { workspace = true }`.
+anyhow = "1"
+# Property-based tests for the engine (`test-strategy.md`). A dev-dependency
+# only: it brings along a set of tools that have no business in a service.
+# MIT OR Apache-2.0.
+proptest = "1"
+# Benchmarks of the planner, the regulator and the decoding of a chip's
+# registers (the choice of 2026-10-04). A dev-dependency only.
+# MIT OR Apache-2.0.
+criterion = "0.8"
+# Snapshot tests: what a register dump decodes to, held whole in a file beside
+# the test (`test-strategy.md`). A dev-dependency only. Apache-2.0.
+insta = "1"
+schemars = "1"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+thiserror = "2"
+tracing = "0.1"
+tracing-appender = "0.2"
+tracing-subscriber = { version = "0.3", features = ["env-filter"] }
+windows = "0.62"
+# The crate `windows` is built on, named directly only where `windows`'
+# `implement` macro builds a COM class (`hwcockpit-platform`, ADR-0245): the
+# code it writes names `windows_core`. The version `windows` 0.62 brings.
+windows-core = "0.62"
+
+[workspace.lints.rust]
+missing_docs = "warn"
+unreachable_pub = "warn"
+# Edition 2024 already warns; deny makes an unsafe operation inside an `unsafe
+# fn` without its own block a build failure.
+unsafe_op_in_unsafe_fn = "deny"
+# A public type without Debug cannot be logged or asserted on (C-DEBUG).
+missing_debug_implementations = "warn"
+# `let_underscore_drop` is deliberately absent: its 110 hits on 2026-10-04 are
+# results of clean-up calls discarded on purpose (`CloseHandle` and the like),
+# and the case it is meant to catch - a lock guard dropped on the spot - is
+# `clippy::let_underscore_lock`, which clippy denies by default.
+
+# The five below since 2026-11-15. A public type in a private module that no
+# path names reaches its user without a name to write; set in hwcockpit-ipc
+# alone before.
+unnameable_types = "warn"
+# `std::mem::take` where `mem` is already in scope: a path longer than it needs
+# to be is one more thing a reader checks for a meaning it does not have.
+unused_qualifications = "warn"
+# A lifetime declared and never used says that two borrows are tied when
+# nothing ties them.
+unused_lifetimes = "warn"
+# `let x = f();` where `f` returns `()`: a value that is not one, usually a
+# function that was meant to return something.
+unit_bindings = "warn"
+# Identifiers are English and ASCII (AGENTS.md, section Language); a letter
+# that only looks like its ASCII neighbour makes a name nobody can type.
+non_ascii_idents = "deny"
+
+[workspace.lints.rustdoc]
+# What rustdoc warns of anyway, made a failure wherever the documentation is
+# built and not only where `-D warnings` is passed: a link that leads nowhere, a
+# public page linking to a private item its reader cannot open, and a code block
+# whose attribute rustdoc does not know - so it is neither run nor skipped as
+# the writer meant.
+broken_intra_doc_links = "deny"
+private_intra_doc_links = "deny"
+invalid_codeblock_attributes = "deny"
+# A bare address is printed as text, not as a link.
+bare_urls = "warn"
+
+[workspace.lints.clippy]
+all = { level = "warn", priority = -1 }
+pedantic = { level = "warn", priority = -1 }
+
+# --- unsafe (AGENTS.md, rule 3; ADR-0012) -----------------------------------
+undocumented_unsafe_blocks = "deny"
+# One operation per block, so that every SAFETY comment speaks for exactly what
+# it covers.
+multiple_unsafe_ops_per_block = "deny"
+missing_safety_doc = "deny"
+mem_forget = "deny"
+# The other way round: a SAFETY comment on code that is not unsafe, or a
+# `# Safety` section on a function that is not, reads as a warning that is
+# not there - and is what is left behind when a block stops being unsafe.
+unnecessary_safety_comment = "warn"
+unnecessary_safety_doc = "warn"
+# `f as usize` where `f() as usize` was meant: a function cast to a number
+# is its address, seldom what was written for. A cast that means the
+# address goes through a pointer first.
+fn_to_numeric_cast_any = "deny"
+
+# --- panics in the service path (AGENTS.md, rule 5) -------------------------
+# Allowed in tests by `clippy.toml`.
+unwrap_used = "deny"
+expect_used = "deny"
+panic = "deny"
+todo = "deny"
+unimplemented = "deny"
+dbg_macro = "deny"
+# Slicing a str at a byte index panics off a char boundary.
+string_slice = "warn"
+# `unreachable!` is a panic under another name, and `clippy.toml` lets only
+# `panic!` through in tests. Where a case truly cannot occur, the code is
+# written so that it need not be named.
+unreachable = "warn"
+# Ending the process skips every destructor and every clean stop after it;
+# the few deliberate exits say why with #[expect] (ADR-0052, ADR-0248).
+exit = "warn"
+
+# --- output -----------------------------------------------------------------
+# Only the command line and the installer talk to a console, with #[expect].
+print_stdout = "warn"
+print_stderr = "warn"
+
+# --- what an error or a number loses ----------------------------------------
+# `.map_err(|_| ...)` throws away the cause a log or a bug report would have
+# named; where it truly says nothing, #[expect] says why.
+map_err_ignore = "warn"
+# `.ok()` on a result that is then dropped: an error ignored in a way that
+# looks like a value being kept. `let _ =` says it openly.
+unused_result_ok = "warn"
+# `==` against a named float constant, whose value is rounded like any other.
+float_cmp_const = "warn"
+# A whole number in a float literal with more digits than the type keeps:
+# it may not be the number compiled, and a reader cannot tell.
+lossy_float_literal = "warn"
+# `tests_outside_test_module` is deliberately absent: its 25 hits on 2026-11-15
+# were all tests that are only ever built as tests - in the integration tests
+# under `tests/`, whose files it does not recognise as test modules, 17 of
+# them inside a proptest macro. The case it is meant to catch, a `#[test]`
+# that drags helpers into the shipped build, was not among them.
+
+# --- lint hygiene -----------------------------------------------------------
+# #[expect(..., reason = "...")] instead of #[allow]: an expectation that no
+# longer fires is reported, an allow lingers.
+allow_attributes = "deny"
+allow_attributes_without_reason = "deny"
+
+# --- kept as they were ------------------------------------------------------
+module_name_repetitions = "allow"
+must_use_candidate = "allow"
+# Allowed for the workspace, where most fallible functions are the service's
+# own plumbing; on in hwcockpit-ipc, hwcockpit-config and hwcockpit-engine.
+missing_errors_doc = "allow"
+# Product and chip names such as HardwareCockpit or NCT6798D are prose, not code, and
+# do not belong in backticks.
+doc_markdown = "allow"
+
+# --- one module style (ADR-0152) --------------------------------------------
+# A module with submodules is a file beside its folder (`cpu.rs` with `cpu/`),
+# never a `mod.rs` inside it: one style in every crate, and no editor full of
+# tabs that are all called `mod.rs`.
+mod_module_files = "warn"
+
+# unsafe_code is deliberately absent here: `forbid` could no longer be lifted in
+# hwcockpit-hw and hwcockpit-platform. The other crates set it in their own root
+# (ADR-0012).
+
+[profile.release]
+lto = "thin"
+codegen-units = 1
+# Unwinding, and it is a safety decision rather than a taste (ADR-0052). With
+# `abort` a panic in the control loop ends the process on the spot, and the loop
+# is the thread that holds the hardware lock - so the hook cannot hand anything
+# back, and there is no unwinding for the watchdog to act after either. The fans
+# then stay on their last duty until the service control manager has restarted
+# the service, driver and detection included, and that last duty may be a
+# standstill. Unwinding buys back both of those layers and costs a little size
+# in unwinding tables.
+#
+# `hwcockpitd` refuses to build without it; see the bolt at the top of its
+# `main.rs`.
+panic = "unwind"
+debug = "line-tables-only" # keeps backtraces usable; archive the PDB per release
+
+# A wrapped integer in the regulation, the register decoding or the service is
+# an arbitrary duty or reading; a panic is a restart with the fans handed back
+# to the firmware first (ADR-0052). So these three trip on an overflow in the
+# shipped build as well (ADR-0088). Every arithmetic site that clippy's
+# `arithmetic_side_effects` names in them was read before this was switched on
+# (2026-10-04). Measured with `cargo bench`: one regulation pass over eight
+# outputs 0.96 -> 1.30 us, the planner 2.94 -> 3.12 us, decoding an NCT6779D
+# 0.95 -> 0.99 us - per one-second cycle. The UI's and the CLI's own crates keep
+# the default: they have no safe state to fall into.
+[profile.release.package.hwcockpit-engine]
+overflow-checks = true
+
+[profile.release.package.hwcockpit-hw]
+overflow-checks = true
+
+[profile.release.package.hwcockpitd]
+overflow-checks = true
+
+# The buffer lengths and offsets the service's Windows calls are made with: a
+# wrapped length there is a call over the wrong bytes, and a panic is the safe
+# way to be wrong. Nothing in it runs per cycle in a way the checks could be
+# measured against.
+[profile.release.package.hwcockpit-platform]
+overflow-checks = true
+
+# The two crates that read what the service is handed from outside: the framing
+# and the messages a client sends over the pipe, and the configuration a client
+# stores or the file holds, with its check. Both run in the service, and a
+# wrapped length or count there is a decision made on the wrong number; a panic
+# is the safe way to be wrong, as for the crates above (decided on 2026-11-14,
+# as ADR-0088 for the others). Every arithmetic site that clippy's
+# `arithmetic_side_effects` names in them - fifteen - was read on 2026-11-14,
+# and none is reached by a number from outside. The window and the command line
+# link both as well, and trip there too.
+[profile.release.package.hwcockpit-ipc]
+overflow-checks = true
+
+[profile.release.package.hwcockpit-config]
+overflow-checks = true
+
+[profile.dev]
+# Lines, not variables: a backtrace still names file and line, a debugger
+# no longer shows locals. Full debug information made every test binary of
+# the workspace large, and `target` grew past 300 GB in seven weeks.
+debug = "line-tables-only"
+
+[profile.dev.package."*"]
+opt-level = 2

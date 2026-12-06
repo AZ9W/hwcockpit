@@ -1,0 +1,26 @@
+%% Deployment: processes, sessions, files – embedded in overview.md, section 7
+flowchart TB
+    subgraph user["User session – unprivileged"]
+        ui["hwcockpit-ui.exe<br/>egui window, tray"]
+        cli["hwcockpit-cli.exe<br/>CLI"]
+        ext["Third-party software<br/>API client"]
+    end
+    subgraph s0["Session 0 – LocalSystem, reduced privileges, no network"]
+        daemon["hwcockpitd.exe<br/>control loop, watchdog, IPC server"]
+    end
+    subgraph kernel["Kernel"]
+        pawnio["PawnIO driver"]
+        gpudrv["GPU driver"]
+    end
+    subgraph files["File system"]
+        pd["%ProgramData%\HardwareCockpit<br/>config.json, backups, state, logs, sensors"]
+        ad["%AppData%\HardwareCockpit<br/>ui.json"]
+    end
+
+    ui -->|"Named pipe"| daemon
+    cli -->|"Named pipe"| daemon
+    ext -->|"Named pipe"| daemon
+    daemon -->|"PawnIOLib, ioctl"| pawnio
+    daemon -->|"NVAPI, NVML, ADLX"| gpudrv
+    daemon --> pd
+    ui --> ad

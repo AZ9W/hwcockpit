@@ -1,0 +1,791 @@
+<!doctype html>
+<html lang="de" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HardwareCockpit – Sensors</title>
+<!-- Status: Draft | Updated: 2026-09-20
+     Screen "Sensoren" ("Sensors") (direction A "Leitstand" ("Control room"), expert view).
+     Style contract: STYLE.md · components from curve-editor.html and dashboard-a-control-room.html.
+     One file, no external files, no network access. -->
+<style>
+/* ── Tokens (copy of tokens.css) ────────────────────────────────────── */
+:root, :root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0B0E13; --surface-1: #0F1319; --surface-2: #151A21; --surface-3: #1B212A;
+  --line: #232B36; --line-strong: #2E3846;
+  --text-1: #E6EDF3; --text-2: #97A4B4; --text-3: #7B8A9E;
+  --accent: #22C9E0; --accent-dim: #103A44; --accent-text: #CFF7FD;
+  --ok: #3ECF8E; --warn: #E8A33D; --crit: #F2555A; --idle: #6B7A8C;
+  --ok-bg: #10281F; --warn-bg: #2A2013; --crit-bg: #2A1417;
+  --s-cpu: #3987e5; --s-gpu: #d95926; --s-cool: #199e70; --s-disk: #c98500; --s-ram: #d55181;
+  --grid: #1B222C; --grid-strong: #28323E; --hatch: #253040;
+  --shadow: 0 1px 2px rgba(0,0,0,.5), 0 18px 40px -22px rgba(0,0,0,.9);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F4F6F8; --surface-1: #FFFFFF; --surface-2: #FFFFFF; --surface-3: #EEF1F5;
+  --line: #DDE3EA; --line-strong: #C6D0DA;
+  --text-1: #12181F; --text-2: #4A5764; --text-3: #65717E;
+  --accent: #0A7688; --accent-dim: #D7F2F7; --accent-text: #05505E;
+  --ok: #157A4E; --warn: #8A5B00; --crit: #B3242C; --idle: #7E8C9B;
+  --ok-bg: #E4F5EC; --warn-bg: #FBF0DC; --crit-bg: #FBE7E8;
+  --s-cpu: #2a78d6; --s-gpu: #eb6834; --s-cool: #1baf7a; --s-disk: #eda100; --s-ram: #e87ba4;
+  --grid: #E7ECF1; --grid-strong: #D3DBE4; --hatch: #DCE3EB;
+  --shadow: 0 1px 2px rgba(16,24,32,.08), 0 14px 32px -20px rgba(16,24,32,.35);
+}
+:root {
+  --font-ui: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px;
+  --r-sm: 4px; --r-md: 6px; --r-lg: 10px; --r-pill: 999px;
+  --dur: 240ms;
+}
+@media (prefers-reduced-motion: reduce) { :root { --dur: 1ms; } }
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--text-1);
+  font-family: var(--font-ui); font-size: 13px; line-height: 1.45;
+  -webkit-font-smoothing: antialiased; overflow: hidden;
+}
+/* Important: [hidden] must beat display:flex/grid. */
+[hidden] { display: none !important; }
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; letter-spacing: -0.01em; }
+.unit { color: var(--text-3); font-size: .78em; margin-inline-start: 2px; font-family: var(--font-ui); }
+.lbl, .k { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--r-sm); }
+button { font: inherit; }
+mark { background: var(--accent-dim); color: var(--accent-text); border-radius: 2px; padding: 0 1px; }
+
+/* ── Title bar ──────────────────────────────────────────────────────── */
+.titlebar {
+  height: 40px; display: flex; align-items: center; gap: var(--sp-3);
+  padding-inline-start: var(--sp-4); background: var(--surface-1);
+  border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.titlebar .sep { width: 1px; height: 16px; background: var(--line-strong); }
+.tb-state { display: flex; align-items: center; gap: var(--sp-4); color: var(--text-2); font-size: 12px; }
+.caption { margin-inline-start: auto; display: flex; height: 100%; }
+.caption button { width: 46px; border: 0; background: none; color: var(--text-2); cursor: pointer; display: grid; place-items: center; }
+.caption button:hover { background: var(--surface-3); color: var(--text-1); }
+.caption button.close:hover { background: #C42B1C; color: #fff; }
+.chip { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.dot.ok { background: var(--ok); } .dot.warn { background: var(--warn); }
+.dot.crit { background: var(--crit); } .dot.idle { background: var(--idle); }
+
+/* ── Frame layout: navigation | tree | table | detail ───────────────── */
+.shell { display: grid; grid-template-columns: 208px 244px minmax(0,1fr) 322px; height: calc(100% - 40px); }
+@media (max-width: 1400px) { .shell { grid-template-columns: 56px 232px minmax(0,1fr) 310px; } .nav-label, .nav-section { display: none; } .nav-badge { display: none; } }
+@media (max-width: 1180px) { .shell { grid-template-columns: 56px 216px minmax(0,1fr); } aside.detail { display: none; } }
+
+nav { background: var(--surface-1); border-inline-end: 1px solid var(--line); padding: var(--sp-3) var(--sp-2); display: flex; flex-direction: column; gap: 2px; overflow: auto; }
+.nav-section { padding: var(--sp-4) var(--sp-3) var(--sp-1); }
+.nav-item {
+  display: flex; align-items: center; gap: 10px; padding: 7px var(--sp-3);
+  border-radius: var(--r-md); color: var(--text-2); cursor: pointer; border: 0; background: none;
+  font: inherit; width: 100%; text-align: start; position: relative;
+}
+.nav-item:hover { background: var(--surface-2); color: var(--text-1); }
+.nav-item[aria-current="page"] { background: var(--accent-dim); color: var(--text-1); }
+.nav-item[aria-current="page"]::before { content: ""; position: absolute; inset-inline-start: 0; top: 8px; bottom: 8px; width: 2px; background: var(--accent); border-radius: 2px; }
+.nav-item svg { flex: none; opacity: .9; }
+.nav-badge { margin-inline-start: auto; font-size: 10px; color: var(--text-3); }
+
+/* ── Tree ───────────────────────────────────────────────────────────── */
+.tree-pane { background: var(--surface-1); border-inline-end: 1px solid var(--line); display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+.pane-head { display: flex; align-items: center; gap: var(--sp-2); padding: 10px var(--sp-3) 8px; border-bottom: 1px solid var(--line); }
+.pane-head h2 { margin: 0; font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--text-3); font-weight: 600; }
+.tree { overflow: auto; padding: var(--sp-2) 6px var(--sp-4); flex: 1; min-height: 0; }
+.tnode { width: 100%; border: 0; background: none; font: inherit; color: var(--text-2); text-align: start;
+  display: flex; align-items: center; gap: 6px; padding: 5px 8px; border-radius: var(--r-sm); cursor: pointer; }
+.tnode:hover { background: var(--surface-2); color: var(--text-1); }
+.tnode .tw { width: 12px; flex: none; color: var(--text-3); display: grid; place-items: center; }
+.tnode .tw svg { transition: transform var(--dur) ease; }
+.tnode[aria-expanded="true"] .tw svg { transform: rotate(90deg); }
+.tnode .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.tnode .cnt { margin-inline-start: auto; font-size: 10.5px; color: var(--text-3); font-family: var(--font-mono); }
+.tnode.lvl1 { font-weight: 600; color: var(--text-1); }
+.tnode.lvl2 { padding-inline-start: 22px; }
+.tnode.lvl3 { padding-inline-start: 40px; font-size: 12.5px; }
+.tnode.lvl3[aria-selected="true"] { background: var(--accent-dim); color: var(--text-1); }
+.tnode .sub { font-size: 11px; color: var(--text-3); font-weight: 400; }
+.tleaf-dot { width: 6px; height: 6px; border-radius: 50%; background: var(--line-strong); flex: none; }
+
+/* ── Middle column ──────────────────────────────────────────────────── */
+main { display: flex; flex-direction: column; min-width: 0; min-height: 0; overflow: hidden; background: var(--bg); }
+.toolbar { display: flex; align-items: center; gap: var(--sp-3); padding: 10px var(--sp-4); border-bottom: 1px solid var(--line); background: var(--surface-1); flex-wrap: wrap; }
+h1 { font-size: 17px; margin: 0; font-weight: 600; }
+.seg { display: inline-flex; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-md); padding: 2px; }
+.seg button { border: 0; background: none; color: var(--text-2); font-size: 12px; padding: 4px 10px; border-radius: var(--r-sm); cursor: pointer; white-space: nowrap; }
+.seg button[aria-pressed="true"] { background: var(--surface-3); color: var(--text-1); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.seg.accent button[aria-pressed="true"] { background: var(--accent-dim); color: var(--accent-text); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 45%, transparent); }
+.spacer { margin-inline-start: auto; }
+.btn { border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--text-1); font-size: 12px; padding: 5px 11px; border-radius: var(--r-md); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.btn:hover { background: var(--surface-3); }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn.primary { background: var(--accent-dim); border-color: color-mix(in oklab, var(--accent) 45%, transparent); color: var(--accent-text); }
+.btn.ghost { border-color: transparent; background: none; color: var(--text-2); }
+.btn.ghost:hover { background: var(--surface-2); color: var(--text-1); }
+.btn.sm { padding: 3px 8px; font-size: 11.5px; }
+
+/* Search and filters */
+.filterbar { display: flex; align-items: center; gap: var(--sp-2); padding: 10px var(--sp-4); border-bottom: 1px solid var(--line); background: var(--surface-1); flex-wrap: wrap; }
+.search { position: relative; display: flex; align-items: center; min-width: 210px; flex: 0 1 300px; }
+.search svg { position: absolute; inset-inline-start: 9px; color: var(--text-3); pointer-events: none; }
+.search input {
+  width: 100%; background: var(--surface-2); border: 1px solid var(--line-strong); color: var(--text-1);
+  border-radius: var(--r-md); padding: 5px 28px 5px 29px; font: inherit; font-size: 12.5px;
+}
+.search input:focus { border-color: var(--accent); outline: none; }
+.search .clear { position: absolute; inset-inline-end: 4px; border: 0; background: none; color: var(--text-3); cursor: pointer; padding: 2px 5px; border-radius: var(--r-sm); line-height: 1; }
+.search .clear:hover { color: var(--text-1); background: var(--surface-3); }
+.fchip {
+  display: inline-flex; align-items: center; gap: 6px; font-size: 11.5px; padding: 4px 10px;
+  border-radius: var(--r-pill); border: 1px solid var(--line-strong); color: var(--text-2);
+  background: var(--surface-2); cursor: pointer;
+}
+.fchip:hover { background: var(--surface-3); color: var(--text-1); }
+.fchip[aria-pressed="true"] { background: var(--accent-dim); border-color: color-mix(in oklab, var(--accent) 45%, transparent); color: var(--accent-text); }
+.fchip .tick { opacity: 0; }
+.fchip[aria-pressed="true"] .tick { opacity: 1; }
+
+/* Table */
+.tablewrap { flex: 1; overflow: auto; min-height: 0; }
+table.sensors { width: 100%; border-collapse: collapse; table-layout: fixed; font-size: 12px; }
+table.sensors th {
+  position: sticky; top: 0; z-index: 1; background: var(--surface-1); text-align: start; font-weight: 500;
+  font-size: 10px; letter-spacing: .07em; text-transform: uppercase; color: var(--text-3);
+  padding: 0; border-bottom: 1px solid var(--line);
+}
+table.sensors th button {
+  width: 100%; border: 0; background: none; color: inherit; font: inherit; letter-spacing: inherit;
+  text-transform: inherit; padding: 8px var(--sp-2); cursor: pointer; display: flex; align-items: center; gap: 4px;
+}
+table.sensors th.r button { justify-content: flex-end; }
+table.sensors th button:hover { color: var(--text-1); }
+th .arrow { opacity: 0; font-size: 9px; }
+th[aria-sort="ascending"] .arrow, th[aria-sort="descending"] .arrow { opacity: 1; color: var(--accent); }
+th[aria-sort="descending"] .arrow { transform: rotate(180deg); }
+table.sensors td { padding: 5px var(--sp-2); border-top: 1px solid var(--line); vertical-align: middle; overflow: hidden; }
+table.sensors td.r { text-align: end; }
+table.sensors tbody tr { cursor: pointer; }
+table.sensors tbody tr:hover { background: var(--surface-2); }
+table.sensors tbody tr[aria-current="true"] { background: var(--accent-dim); }
+table.sensors tbody tr[aria-current="true"] td { border-top-color: color-mix(in oklab, var(--accent) 30%, var(--line)); }
+tr.is-hidden td:not(.act) { opacity: .55; }
+tr.is-failed .val { color: var(--crit); }
+.cellname { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.cellname .t { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cellsrc { color: var(--text-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.cellsrc .id { display: block; font-family: var(--font-mono); font-size: 10.5px; color: var(--text-3); overflow: hidden; text-overflow: ellipsis; }
+.star { border: 0; background: none; padding: 0; cursor: pointer; color: var(--text-3); display: grid; place-items: center; flex: none; }
+.star[aria-pressed="true"] { color: var(--warn); }
+/* CSS beats the presentation attribute – var() in the attribute itself has no effect. */
+.star svg path { fill-opacity: 0; }
+.star[aria-pressed="true"] svg path { fill-opacity: 1; }
+.star:hover { color: var(--text-1); }
+.tag { font-size: 10px; padding: 1px 6px; border-radius: var(--r-pill); border: 1px solid var(--line-strong); color: var(--text-2); white-space: nowrap; flex: none; }
+.tag.ro { border-color: #3A4250; color: var(--text-3); }
+.tag.est { border-style: dashed; }
+.tag.off { border-style: dotted; color: var(--text-3); }
+.tag.bad { border-color: color-mix(in oklab, var(--crit) 45%, transparent); color: var(--crit); background: var(--crit-bg); }
+td.act { text-align: end; white-space: nowrap; }
+.iconbtn { border: 1px solid transparent; background: none; color: var(--text-3); cursor: pointer; padding: 3px; border-radius: var(--r-sm); display: inline-grid; place-items: center; vertical-align: middle; }
+.iconbtn:hover { background: var(--surface-3); color: var(--text-1); border-color: var(--line-strong); }
+tr:not(:hover) .iconbtn:not(:focus-visible) { opacity: .55; }
+
+/* Inline rename */
+.rename { display: flex; align-items: center; gap: 6px; }
+.rename input {
+  flex: 1 1 auto; min-width: 0; background: var(--surface-1); border: 1px solid var(--accent); color: var(--text-1);
+  border-radius: var(--r-sm); padding: 2px 6px; font: inherit; font-size: 12px;
+}
+.rename input:focus { outline: none; }
+.renamehint { font-size: 10.5px; color: var(--text-3); padding: 0 0 2px 0; }
+
+.statusbar { display: flex; align-items: center; gap: var(--sp-3); padding: 7px var(--sp-4); border-top: 1px solid var(--line); background: var(--surface-1); color: var(--text-2); font-size: 11.5px; flex-wrap: wrap; }
+.empty { padding: var(--sp-5); text-align: center; color: var(--text-2); }
+.empty h3 { margin: 0 0 4px; font-size: 13px; color: var(--text-1); }
+
+/* ── Detail column ──────────────────────────────────────────────────── */
+aside.detail { background: var(--surface-1); border-inline-start: 1px solid var(--line); overflow: auto; display: flex; flex-direction: column; min-width: 0; }
+aside.detail h3 { margin: 0; padding: 12px 14px 8px; font-size: 11px; letter-spacing: .07em; text-transform: uppercase; color: var(--text-3); font-weight: 600; }
+.dhead { padding: 12px 14px; border-bottom: 1px solid var(--line); }
+.dhead .nm { font-size: 15px; font-weight: 600; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.dhead .id { font-family: var(--font-mono); font-size: 10.5px; color: var(--text-3); margin-top: 3px; word-break: break-all; }
+.dhead .tags { display: flex; gap: 6px; margin-top: 8px; flex-wrap: wrap; }
+.dbig { display: flex; align-items: baseline; gap: 8px; padding: 10px 14px 2px; }
+.dbig .v { font-size: 30px; font-weight: 500; line-height: 1; }
+.plot { padding: 4px 14px 12px; border-bottom: 1px solid var(--line); }
+.plot header { display: flex; align-items: center; gap: 10px; margin-bottom: 4px; flex-wrap: wrap; }
+.legend { display: flex; gap: 12px; margin-inline-start: auto; flex-wrap: wrap; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; font-size: 11px; color: var(--text-2); }
+.legend i { width: 12px; height: 2px; border-radius: 1px; display: block; }
+svg.graph { display: block; width: 100%; height: auto; }
+svg text { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--sp-3); padding: 10px 14px 14px; border-bottom: 1px solid var(--line); }
+.stat .k { font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
+.stat .v { font-size: 14px; }
+.uses { padding: 4px 14px 14px; display: flex; flex-direction: column; gap: 6px; border-bottom: 1px solid var(--line); }
+.use { display: flex; align-items: flex-start; gap: 8px; padding: 7px 9px; border: 1px solid var(--line); border-radius: var(--r-md); background: var(--surface-2); font-size: 12px; }
+.use .why { display: block; color: var(--text-3); font-size: 11px; }
+.use svg { flex: none; margin-top: 2px; color: var(--text-3); }
+.dactions { padding: 10px 14px 16px; display: flex; flex-wrap: wrap; gap: 8px; }
+.note { margin: 0; padding: 0 14px 14px; font-size: 11.5px; color: var(--text-3); }
+
+/* Notice banner */
+.banner { display: flex; gap: 10px; align-items: flex-start; margin: 12px 14px; padding: 9px 11px; border-radius: 7px; border: 1px solid var(--line-strong); background: var(--surface-2); font-size: 12px; }
+.banner.crit { background: var(--crit-bg); border-color: color-mix(in oklab, var(--crit) 40%, transparent); }
+.banner.info { background: var(--surface-2); }
+.banner b { font-weight: 600; }
+.banner .ico { flex: none; margin-top: 1px; }
+</style>
+</head>
+<body>
+
+<div class="titlebar">
+  <div class="brand">
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+      <circle cx="8" cy="8" r="6.5" fill="none" stroke="var(--accent)" stroke-width="1.3"/>
+      <path d="M8 1.5v4M8 10.5v4M1.5 8h4M10.5 8h4" stroke="var(--accent)" stroke-width="1.3" opacity=".55"/>
+      <circle cx="8" cy="8" r="2" fill="var(--accent)"/>
+    </svg>
+    HardwareCockpit
+  </div>
+  <div class="sep"></div>
+  <div class="tb-state">
+    <span class="chip"><span class="dot ok"></span>Dienst verbunden</span>
+    <span class="chip" title="Bei Verbindungsverlust gibt der Dienst alle Lüfter an die BIOS-Regelung zurück.">
+      <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1 2 3v3c0 2.3 1.7 4.2 4 5 2.3-.8 4-2.7 4-5V3L6 1Z" fill="none" stroke="var(--ok)" stroke-width="1.2"/></svg>
+      Failsafe aktiv
+    </span>
+    <span class="chip"><span class="num">1</span><span class="unit">Hz</span></span>
+  </div>
+  <div class="caption">
+    <button aria-label="Minimieren"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 5h10" stroke="currentColor"/></svg></button>
+    <button aria-label="Maximieren"><svg width="10" height="10" viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9" fill="none" stroke="currentColor"/></svg></button>
+    <button class="close" aria-label="Schließen"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 0l10 10M10 0L0 10" stroke="currentColor"/></svg></button>
+  </div>
+</div>
+
+<div class="shell">
+  <nav aria-label="Hauptnavigation">
+    <div class="nav-section lbl">Überwachen</div>
+    <button class="nav-item">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1"/><rect x="9" y="1.5" width="5.5" height="5.5" rx="1"/><rect x="1.5" y="9" width="5.5" height="5.5" rx="1"/><rect x="9" y="9" width="5.5" height="5.5" rx="1"/></svg>
+      <span class="nav-label">Dashboard</span></button>
+    <button class="nav-item" aria-current="page">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M1.5 12.5c3-1 4-8 6.5-8s3.5 5 6.5 3"/></svg>
+      <span class="nav-label">Sensoren</span><span class="nav-badge num">42</span></button>
+    <div class="nav-section lbl">Regeln</div>
+    <button class="nav-item">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M1.5 13.5C4 13.5 5 2.5 9 2.5c3 0 4 4 5.5 4"/><circle cx="9" cy="2.5" r="1.4" fill="currentColor" stroke="none"/></svg>
+      <span class="nav-label">Kurven</span></button>
+    <button class="nav-item">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="3.5" cy="8" r="2"/><circle cx="12.5" cy="4" r="2"/><circle cx="12.5" cy="12" r="2"/><path d="M5.5 7.4 10.6 4.6M5.5 8.6l5.1 2.8"/></svg>
+      <span class="nav-label">Steuerung</span></button>
+    <button class="nav-item">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1.5" y="3.5" width="13" height="9" rx="1.5"/><path d="M4.5 6.5h3M4.5 9.5h7"/></svg>
+      <span class="nav-label">Profile</span></button>
+    <button class="nav-item">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M8 1.5 14.5 13H1.5L8 1.5Z"/><path d="M8 6v3.2M8 11h.01"/></svg>
+      <span class="nav-label">Alarme</span><span class="nav-badge num">1</span></button>
+    <div class="nav-section lbl">System</div>
+    <button class="nav-item">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="2" width="12" height="12" rx="2"/><path d="M6 6h4v4H6z"/></svg>
+      <span class="nav-label">Plugins &amp; API</span></button>
+    <button class="nav-item">
+      <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="2.5"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2M3.4 3.4l1.4 1.4M11.2 11.2l1.4 1.4M12.6 3.4l-1.4 1.4M4.8 11.2l-1.4 1.4"/></svg>
+      <span class="nav-label">Einstellungen</span></button>
+  </nav>
+
+  <!-- ── Tree ──────────────────────────────────────────────────────── -->
+  <div class="tree-pane">
+    <div class="pane-head">
+      <h2>Hardware</h2>
+      <span class="spacer"></span>
+      <button class="btn ghost sm" id="collapseAll">Alle einklappen</button>
+    </div>
+    <div class="tree" id="tree" role="tree" aria-label="Sensoren nach Hardware und Typ"></div>
+  </div>
+
+  <!-- ── Table ─────────────────────────────────────────────────────── -->
+  <main>
+    <div class="toolbar">
+      <h1>Sensoren</h1>
+      <div class="seg accent" role="group" aria-label="Bedientiefe">
+        <button aria-pressed="false">Einfach</button><button aria-pressed="true">Experte</button>
+      </div>
+      <div class="spacer"></div>
+      <button class="btn ghost sm">Spalten</button>
+      <button class="btn sm">Werte zurücksetzen</button>
+      <button class="btn sm">Exportieren</button>
+    </div>
+
+    <div class="filterbar">
+      <label class="search">
+        <svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.4" aria-hidden="true"><circle cx="7" cy="7" r="4.5"/><path d="M10.5 10.5 14 14"/></svg>
+        <input id="q" type="search" value="temp" aria-label="Sensoren durchsuchen" placeholder="Name oder Kennung suchen">
+        <button class="clear" id="qClear" aria-label="Suche leeren">×</button>
+      </label>
+      <button class="fchip" id="fTemp" aria-pressed="true"><span class="tick">✓</span>nur Temperatur</button>
+      <button class="fchip" id="fFav" aria-pressed="false"><span class="tick">✓</span>nur Favoriten</button>
+      <button class="fchip" id="fHidden" aria-pressed="true"><span class="tick">✓</span>ausgeblendete zeigen</button>
+      <span class="spacer"></span>
+      <span class="lbl" style="text-transform:none; letter-spacing:0; font-size:11.5px">Gesucht wird in Name und Kennung</span>
+    </div>
+
+    <div class="tablewrap">
+      <table class="sensors" id="table">
+        <colgroup>
+          <col style="width:27%"><col style="width:14%"><col style="width:10%"><col style="width:10%">
+          <col style="width:11%"><col style="width:18%"><col style="width:10%">
+        </colgroup>
+        <thead>
+          <tr>
+            <th data-sort="name" aria-sort="none"><button type="button">Name <span class="arrow">▲</span></button></th>
+            <th class="r" data-sort="val" aria-sort="none"><button type="button">Aktuell <span class="arrow">▲</span></button></th>
+            <th class="r" data-sort="min" aria-sort="none"><button type="button">Minimum <span class="arrow">▲</span></button></th>
+            <th class="r" data-sort="max" aria-sort="none"><button type="button">Maximum <span class="arrow">▲</span></button></th>
+            <th class="r" data-sort="avg" aria-sort="none"><button type="button">Mittelwert <span class="arrow">▲</span></button></th>
+            <th data-sort="src" aria-sort="none"><button type="button">Quelle <span class="arrow">▲</span></button></th>
+            <th class="r"><button type="button" tabindex="-1" style="cursor:default">Aktionen</button></th>
+          </tr>
+        </thead>
+        <tbody id="rows"></tbody>
+      </table>
+      <div class="empty" id="emptyState" hidden>
+        <h3>Keine Sensoren zu diesen Filtern</h3>
+        <p>Suchbegriff oder Filter ändern. Ausgeblendete Sensoren erscheinen nur mit dem Filter „ausgeblendete zeigen“.</p>
+        <button class="btn" id="resetFilters">Filter zurücksetzen</button>
+      </div>
+    </div>
+
+    <div class="statusbar">
+      <span id="countInfo" class="num"></span>
+      <span class="chip"><span class="dot crit"></span>1 Sensor ohne Wert</span>
+      <span class="chip"><span class="dot idle"></span>2 ausgeblendet</span>
+      <span class="spacer"></span>
+      <span>Min/Max/Mittelwert seit Dienststart · 04:12 h · Abtastung 1 Hz</span>
+    </div>
+  </main>
+
+  <!-- ── Detail ────────────────────────────────────────────────────── -->
+  <aside class="detail" id="detail" aria-label="Sensordetails"></aside>
+</div>
+
+<script>
+/* ════════════════════════════════════════════════════════════════════
+   Sample data – 42 sensors, values from STYLE.md.
+   type: temp | fan | volt | load | clock | power | usage | misc
+   ════════════════════════════════════════════════════════════════════ */
+const SENSORS = [
+  /* CPU – Ryzen 7 9800X3D (7) */
+  { id:"cpu/amd/9800x3d/temperature/tctl", hw:"CPU", hwSub:"Ryzen 7 9800X3D", type:"temp", name:"CPU Tctl", unit:"°C", dec:1, val:47.0, min:41.2, max:58.4, avg:46.8, src:"PawnIO", fav:true, uses:[["Kurve","CPU leise","Quelle der Kurve"],["Kurve","Gehäuse","Max aus CPU und VRM"],["Alarm","CPU dauerhaft heiß","über 88 °C, 2 min"]] },
+  { id:"cpu/amd/9800x3d/temperature/ccd1", hw:"CPU", hwSub:"Ryzen 7 9800X3D", type:"temp", name:"CPU CCD 1", unit:"°C", dec:1, val:45.1, min:40.6, max:56.9, avg:45.2, src:"PawnIO", note:"Der 9800X3D hat nur einen CCD – ein zweiter Wert wird bewusst nicht erfunden." },
+  { id:"cpu/amd/9800x3d/load/total", hw:"CPU", hwSub:"Ryzen 7 9800X3D", type:"load", name:"CPU Auslastung", unit:"%", dec:0, val:12, min:2, max:64, avg:14.8, src:"Windows" },
+  { id:"cpu/amd/9800x3d/load/core_max", hw:"CPU", hwSub:"Ryzen 7 9800X3D", type:"load", name:"CPU Kern, höchste", unit:"%", dec:0, val:38, min:5, max:100, avg:41.2, src:"Windows" },
+  { id:"cpu/amd/9800x3d/clock/core", hw:"CPU", hwSub:"Ryzen 7 9800X3D", type:"clock", name:"CPU Takt", unit:"GHz", dec:2, val:4.72, min:3.40, max:5.25, avg:4.66, src:"PawnIO" },
+  { id:"cpu/amd/9800x3d/power/package", hw:"CPU", hwSub:"Ryzen 7 9800X3D", type:"power", name:"CPU Paketleistung", unit:"W", dec:0, val:38, min:18, max:121, avg:41.5, src:"PawnIO" },
+
+  /* GPU – GeForce RTX 5080 (7) */
+  { id:"gpu/nvidia/rtx5080/temperature/core", hw:"GPU", hwSub:"GeForce RTX 5080", type:"temp", name:"GPU Kern", unit:"°C", dec:1, val:38.0, min:35.4, max:44.1, avg:38.2, src:"NVML", fav:true, uses:[["Kurve","GPU leise","Max aus Kern und Hotspot"]] },
+  { id:"gpu/nvidia/rtx5080/temperature/hotspot", hw:"GPU", hwSub:"GeForce RTX 5080", type:"temp", name:"GPU Hotspot", unit:"°C", dec:1, val:49.0, min:45.8, max:57.3, avg:49.4, src:"NVML", fav:true, uses:[["Kurve","GPU leise","Max aus Kern und Hotspot"],["Alarm","GPU Hotspot kritisch","über 85 °C, 30 s"]] },
+  { id:"gpu/nvidia/rtx5080/clock/memory", hw:"GPU", hwSub:"GeForce RTX 5080", type:"clock", name:"GPU Speichertakt", unit:"MHz", dec:0, val:1750, min:405, max:1751, avg:1204, src:"NVML" },
+  { id:"gpu/nvidia/rtx5080/load/core", hw:"GPU", hwSub:"GeForce RTX 5080", type:"load", name:"GPU Auslastung", unit:"%", dec:0, val:3, min:0, max:97, avg:6.4, src:"NVML" },
+  { id:"gpu/nvidia/rtx5080/power/board", hw:"GPU", hwSub:"GeForce RTX 5080", type:"power", name:"GPU Leistung", unit:"W", dec:0, val:21, min:14, max:312, avg:28.7, src:"NVML" },
+  { id:"gpu/nvidia/rtx5080/fan/0", hw:"GPU", hwSub:"GeForce RTX 5080", type:"fan", name:"GPU Lüfter", unit:"rpm", dec:0, val:0, min:0, max:1620, avg:214, src:"NVML", note:"Zero-RPM · Minimum 30 %" },
+  { id:"gpu/nvidia/rtx5080/voltage/core", hw:"GPU", hwSub:"GeForce RTX 5080", type:"volt", name:"GPU Kernspannung", unit:"V", dec:2, val:0.88, min:0.71, max:1.05, avg:0.88, src:"NVML" },
+
+  /* Mainboard – Nuvoton NCT6798D (16) */
+  { id:"lpc/nct6798d/temperature/0", hw:"Mainboard", hwSub:"Nuvoton NCT6798D", type:"temp", name:"VRM", unit:"°C", dec:1, val:52.0, min:47.3, max:56.8, avg:51.4, src:"PawnIO · LPC", fav:true, uses:[["Kurve","Gehäuse","Max aus CPU und VRM"],["Alarm","VRM warm","über 55 °C, 1 min"],["Karte","Mainboard","Dashboard"]] },
+  { id:"lpc/nct6798d/temperature/1", hw:"Mainboard", hwSub:"Nuvoton NCT6798D", type:"temp", name:"Chipsatz", unit:"°C", dec:1, val:44.0, min:42.1, max:46.0, avg:43.8, src:"PawnIO · LPC" },
+  { id:"lpc/nct6798d/temperature/2", hw:"Mainboard", hwSub:"Nuvoton NCT6798D", type:"temp", name:"Gehäuse", unit:"°C", dec:1, val:31.0, min:29.4, max:33.2, avg:31.1, src:"PawnIO · LPC", readonly:true, note:"Der Chip meldet den Wert, der zugehörige Kanal ist nicht beschreibbar." },
+  { id:"lpc/nct6798d/temperature/3", hw:"Mainboard", hwSub:"Nuvoton NCT6798D", type:"temp", name:"Gehäuse 2 (T_SENSOR2)", unit:"°C", dec:1, val:null, min:null, max:null, avg:null, src:"PawnIO · LPC", failed:true, note:"Der Chip liefert dauerhaft 127 °C – der Anschluss ist vermutlich nicht belegt. HardwareCockpit verwirft den Wert, statt ihn zu regeln." },
+  { id:"lpc/nct6798d/fan/0", hw:"Mainboard", hwSub:"Nuvoton NCT6798D", type:"fan", name:"CPU-Lüfter", unit:"rpm", dec:0, val:780, min:690, max:1240, avg:792, src:"PawnIO · LPC" },
+  { id:"lpc/nct6798d/fan/1", hw:"Mainboard", hwSub:"Nuvoton NCT6798D", type:"fan", name:"Front 1", unit:"rpm", dec:0, val:620, min:560, max:980, avg:631, src:"PawnIO · LPC" },
+  { id:"lpc/nct6798d/fan/2", hw:"Mainboard", hwSub:"Nuvoton NCT6798D", type:"fan", name:"Front 2", unit:"rpm", dec:0, val:610, min:555, max:970, avg:624, src:"PawnIO · LPC" },
+  { id:"lpc/nct6798d/fan/3", hw:"Mainboard", hwSub:"Nuvoton NCT6798D", type:"fan", name:"Front 3", unit:"rpm", dec:0, val:615, min:558, max:975, avg:628, src:"PawnIO · LPC" },
+  { id:"lpc/nct6798d/fan/4", hw:"Mainboard", hwSub:"Nuvoton NCT6798D", type:"fan", name:"Heck", unit:"rpm", dec:0, val:700, min:640, max:1050, avg:711, src:"PawnIO · LPC" },
+  { id:"lpc/nct6798d/fan/5", hw:"Mainboard", hwSub:"Nuvoton NCT6798D", type:"fan", name:"Radiator 1", unit:"rpm", dec:0, val:840, min:780, max:1310, avg:856, src:"PawnIO · LPC" },
+  { id:"lpc/nct6798d/fan/6", hw:"Mainboard", hwSub:"Nuvoton NCT6798D", type:"fan", name:"Radiator 2", unit:"rpm", dec:0, val:845, min:782, max:1315, avg:860, src:"PawnIO · LPC" },
+  { id:"lpc/nct6798d/fan/7", hw:"Mainboard", hwSub:"Nuvoton NCT6798D", type:"fan", name:"Pumpe", unit:"rpm", dec:0, val:2400, min:2380, max:2415, avg:2399, src:"PawnIO · LPC", readonly:true, note:"Feste Drehzahl – der Kanal ist im BIOS auf Vollgas verriegelt." },
+  { id:"lpc/nct6798d/voltage/0", hw:"Mainboard", hwSub:"Nuvoton NCT6798D", type:"volt", name:"+12 V", unit:"V", dec:2, val:12.06, min:11.98, max:12.11, avg:12.05, src:"PawnIO · LPC" },
+  { id:"lpc/nct6798d/voltage/1", hw:"Mainboard", hwSub:"Nuvoton NCT6798D", type:"volt", name:"+5 V", unit:"V", dec:2, val:5.04, min:5.01, max:5.06, avg:5.04, src:"PawnIO · LPC" },
+  { id:"lpc/nct6798d/voltage/2", hw:"Mainboard", hwSub:"Nuvoton NCT6798D", type:"volt", name:"Vcore", unit:"V", dec:2, val:1.18, min:0.92, max:1.42, avg:1.17, src:"PawnIO · LPC" },
+
+  /* Water cooling (2) */
+  { id:"usb/aio/temperature/inlet", hw:"Wasserkühlung", hwSub:"AIO · USB-HID", type:"temp", name:"Wassertemperatur Vorlauf", unit:"°C", dec:1, val:34.0, min:31.8, max:38.6, avg:33.9, src:"USB-HID", uses:[["Kurve","Radiator-Mix","Max aus CPU und Wasser"]] },
+  { id:"usb/aio/temperature/outlet", hw:"Wasserkühlung", hwSub:"AIO · USB-HID", type:"temp", name:"Wassertemperatur Rücklauf", unit:"°C", dec:1, val:32.0, min:30.5, max:36.2, avg:32.1, src:"berechnet", estimated:true, hidden:true, note:"Die Pumpe meldet nur den Vorlauf. Der Rücklauf wird aus Vorlauf und abgegebener Leistung geschätzt – kein gemessener Wert." },
+  { id:"usb/aio/flow/0", hw:"Wasserkühlung", hwSub:"AIO · USB-HID", type:"misc", name:"Durchfluss", unit:"l/h", dec:0, val:88, min:84, max:91, avg:87.6, src:"USB-HID" },
+
+  /* Drives (5) */
+  { id:"nvme/samsung-990pro/temperature/0", hw:"Laufwerke", hwSub:"3 Geräte", type:"temp", name:"Samsung 990 Pro", unit:"°C", dec:1, val:41.0, min:38.0, max:49.4, avg:40.7, src:"SMART · NVMe" },
+  { id:"nvme/wd-sn850x/temperature/0", hw:"Laufwerke", hwSub:"3 Geräte", type:"temp", name:"WD SN850X", unit:"°C", dec:1, val:44.0, min:40.2, max:52.1, avg:43.6, src:"SMART · NVMe" },
+  { id:"ata/seagate-barracuda/temperature/0", hw:"Laufwerke", hwSub:"3 Geräte", type:"temp", name:"Seagate BarraCuda", unit:"°C", dec:1, val:33.0, min:31.5, max:35.8, avg:33.2, src:"SMART · ATA" },
+  { id:"nvme/samsung-990pro/usage/0", hw:"Laufwerke", hwSub:"3 Geräte", type:"usage", name:"Samsung 990 Pro belegt", unit:"%", dec:0, val:71, min:70, max:71, avg:70.6, src:"Windows" },
+  { id:"ata/seagate-barracuda/usage/0", hw:"Laufwerke", hwSub:"3 Geräte", type:"usage", name:"Seagate BarraCuda belegt", unit:"%", dec:0, val:92, min:91, max:92, avg:91.8, src:"Windows", hidden:true },
+
+  /* Memory (3) */
+  { id:"ram/usage/total", hw:"Arbeitsspeicher", hwSub:"32 GB DDR5-6000", type:"usage", name:"RAM belegt", unit:"GB", dec:1, val:18.4, min:16.8, max:20.2, avg:18.3, src:"Windows" },
+  { id:"ram/temperature/0", hw:"Arbeitsspeicher", hwSub:"32 GB DDR5-6000", type:"temp", name:"DIMM 1", unit:"°C", dec:1, val:42.0, min:39.8, max:45.1, avg:41.9, src:"SPD · SMBus" },
+  { id:"ram/temperature/1", hw:"Arbeitsspeicher", hwSub:"32 GB DDR5-6000", type:"temp", name:"DIMM 2", unit:"°C", dec:1, val:43.0, min:40.4, max:46.0, avg:42.8, src:"SPD · SMBus" },
+
+  /* System, calculated (2) */
+  { id:"system/estimate/noise", hw:"System", hwSub:"berechnet", type:"misc", name:"Lautstärke", unit:"dB(A)", dec:0, val:28, min:24, max:41, avg:28.6, src:"berechnet", estimated:true, note:"Aus Drehzahl und hinterlegtem Lüfterprofil berechnet, nicht gemessen." },
+  { id:"system/engine/tick", hw:"System", hwSub:"berechnet", type:"misc", name:"Regelzyklus", unit:"s", dec:2, val:1.00, min:0.98, max:1.04, avg:1.00, src:"Dienst" },
+  { id:"engine/curve/gehaeuse/output", hw:"System", hwSub:"berechnet", type:"misc", name:"Kurvenausgabe „Gehäuse“", unit:"%", dec:0, val:25, min:25, max:48, avg:26.4, src:"Dienst", note:"Ausgabe einer Kurve, als Sensor nutzbar – etwa als Quelle einer zweiten Kurve." }
+];
+
+const TYPE_LABEL = { temp:"Temperatur", fan:"Drehzahl", volt:"Spannung", load:"Last", clock:"Takt", power:"Leistung", usage:"Belegung", misc:"Sonstige" };
+const SERIES = { CPU:"var(--s-cpu)", GPU:"var(--s-gpu)", Mainboard:"var(--s-cool)", "Wasserkühlung":"var(--s-cool)", Laufwerke:"var(--s-disk)", Arbeitsspeicher:"var(--s-ram)", System:"var(--text-2)" };
+
+/* ── State ──────────────────────────────────────────────────────────── */
+const state = {
+  q: "temp",
+  onlyTemp: true, onlyFav: false, showHidden: true,
+  sort: { key: "hw", dir: 1 },
+  sel: "lpc/nct6798d/temperature/0",          /* VRM – used by curve "Gehäuse" ("Case") */
+  renaming: "nvme/samsung-990pro/temperature/0",
+  renameDraft: "SSD System",
+  expanded: new Set(["hw:CPU", "hw:Mainboard", "hw:CPU|temp", "hw:Mainboard|temp"])
+};
+const by = id => SENSORS.find(s => s.id === id);
+const fmt = (v, dec) => v === null || v === undefined ? "–" : v.toLocaleString("de-DE", { minimumFractionDigits: dec, maximumFractionDigits: dec });
+const esc = t => String(t).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+function hl(text) {
+  const q = state.q.trim();
+  if (!q) return esc(text);
+  const i = text.toLowerCase().indexOf(q.toLowerCase());
+  if (i < 0) return esc(text);
+  return esc(text.slice(0, i)) + "<mark>" + esc(text.slice(i, i + q.length)) + "</mark>" + esc(text.slice(i + q.length));
+}
+
+/* ── Filtering and sorting ──────────────────────────────────────────── */
+function matches(s) {
+  const q = state.q.trim().toLowerCase();
+  if (q && !(s.name.toLowerCase().includes(q) || s.id.toLowerCase().includes(q))) return false;
+  if (state.onlyTemp && s.type !== "temp") return false;
+  if (state.onlyFav && !s.fav) return false;
+  if (!state.showHidden && s.hidden) return false;
+  return true;
+}
+const HW_ORDER = ["CPU", "GPU", "Mainboard", "Wasserkühlung", "Laufwerke", "Arbeitsspeicher", "System"];
+function sorted(list) {
+  const { key, dir } = state.sort;
+  const cp = (a, b) => {
+    if (key === "hw") return HW_ORDER.indexOf(a.hw) - HW_ORDER.indexOf(b.hw) || SENSORS.indexOf(a) - SENSORS.indexOf(b);
+    if (key === "name") return a.name.localeCompare(b.name, "de");
+    if (key === "src") return a.src.localeCompare(b.src, "de") || a.name.localeCompare(b.name, "de");
+    const av = a[key], bv = b[key];
+    if (av === null && bv === null) return 0;
+    if (av === null) return 1;            /* missing values always last */
+    if (bv === null) return -1;
+    return av - bv;
+  };
+  return list.slice().sort((a, b) => cp(a, b) * dir);
+}
+
+/* ── Tree ───────────────────────────────────────────────────────────── */
+const ICO_CHEV = '<svg width="9" height="9" viewBox="0 0 10 10" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M3.5 1.5 7 5l-3.5 3.5"/></svg>';
+function renderTree() {
+  const tree = document.getElementById("tree");
+  let html = "";
+  HW_ORDER.forEach(hw => {
+    const all = SENSORS.filter(s => s.hw === hw);
+    if (!all.length) return;
+    const sub = all[0].hwSub;
+    const openHw = state.expanded.has("hw:" + hw);
+    html += `<button class="tnode lvl1" role="treeitem" aria-expanded="${openHw}" data-node="hw:${hw}">
+      <span class="tw">${ICO_CHEV}</span><span class="nm">${esc(hw)} <span class="sub">${esc(sub)}</span></span>
+      <span class="cnt">${all.length}</span></button>`;
+    if (!openHw) return;
+    const types = [...new Set(all.map(s => s.type))];
+    types.forEach(t => {
+      const inType = all.filter(s => s.type === t);
+      const key = "hw:" + hw + "|" + t;
+      const openT = state.expanded.has(key);
+      html += `<button class="tnode lvl2" role="treeitem" aria-expanded="${openT}" data-node="${key}">
+        <span class="tw">${ICO_CHEV}</span><span class="nm">${TYPE_LABEL[t]}</span>
+        <span class="cnt">${inType.length}</span></button>`;
+      if (!openT) return;
+      inType.forEach(s => {
+        const cls = s.failed ? "crit" : s.hidden ? "idle" : "";
+        html += `<button class="tnode lvl3" role="treeitem" aria-selected="${s.id === state.sel}" data-leaf="${esc(s.id)}">
+          <span class="${cls ? "dot " + cls : "tleaf-dot"}" aria-hidden="true"></span>
+          <span class="nm">${esc(s.name)}</span>
+          <span class="cnt">${s.failed ? "–" : fmt(s.val, s.dec)}</span></button>`;
+      });
+    });
+  });
+  tree.innerHTML = html;
+  tree.querySelectorAll("[data-node]").forEach(b => b.addEventListener("click", () => {
+    const k = b.dataset.node;
+    state.expanded.has(k) ? state.expanded.delete(k) : state.expanded.add(k);
+    renderTree();
+  }));
+  tree.querySelectorAll("[data-leaf]").forEach(b => b.addEventListener("click", () => select(b.dataset.leaf)));
+}
+
+/* ── Table ──────────────────────────────────────────────────────────── */
+const ICO_STAR = '<svg width="13" height="13" viewBox="0 0 16 16" aria-hidden="true"><path d="M8 1.8 9.9 5.7l4.3.6-3.1 3 .7 4.3L8 11.6l-3.8 2 .7-4.3-3.1-3 4.3-.6L8 1.8Z" fill="currentColor" stroke="currentColor" stroke-width="1.1" stroke-linejoin="round"/></svg>';
+const ICO_PEN  = '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M11.2 2.3 13.7 4.8 5.6 12.9 2.4 13.6l.7-3.2 8.1-8.1Z"/></svg>';
+const ICO_EYE  = '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M1.5 8S4 3.5 8 3.5 14.5 8 14.5 8 12 12.5 8 12.5 1.5 8 1.5 8Z"/><circle cx="8" cy="8" r="1.8"/><path d="M2.5 13.5 13.5 2.5"/></svg>';
+
+function renderTable() {
+  const list = sorted(SENSORS.filter(matches));
+  const tbody = document.getElementById("rows");
+  tbody.innerHTML = list.map(s => {
+    const selected = s.id === state.sel;
+    const cls = [s.hidden ? "is-hidden" : "", s.failed ? "is-failed" : ""].filter(Boolean).join(" ");
+    const tags =
+      (s.readonly ? '<span class="tag ro" title="HardwareCockpit kann diesen Kanal nicht schreiben.">nur lesbar</span>' : "") +
+      (s.estimated ? '<span class="tag est" title="Berechnet, nicht gemessen.">geschätzt</span>' : "") +
+      (s.hidden ? '<span class="tag off">ausgeblendet</span>' : "") +
+      (s.failed ? '<span class="tag bad">kein Wert</span>' : "");
+
+    const nameCell = s.id === state.renaming
+      ? `<div class="renamehint">Eigener Name · original „${esc(s.name)}“</div>
+         <div class="rename">
+           <input id="renameInput" value="${esc(state.renameDraft)}" aria-label="Neuer Name für ${esc(s.name)}">
+           <button class="btn sm primary" data-rename-ok="1">Übernehmen</button>
+           <button class="btn sm ghost" data-rename-cancel="1">Abbrechen</button>
+         </div>`
+      : `<div class="cellname">
+           <button class="star" aria-pressed="${!!s.fav}" data-fav="${esc(s.id)}"
+                   aria-label="${s.fav ? "Favorit entfernen" : "Als Favorit merken"}">${ICO_STAR}</button>
+           <span class="t" title="${esc(s.name)}">${hl(s.name)}</span>${tags}
+         </div>`;
+
+    const value = s.failed
+      ? `<span class="chip" style="justify-content:flex-end"><span class="dot crit"></span>antwortet nicht</span>`
+      : `<span class="num val" data-live="${esc(s.id)}">${fmt(s.val, s.dec)}</span><span class="unit">${esc(s.unit)}</span>`;
+
+    return `<tr data-row="${esc(s.id)}" ${selected ? 'aria-current="true"' : ""} class="${cls}">
+      <td>${nameCell}</td>
+      <td class="r">${value}</td>
+      <td class="r num" style="color:var(--text-2)">${fmt(s.min, s.dec)}</td>
+      <td class="r num" style="color:var(--text-2)">${fmt(s.max, s.dec)}</td>
+      <td class="r num" style="color:var(--text-2)">${fmt(s.avg, s.dec)}</td>
+      <td><span class="cellsrc" title="${esc(s.src)} · ${esc(s.id)}">${hl(s.src)}<span class="id">${hl(s.id)}</span></span></td>
+      <td class="act">
+        <button class="iconbtn" data-rename="${esc(s.id)}" title="Umbenennen" aria-label="${esc(s.name)} umbenennen">${ICO_PEN}</button>
+        <button class="iconbtn" data-hide="${esc(s.id)}" title="${s.hidden ? "Wieder einblenden" : "Ausblenden"}" aria-label="${esc(s.name)} ${s.hidden ? "einblenden" : "ausblenden"}">${ICO_EYE}</button>
+      </td>
+    </tr>`;
+  }).join("");
+
+  document.getElementById("emptyState").hidden = list.length > 0;
+  document.getElementById("table").hidden = list.length === 0;
+
+  const hiddenIn = list.filter(s => s.hidden).length;
+  document.getElementById("countInfo").innerHTML =
+    `${list.length} von ${SENSORS.length} Sensoren${state.q.trim() ? ` · Suche „${esc(state.q.trim())}“` : ""}${hiddenIn ? ` · ${hiddenIn} ausgeblendete enthalten` : ""}`;
+
+  tbody.querySelectorAll("[data-row]").forEach(tr => tr.addEventListener("click", ev => {
+    if (ev.target.closest("button, input")) return;
+    select(tr.dataset.row);
+  }));
+  tbody.querySelectorAll("[data-fav]").forEach(b => b.addEventListener("click", () => {
+    const s = by(b.dataset.fav); s.fav = !s.fav; renderTable(); renderDetail();
+  }));
+  tbody.querySelectorAll("[data-hide]").forEach(b => b.addEventListener("click", () => {
+    const s = by(b.dataset.hide); s.hidden = !s.hidden; renderTable(); renderDetail();
+  }));
+  tbody.querySelectorAll("[data-rename]").forEach(b => b.addEventListener("click", () => {
+    state.renaming = b.dataset.rename; state.renameDraft = by(state.renaming).name;
+    renderTable(); document.getElementById("renameInput")?.focus();
+  }));
+  tbody.querySelector("[data-rename-ok]")?.addEventListener("click", () => {
+    const v = document.getElementById("renameInput").value.trim();
+    if (v) by(state.renaming).name = v;
+    state.renaming = null; renderTable(); renderTree(); renderDetail();
+  });
+  tbody.querySelector("[data-rename-cancel]")?.addEventListener("click", () => {
+    state.renaming = null; renderTable();
+  });
+  document.getElementById("renameInput")?.addEventListener("keydown", ev => {
+    if (ev.key === "Enter") tbody.querySelector("[data-rename-ok]").click();
+    if (ev.key === "Escape") tbody.querySelector("[data-rename-cancel]").click();
+  });
+}
+
+/* ── History: deterministic walk, 5 minutes at 1 Hz ─────────────────── */
+const HIST = {};
+let seed = 11;
+const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+function history(s) {
+  if (HIST[s.id]) return HIST[s.id];
+  const n = 300, out = []; let v = s.avg ?? s.val ?? 0;
+  const span = (s.max - s.min) || 1;
+  for (let i = 0; i < n; i++) {
+    v += (rnd() - 0.5) * span * 0.09 + Math.sin(i / 17) * span * 0.012;
+    v = Math.max(s.min, Math.min(s.max, v));
+    out.push(v);
+  }
+  out[n - 1] = s.val;
+  return (HIST[s.id] = out);
+}
+
+function chart(s) {
+  const w = 292, h = 118, padL = 34, padR = 8, padT = 8, padB = 18;
+  const iw = w - padL - padR, ih = h - padT - padB;
+  const vals = history(s);
+  const lo = s.min - (s.max - s.min) * 0.12, hi = s.max + (s.max - s.min) * 0.12;
+  const Y = v => padT + ih - (v - lo) / (hi - lo) * ih;
+  const X = i => padL + i / (vals.length - 1) * iw;
+  const col = SERIES[s.hw] || "var(--text-2)";
+  let g = "";
+  [s.min, s.avg, s.max].forEach((v, i) => {
+    g += `<line x1="${padL}" x2="${padL + iw}" y1="${Y(v).toFixed(1)}" y2="${Y(v).toFixed(1)}" stroke="var(--grid)" ${i === 1 ? 'stroke-dasharray="3 3"' : ""}/>
+          <text x="${padL - 5}" y="${(Y(v) + 3.2).toFixed(1)}" text-anchor="end" font-size="9" fill="var(--text-3)">${fmt(v, s.dec === 0 ? 0 : 1)}</text>`;
+  });
+  const d = vals.map((v, i) => `${i ? "L" : "M"}${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join(" ");
+  return `<svg class="graph" viewBox="0 0 ${w} ${h}" role="img"
+      aria-label="Verlauf ${esc(s.name)} über die letzten fünf Minuten, ${fmt(s.min, 1)} bis ${fmt(s.max, 1)} ${esc(s.unit)}">
+    ${g}
+    <path d="${d} L${X(vals.length - 1).toFixed(1)} ${padT + ih} L${padL} ${padT + ih} Z" fill="${col}" opacity=".12"/>
+    <path d="${d}" fill="none" stroke="${col}" stroke-width="1.6" stroke-linejoin="round"/>
+    <circle cx="${X(vals.length - 1).toFixed(1)}" cy="${Y(vals.at(-1)).toFixed(1)}" r="2.6" fill="${col}"/>
+    <text x="${padL}" y="${h - 5}" font-size="9" fill="var(--text-3)">−5 min</text>
+    <text x="${padL + iw}" y="${h - 5}" text-anchor="end" font-size="9" fill="var(--text-3)">jetzt</text>
+  </svg>`;
+}
+
+/* ── Detail column ──────────────────────────────────────────────────── */
+const ICO_CURVE = '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M1.5 13.5C4 13.5 5 2.5 9 2.5c3 0 4 4 5.5 4"/></svg>';
+const ICO_BELL  = '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M8 1.5 14.5 13H1.5L8 1.5Z"/><path d="M8 6v3.2M8 11h.01"/></svg>';
+const ICO_CARD  = '<svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1.8" y="2.8" width="12.4" height="10.4" rx="1.5"/><path d="M1.8 6.2h12.4"/></svg>';
+
+function renderDetail() {
+  const s = by(state.sel);
+  const el = document.getElementById("detail");
+  if (!s) { el.innerHTML = '<div class="empty"><h3>Kein Sensor gewählt</h3><p>Eine Zeile in der Tabelle wählen.</p></div>'; return; }
+
+  const tags =
+    `<span class="tag">${TYPE_LABEL[s.type]}</span>` +
+    (s.fav ? '<span class="tag" style="border-color:color-mix(in oklab, var(--warn) 45%, transparent); color:var(--warn)">Favorit</span>' : "") +
+    (s.readonly ? '<span class="tag ro">nur lesbar</span>' : "") +
+    (s.estimated ? '<span class="tag est">geschätzt</span>' : "") +
+    (s.hidden ? '<span class="tag off">ausgeblendet</span>' : "") +
+    (s.failed ? '<span class="tag bad">kein Wert</span>' : "");
+
+  const head = `<div class="dhead">
+      <div class="nm">${esc(s.name)} <span class="chip" style="font-size:11.5px; color:var(--text-2); font-weight:400">
+        <span class="dot ${s.failed ? "crit" : s.hidden ? "idle" : "ok"}"></span>${s.failed ? "antwortet nicht" : s.hidden ? "ausgeblendet" : "liefert Werte"}</span></div>
+      <div class="id">${esc(s.id)}</div>
+      <div class="tags">${tags}</div>
+    </div>`;
+
+  const body = s.failed
+    ? `<div class="banner crit">
+         <svg class="ico" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2 15 13.5H1L8 2Z" stroke="var(--crit)" stroke-width="1.3"/><path d="M8 6.2v3.1M8 11.2h.01" stroke="var(--crit)" stroke-width="1.4" stroke-linecap="round"/></svg>
+         <span><b>Seit 3 h 11 min ohne gültigen Wert.</b> ${esc(s.note)}</span>
+       </div>
+       <h3>Verlauf</h3>
+       <p class="note">Kein Verlauf vorhanden – der Sensor wird nicht aufgezeichnet, solange er unplausible Werte meldet.
+         Letzter gültiger Wert: <span class="num">30,5 °C</span> um 11:20 Uhr.</p>`
+    : `<div class="dbig"><span class="v num" data-live="${esc(s.id)}">${fmt(s.val, s.dec)}</span><span class="unit" style="font-size:13px">${esc(s.unit)}</span>
+         <span class="spacer"></span><span class="lbl">letzte 5 Minuten</span></div>
+       <div class="plot">
+         <header><span class="k">Verlauf</span>
+           <div class="legend"><span><i style="background:${SERIES[s.hw] || "var(--text-2)"}"></i>${esc(s.name)} in ${esc(s.unit)}</span></div>
+         </header>
+         <div id="plotHost">${chart(s)}</div>
+       </div>
+       <div class="stats">
+         <div class="stat"><div class="k">Minimum</div><div class="v num">${fmt(s.min, s.dec)}<span class="unit">${esc(s.unit)}</span></div></div>
+         <div class="stat"><div class="k">Maximum</div><div class="v num">${fmt(s.max, s.dec)}<span class="unit">${esc(s.unit)}</span></div></div>
+         <div class="stat"><div class="k">Mittelwert</div><div class="v num">${fmt(s.avg, s.dec)}<span class="unit">${esc(s.unit)}</span></div></div>
+         <div class="stat"><div class="k">Spanne</div><div class="v num">${fmt(s.max - s.min, s.dec)}<span class="unit">${esc(s.unit)}</span></div></div>
+         <div class="stat"><div class="k">Abtastung</div><div class="v num">1<span class="unit">Hz</span></div></div>
+         <div class="stat"><div class="k">Seit</div><div class="v num">04:12<span class="unit">h</span></div></div>
+       </div>`;
+
+  const uses = (s.uses || []).map(([kind, name, why]) => {
+    const ico = kind === "Kurve" ? ICO_CURVE : kind === "Alarm" ? ICO_BELL : ICO_CARD;
+    const text = kind === "Kurve" ? `wird von Kurve „${esc(name)}“ benutzt`
+      : kind === "Alarm" ? `wird von Alarm „${esc(name)}“ geprüft`
+      : `liegt auf der Dashboard-Karte „${esc(name)}“`;
+    return `<div class="use">${ico}<span>${text}<span class="why">${esc(why)}</span></span></div>`;
+  }).join("");
+
+  const usage = `<h3>Verwendung</h3>
+    <div class="uses">${uses || '<div class="use" style="color:var(--text-3)">Wird von keiner Kurve und keinem Alarm benutzt.</div>'}
+      <div class="note" style="padding:2px 0 0">Ein Sensor lässt sich nicht ausblenden, solange ihn eine Kurve benutzt – HardwareCockpit würde sonst blind regeln.</div>
+    </div>`;
+
+  const note = s.note && !s.failed ? `<p class="note"><b>Hinweis:</b> ${esc(s.note)}</p>` : "";
+
+  el.innerHTML = head + body + usage + note + `
+    <div class="dactions">
+      <button class="btn sm" data-d-fav>${s.fav ? "Favorit entfernen" : "Als Favorit merken"}</button>
+      <button class="btn sm" data-d-rename>Umbenennen</button>
+      <button class="btn sm" data-d-hide ${(s.uses || []).some(u => u[0] === "Kurve") ? "disabled title='Wird von einer Kurve benutzt'" : ""}>${s.hidden ? "Einblenden" : "Ausblenden"}</button>
+      <button class="btn sm ghost">Kennung kopieren</button>
+    </div>`;
+
+  el.querySelector("[data-d-fav]")?.addEventListener("click", () => { s.fav = !s.fav; renderTable(); renderDetail(); });
+  el.querySelector("[data-d-rename]")?.addEventListener("click", () => {
+    state.renaming = s.id; state.renameDraft = s.name; renderTable();
+    document.getElementById("renameInput")?.focus();
+  });
+  el.querySelector("[data-d-hide]")?.addEventListener("click", () => { s.hidden = !s.hidden; renderTable(); renderDetail(); });
+}
+
+/* ── Selection ──────────────────────────────────────────────────────── */
+function select(id) { state.sel = id; renderTable(); renderTree(); renderDetail(); }
+
+/* ── Controls ───────────────────────────────────────────────────────── */
+const q = document.getElementById("q");
+q.addEventListener("input", () => { state.q = q.value; renderTable(); });
+document.getElementById("qClear").addEventListener("click", () => { q.value = ""; state.q = ""; renderTable(); q.focus(); });
+const chip = (id, key) => document.getElementById(id).addEventListener("click", ev => {
+  state[key] = !state[key]; ev.currentTarget.setAttribute("aria-pressed", String(state[key])); renderTable();
+});
+chip("fTemp", "onlyTemp"); chip("fFav", "onlyFav"); chip("fHidden", "showHidden");
+document.getElementById("resetFilters").addEventListener("click", () => {
+  state.q = ""; q.value = ""; state.onlyTemp = false; state.onlyFav = false; state.showHidden = true;
+  document.getElementById("fTemp").setAttribute("aria-pressed", "false");
+  document.getElementById("fFav").setAttribute("aria-pressed", "false");
+  document.getElementById("fHidden").setAttribute("aria-pressed", "true");
+  renderTable();
+});
+document.getElementById("collapseAll").addEventListener("click", () => { state.expanded.clear(); renderTree(); });
+document.querySelectorAll("th[data-sort]").forEach(th => th.querySelector("button").addEventListener("click", () => {
+  const key = th.dataset.sort;
+  state.sort = { key, dir: state.sort.key === key ? -state.sort.dir : 1 };
+  document.querySelectorAll("th[data-sort]").forEach(o => o.setAttribute("aria-sort", "none"));
+  th.setAttribute("aria-sort", state.sort.dir === 1 ? "ascending" : "descending");
+  renderTable();
+}));
+
+/* ── First render and live tick (1 Hz, values glide) ────────────────── */
+renderTree(); renderTable(); renderDetail();
+
+if (!matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  setInterval(() => {
+    SENSORS.forEach(s => {
+      if (s.failed || s.val === null) return;
+      const span = (s.max - s.min) || 1;
+      s.val = Math.max(s.min, Math.min(s.max, s.val + (Math.random() - 0.5) * span * 0.05));
+      if (HIST[s.id]) { HIST[s.id].shift(); HIST[s.id].push(s.val); }
+    });
+    /* Refresh only the values – the table is not rebuilt,
+       otherwise the inline input field loses focus. */
+    document.querySelectorAll("[data-live]").forEach(n => {
+      const s = by(n.dataset.live);
+      if (s) n.textContent = fmt(s.val, s.dec);
+    });
+    const sel = by(state.sel);
+    const host = document.getElementById("plotHost");
+    if (sel && !sel.failed && host) host.innerHTML = chart(sel);
+  }, 1000);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,833 @@
+<!doctype html>
+<html lang="de" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>HardwareCockpit – Settings</title>
+<style>
+/* ── Tokens (Dark/Light) ─────────────────────────────────────────────
+   Copy of tokens.css. Every mockup file carries the block inline, so
+   that it works without a network and without file context. */
+:root, :root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0B0E13; --surface-1: #0F1319; --surface-2: #151A21; --surface-3: #1B212A;
+  --line: #232B36; --line-strong: #2E3846;
+  --text-1: #E6EDF3; --text-2: #97A4B4; --text-3: #7B8A9E;
+  --accent: #22C9E0; --accent-dim: #103A44; --accent-text: #CFF7FD;
+  --ok: #3ECF8E; --warn: #E8A33D; --crit: #F2555A; --idle: #6B7A8C;
+  --ok-bg: #10281F; --warn-bg: #2A2013; --crit-bg: #2A1417;
+  --s-cpu: #3987e5; --s-gpu: #d95926; --s-cool: #199e70; --s-disk: #c98500; --s-ram: #d55181;
+  --grid: #1B222C; --grid-strong: #28323E; --hatch: #253040;
+  --shadow: 0 1px 2px rgba(0,0,0,.5), 0 18px 40px -22px rgba(0,0,0,.9);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F4F6F8; --surface-1: #FFFFFF; --surface-2: #FFFFFF; --surface-3: #EEF1F5;
+  --line: #DDE3EA; --line-strong: #C6D0DA;
+  --text-1: #12181F; --text-2: #4A5764; --text-3: #65717E;
+  --accent: #0A7688; --accent-dim: #D7F2F7; --accent-text: #05505E;
+  --ok: #157A4E; --warn: #8A5B00; --crit: #B3242C; --idle: #7E8C9B;
+  --ok-bg: #E4F5EC; --warn-bg: #FBF0DC; --crit-bg: #FBE7E8;
+  --s-cpu: #2a78d6; --s-gpu: #eb6834; --s-cool: #1baf7a; --s-disk: #eda100; --s-ram: #e87ba4;
+  --grid: #E7ECF1; --grid-strong: #D3DBE4; --hatch: #DCE3EB;
+  --shadow: 0 1px 2px rgba(16,24,32,.08), 0 14px 32px -20px rgba(16,24,32,.35);
+}
+:root {
+  --font-ui: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+  --r-sm: 4px; --r-md: 6px; --r-lg: 10px; --r-xl: 12px; --r-pill: 999px;
+  --dur-fast: 120ms; --dur: 240ms; --ease: cubic-bezier(.2,.7,.3,1);
+}
+@media (prefers-reduced-motion: reduce) { :root { --dur-fast: 1ms; --dur: 1ms; } }
+
+/* ── Basics ─────────────────────────────────────────────────────────── */
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--text-1);
+  font-family: var(--font-ui); font-size: 13px; line-height: 1.45; -webkit-font-smoothing: antialiased;
+}
+/* Important: [hidden] must beat display:flex/grid, otherwise hidden things stay visible. */
+[hidden] { display: none !important; }
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.unit { color: var(--text-3); font-size: .78em; margin-inline-start: 2px; font-family: var(--font-ui); }
+.k { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
+code, .path { font-family: var(--font-mono); font-size: .92em; background: var(--surface-3); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 0 5px; white-space: nowrap; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+button { font: inherit; }
+h2, h3 { font-weight: 600; }
+
+/* ── Title bar ──────────────────────────────────────────────────────── */
+.titlebar { height: 40px; display: flex; align-items: center; gap: 14px; padding-inline-start: 16px; border-bottom: 1px solid var(--line); background: var(--surface-1); }
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.tb { display: flex; gap: 16px; color: var(--text-2); font-size: 12px; flex-wrap: wrap; }
+.caption { margin-inline-start: auto; display: flex; height: 100%; }
+.caption button { width: 46px; border: 0; background: none; color: var(--text-2); cursor: pointer; display: grid; place-items: center; }
+.caption button:hover { background: var(--surface-3); color: var(--text-1); }
+.caption .close:hover { background: #C42B1C; color: #fff; }
+.chip { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.dot.ok { background: var(--ok); } .dot.warn { background: var(--warn); } .dot.crit { background: var(--crit); } .dot.idle { background: var(--idle); }
+
+/* ── Frame and navigation ───────────────────────────────────────────── */
+.shell { display: grid; grid-template-columns: 224px minmax(0,1fr); height: calc(100% - 40px); }
+@media (max-width: 1080px) { .shell { grid-template-columns: 62px minmax(0,1fr); } .nav-label, .nav-group, .nav-badge { display: none; } }
+nav.rail { padding: 12px 10px; display: flex; flex-direction: column; gap: 2px; border-inline-end: 1px solid var(--line); background: var(--surface-1); overflow: auto; }
+.nav-group { padding: 14px 10px 5px; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--r-md); color: var(--text-2); background: none; border: 0; cursor: pointer; width: 100%; text-align: start; font-size: 13px; }
+.nav-item:hover { background: var(--surface-2); color: var(--text-1); }
+.nav-item[aria-current="page"] { background: var(--accent-dim); color: var(--accent-text); }
+.nav-item svg { flex: none; }
+.nav-badge { margin-inline-start: auto; font-size: 11px; color: var(--text-3); }
+
+main { display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
+.toolbar { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--surface-1); flex-wrap: wrap; }
+h1 { font-size: 15px; margin: 0; font-weight: 600; }
+.canvas { padding: 16px 18px 40px; overflow: auto; flex: 1; scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { .canvas { scroll-behavior: auto; } }
+
+/* ── Jump navigation ────────────────────────────────────────────────── */
+.settings { display: grid; grid-template-columns: 176px minmax(0,1fr); gap: 22px; align-items: start; max-inline-size: 1060px; }
+@media (max-width: 900px) { .settings { grid-template-columns: minmax(0,1fr); } .jump { position: static !important; } }
+.jump { position: sticky; inset-block-start: 0; }
+.jump nav { display: flex; flex-direction: column; gap: 1px; }
+.jump a { color: var(--text-2); text-decoration: none; font-size: 12.5px; padding: 6px 10px; border-radius: var(--r-md); border-inline-start: 2px solid transparent; }
+.jump a:hover { background: var(--surface-2); color: var(--text-1); }
+.jump a[aria-current="true"] { background: var(--accent-dim); color: var(--accent-text); border-inline-start-color: var(--accent); }
+.jump .note { margin-top: 14px; padding: 10px; font-size: 11.5px; color: var(--text-3); border: 1px solid var(--line); border-radius: var(--r-md); }
+
+section { scroll-margin-block-start: 8px; }
+section + section { margin-block-start: 22px; }
+.sec-title { margin: 0 0 8px; font-size: 15px; display: flex; align-items: center; gap: 10px; }
+.sec-title .sub { color: var(--text-3); font-size: 12px; font-weight: 400; }
+
+/* ── Cards and rows ─────────────────────────────────────────────────── */
+.card { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow); }
+.card + .card { margin-top: 12px; }
+.card > header { display: flex; align-items: center; gap: 10px; padding: 11px 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.card h3 { margin: 0; font-size: 13px; }
+.sub { color: var(--text-3); font-size: 12px; }
+
+.set { display: flex; align-items: flex-start; gap: 20px; padding: 12px 16px; border-top: 1px solid var(--line); }
+.set:first-child { border-top: 0; }
+.set .txt { flex: 1; min-width: 0; }
+.set .lbl { font-size: 13px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.set .hint { font-size: 11.5px; color: var(--text-3); margin-top: 3px; max-inline-size: 68ch; }
+.set .ctl { flex: none; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; justify-content: flex-end; max-inline-size: 340px; }
+.set.col { flex-direction: column; gap: 10px; }
+.set.col .ctl { justify-content: flex-start; max-inline-size: none; align-self: stretch; }
+
+/* ── Controls ───────────────────────────────────────────────────────── */
+.seg { display: inline-flex; background: var(--surface-1); border: 1px solid var(--line); border-radius: var(--r-md); padding: 2px; }
+.seg button { border: 0; background: none; color: var(--text-2); font-size: 12px; padding: 4px 10px; border-radius: var(--r-sm); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--surface-3); color: var(--text-1); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.seg.accent button[aria-pressed="true"] { background: var(--accent-dim); color: var(--accent-text); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 45%, transparent); }
+.btn { border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--text-1); font-size: 12px; padding: 5px 11px; border-radius: var(--r-md); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.btn:hover { background: var(--surface-3); }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn.primary { background: var(--accent-dim); border-color: color-mix(in oklab, var(--accent) 45%, transparent); color: var(--accent-text); }
+.btn.ghost { border-color: transparent; background: none; color: var(--text-2); }
+.btn.ghost:hover { background: var(--surface-2); color: var(--text-1); }
+.btn.sm { padding: 3px 8px; font-size: 11.5px; }
+.btn.shield { border-color: color-mix(in oklab, var(--warn) 40%, transparent); color: var(--warn); background: var(--warn-bg); }
+select, input[type="text"], input[type="number"] {
+  background: var(--surface-1); color: var(--text-1); border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm); padding: 4px 7px; font-family: inherit; font-size: 12.5px;
+}
+select:disabled, .btn:disabled { color: var(--text-3); }
+select:focus, input:focus { border-color: var(--accent); outline: none; }
+input[type="range"] { accent-color: var(--accent); inline-size: 260px; max-inline-size: 100%; }
+input[type="checkbox"] { accent-color: var(--accent); inline-size: 15px; block-size: 15px; }
+.switch { position: relative; inline-size: 36px; block-size: 20px; border-radius: var(--r-pill); border: 1px solid var(--line-strong); background: var(--surface-3); cursor: pointer; padding: 0; flex: none; }
+.switch::after { content: ""; position: absolute; inset-block-start: 2px; inset-inline-start: 2px; inline-size: 14px; block-size: 14px; border-radius: 50%; background: var(--text-3); transition: inset-inline-start var(--dur) var(--ease); }
+.switch[aria-checked="true"] { background: var(--accent-dim); border-color: color-mix(in oklab, var(--accent) 50%, transparent); }
+.switch[aria-checked="true"]::after { inset-inline-start: 18px; background: var(--accent); }
+.badge { font-size: 10.5px; padding: 1px 8px; border-radius: var(--r-pill); border: 1px solid var(--line-strong); color: var(--text-3); background: var(--surface-1); white-space: nowrap; }
+.badge.on { border-color: color-mix(in oklab, var(--ok) 45%, transparent); color: var(--ok); background: var(--ok-bg); }
+.badge.std { border-color: color-mix(in oklab, var(--accent) 40%, transparent); color: var(--accent-text); background: var(--accent-dim); }
+.badge.adm { border-color: color-mix(in oklab, var(--warn) 40%, transparent); color: var(--warn); background: var(--warn-bg); display: inline-flex; align-items: center; gap: 4px; }
+.badge.adm.granted { border-color: color-mix(in oklab, var(--ok) 45%, transparent); color: var(--ok); background: var(--ok-bg); }
+
+/* ── Previews ───────────────────────────────────────────────────────── */
+.preview { display: flex; align-items: center; gap: 12px; padding: 9px 12px; border: 1px dashed var(--line-strong); border-radius: var(--r-md); background: var(--surface-1); font-size: 12.5px; color: var(--text-2); flex-wrap: wrap; }
+.tray { inline-size: 40px; block-size: 40px; border-radius: 7px; background: var(--surface-3); border: 1px solid var(--line-strong); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px; flex: none; }
+.tray span { font-family: var(--font-mono); font-size: 10px; line-height: 1.1; color: var(--text-1); }
+.tray span.two { font-size: 9px; color: var(--text-2); }
+.opts { display: flex; flex-wrap: wrap; gap: 8px 18px; }
+.opt { display: flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--text-2); }
+.opt input:disabled + span { color: var(--text-3); }
+
+/* ── Rights ─────────────────────────────────────────────────────────── */
+.level { display: grid; grid-template-columns: auto minmax(0,1fr) auto; gap: 3px 12px; padding: 11px 16px; border-top: 1px solid var(--line); align-items: start; }
+.level:first-child { border-top: 0; }
+.level.now { background: color-mix(in oklab, var(--accent) 7%, transparent); box-shadow: inset 2px 0 0 var(--accent); }
+.level .nm { font-weight: 600; font-size: 13px; }
+.level .ds { grid-column: 2; color: var(--text-2); font-size: 12.5px; max-inline-size: 66ch; }
+.level .who { grid-column: 2; color: var(--text-3); font-size: 11.5px; }
+
+/* ── Tables ─────────────────────────────────────────────────────────── */
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+th { text-align: start; font-size: 10px; letter-spacing: .07em; text-transform: uppercase; color: var(--text-3); font-weight: 500; padding: 7px 10px 7px 16px; border-bottom: 1px solid var(--line); }
+td { padding: 7px 10px 7px 16px; border-top: 1px solid var(--line); }
+tr:first-child td { border-top: 0; }
+td.rt, th.rt { text-align: end; padding-inline-end: 16px; }
+
+/* ── Calm statement ─────────────────────────────────────────────────── */
+.quiet { border: 1px solid var(--line); border-radius: var(--r-lg); background: var(--surface-1); padding: 16px 18px; }
+.quiet h3 { margin: 0 0 6px; font-size: 13.5px; }
+.quiet p { margin: 0 0 8px; color: var(--text-2); font-size: 12.5px; max-inline-size: 76ch; }
+.quiet p:last-child { margin-bottom: 0; }
+
+/* ── Loading state, notices, dialogs ────────────────────────────────── */
+.bar { block-size: 4px; border-radius: 2px; background: var(--surface-3); overflow: hidden; inline-size: 180px; }
+.bar > i { display: block; block-size: 100%; background: var(--accent); inline-size: 0%; transition: inline-size var(--dur) linear; }
+.result { display: flex; align-items: center; gap: 10px; font-size: 12px; color: var(--text-2); flex-wrap: wrap; }
+.toast { position: fixed; inset-block-end: 22px; inset-inline-start: 50%; transform: translateX(-50%); background: var(--surface-3); border: 1px solid var(--line-strong); color: var(--text-1); border-radius: var(--r-lg); padding: 9px 14px; box-shadow: var(--shadow); font-size: 12.5px; display: flex; align-items: center; gap: 12px; z-index: 50; max-inline-size: 80vw; }
+dialog { border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--text-1); border-radius: var(--r-xl); padding: 0; inline-size: min(460px, 92vw); box-shadow: var(--shadow); }
+dialog::backdrop { background: rgba(0,0,0,.55); }
+dialog .head { padding: 16px 18px 0; display: flex; gap: 12px; align-items: flex-start; }
+dialog h2 { margin: 0 0 4px; font-size: 15px; }
+dialog p { margin: 0; color: var(--text-2); font-size: 12.5px; }
+dialog .body { padding: 14px 18px 0; }
+dialog ul { margin: 8px 0 0; padding-inline-start: 18px; color: var(--text-2); font-size: 12.5px; }
+dialog .foot { display: flex; gap: 10px; justify-content: flex-end; padding: 16px 18px 18px; }
+.countdown { block-size: 4px; border-radius: 2px; background: var(--surface-3); overflow: hidden; margin-block-start: 12px; }
+.countdown > i { display: block; block-size: 100%; background: var(--warn); inline-size: 100%; }
+</style>
+</head>
+<body>
+
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <symbol id="ico-shield" viewBox="0 0 16 16">
+    <path d="M8 1.6 13.4 3.5v4.1c0 3.2-2.2 5.6-5.4 6.8-3.2-1.2-5.4-3.6-5.4-6.8V3.5L8 1.6Z" fill="none" stroke="currentColor" stroke-width="1.3"/>
+    <path d="M5.9 8.1 7.4 9.7l2.8-3.2" fill="none" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/>
+  </symbol>
+</svg>
+
+<div class="titlebar">
+  <div class="brand">
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="var(--accent)" stroke-width="1.3"/><circle cx="8" cy="8" r="2" fill="var(--accent)"/></svg>
+    HardwareCockpit
+  </div>
+  <div class="tb">
+    <span class="chip"><span class="dot ok"></span>Dienst verbunden</span>
+    <span class="chip"><span class="dot ok"></span>Failsafe aktiv</span>
+    <span class="chip"><span class="dot ok"></span>Profil „Leise“</span>
+  </div>
+  <div class="caption">
+    <button aria-label="Minimieren"><svg width="10" height="10"><path d="M0 5h10" stroke="currentColor"/></svg></button>
+    <button aria-label="Maximieren"><svg width="10" height="10"><rect x=".5" y=".5" width="9" height="9" fill="none" stroke="currentColor"/></svg></button>
+    <button class="close" aria-label="Schließen"><svg width="10" height="10"><path d="M0 0l10 10M10 0L0 10" stroke="currentColor"/></svg></button>
+  </div>
+</div>
+
+<div class="shell">
+  <nav class="rail" aria-label="Hauptnavigation">
+    <div class="nav-group">Überwachen</div>
+    <button class="nav-item"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1.5"/><rect x="9" y="1.5" width="5.5" height="5.5" rx="1.5"/><rect x="1.5" y="9" width="5.5" height="5.5" rx="1.5"/><rect x="9" y="9" width="5.5" height="5.5" rx="1.5"/></svg><span class="nav-label">Dashboard</span></button>
+    <button class="nav-item"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M1.5 12c3-1 4-8 6.5-8s3.5 5 6.5 3"/></svg><span class="nav-label">Sensoren</span><span class="nav-badge num">42</span></button>
+    <div class="nav-group">Regeln</div>
+    <button class="nav-item"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M1.5 13C4 13 5 3 9 3c3 0 4 4 5.5 4"/></svg><span class="nav-label">Kurven</span></button>
+    <button class="nav-item"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="3.5" cy="8" r="2"/><circle cx="12.5" cy="4" r="2"/><circle cx="12.5" cy="12" r="2"/><path d="M5.5 7.4 10.6 4.6M5.5 8.6l5.1 2.8"/></svg><span class="nav-label">Steuerung</span></button>
+    <button class="nav-item"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1.5" y="3.5" width="13" height="9" rx="2"/><path d="M4.5 7h4"/></svg><span class="nav-label">Profile</span></button>
+    <button class="nav-item"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M8 2 14.5 13H1.5L8 2Z"/><path d="M8 6.5v3"/></svg><span class="nav-label">Alarme</span><span class="nav-badge num">1</span></button>
+    <div class="nav-group">System</div>
+    <button class="nav-item"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="2" width="12" height="12" rx="2.5"/><path d="M6 6h4v4H6z"/></svg><span class="nav-label">Plugins &amp; API</span></button>
+    <button class="nav-item" aria-current="page"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="2.5"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2"/></svg><span class="nav-label">Einstellungen</span></button>
+  </nav>
+
+  <main>
+    <div class="toolbar">
+      <h1>Einstellungen</h1>
+      <span class="sub">Alles lokal – die Einstellungen liegen in <span class="path">%ProgramData%\HardwareCockpit</span></span>
+      <div style="margin-inline-start:auto; display:flex; gap:10px; align-items:center; flex-wrap:wrap">
+        <span class="badge adm" id="levelBadge"><svg width="12" height="12"><use href="#ico-shield"/></svg><span id="levelBadgeText">Rechte: Bedienen</span></span>
+        <div class="seg accent" role="group" aria-label="Bedientiefe">
+          <button id="dSimple" aria-pressed="false">Einfach</button><button id="dExpert" aria-pressed="true">Experte</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="canvas">
+      <div class="settings">
+        <!-- ── Jump navigation ───────────────────────────────────────── -->
+        <aside class="jump">
+          <nav aria-label="Abschnitte">
+            <a href="#allgemein" aria-current="true">Allgemein</a>
+            <a href="#darstellung">Darstellung</a>
+            <a href="#dienst">Dienst</a>
+            <a href="#daten">Daten</a>
+            <a href="#rechte">Rechte</a>
+            <a href="#ueber">Über</a>
+          </nav>
+          <div class="note">Änderungen gelten sofort. Es gibt kein „Speichern“ – und keinen Neustart, außer wo es ausdrücklich steht.</div>
+        </aside>
+
+        <div>
+          <!-- ══ General ════════════════════════════════════════════════ -->
+          <section id="allgemein" aria-labelledby="h-allgemein">
+            <h2 class="sec-title" id="h-allgemein">Allgemein <span class="sub">Sprache, Einheiten, Start</span></h2>
+            <div class="card">
+              <div class="set">
+                <div class="txt">
+                  <div class="lbl"><label for="lang">Sprache</label></div>
+                  <div class="hint">Die Oberfläche wechselt sofort. Protokolle des Dienstes bleiben englisch, damit Fehlermeldungen suchbar bleiben.</div>
+                </div>
+                <div class="ctl"><select id="lang"><option value="de" selected>Deutsch</option><option value="en">English</option></select></div>
+              </div>
+              <div class="set">
+                <div class="txt">
+                  <div class="lbl">Einheiten</div>
+                  <div class="hint">Gilt für alle Temperaturen in Oberfläche, Infobereich und Export.</div>
+                </div>
+                <div class="ctl">
+                  <div class="seg" role="group" aria-label="Temperatureinheit">
+                    <button id="uC" aria-pressed="true">°C</button><button id="uF" aria-pressed="false">°F</button>
+                  </div>
+                </div>
+              </div>
+              <div class="set">
+                <div class="txt">
+                  <div class="lbl"><label for="numfmt">Zahlenformat</label></div>
+                  <div class="hint">Dezimaltrennzeichen und Tausenderpunkt für alle Messwerte.</div>
+                </div>
+                <div class="ctl"><select id="numfmt"><option value="de-DE" selected>1.234,5 – Deutsch</option><option value="en-US">1,234.5 – Englisch</option></select></div>
+              </div>
+              <div class="set col">
+                <div class="txt"><div class="lbl">Vorschau</div></div>
+                <div class="ctl">
+                  <div class="preview" style="inline-size:100%">
+                    <span>So sehen Messwerte dann aus:</span>
+                    <span class="num" id="pvTemp">47 °C</span><span class="sub">CPU Tctl</span>
+                    <span class="num" id="pvRpm">2.400 rpm</span><span class="sub">Pumpe</span>
+                    <span class="num" id="pvV">12,06 V</span><span class="sub">+12 V</span>
+                  </div>
+                </div>
+              </div>
+              <div class="set">
+                <div class="txt">
+                  <div class="lbl">Mit Windows starten</div>
+                  <div class="hint">Betrifft nur dieses Fenster. Der Dienst <span class="path">hwcockpitd</span> startet ohnehin mit Windows und regelt die Lüfter auch ohne geöffnete Oberfläche.</div>
+                </div>
+                <div class="ctl"><button class="switch" role="switch" aria-checked="true" aria-label="Mit Windows starten"></button></div>
+              </div>
+              <div class="set">
+                <div class="txt">
+                  <div class="lbl">Minimiert starten</div>
+                  <div class="hint">Das Fenster bleibt zu, HardwareCockpit liegt im Infobereich.</div>
+                </div>
+                <div class="ctl"><button class="switch" role="switch" aria-checked="true" aria-label="Minimiert starten"></button></div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ══ Appearance ═════════════════════════════════════════════ -->
+          <section id="darstellung" aria-labelledby="h-darstellung">
+            <h2 class="sec-title" id="h-darstellung">Darstellung <span class="sub">Theme, Dichte, Infobereich</span></h2>
+            <div class="card">
+              <div class="set">
+                <div class="txt">
+                  <div class="lbl">Theme</div>
+                  <div class="hint">„System“ folgt der Windows-Einstellung und wechselt mit ihr, auch im laufenden Betrieb.</div>
+                </div>
+                <div class="ctl">
+                  <div class="seg" role="group" aria-label="Theme">
+                    <button id="thDark" aria-pressed="true">Dunkel</button>
+                    <button id="thLight" aria-pressed="false">Hell</button>
+                    <button id="thSystem" aria-pressed="false">System</button>
+                  </div>
+                </div>
+              </div>
+              <div class="set">
+                <div class="txt">
+                  <div class="lbl">Dichte</div>
+                  <div class="hint">„Einfach“ blendet Expertenfelder aus – Abtastrate, Protokollstufe und die Sensor-Pfade. Nichts davon ändert sich dabei, es wird nur nicht gezeigt. Der Umschalter oben rechts macht dasselbe.</div>
+                </div>
+                <div class="ctl">
+                  <div class="seg accent" role="group" aria-label="Dichte">
+                    <button id="dSimple2" aria-pressed="false">Einfach</button><button id="dExpert2" aria-pressed="true">Experte</button>
+                  </div>
+                </div>
+              </div>
+              <div class="set col">
+                <div class="txt">
+                  <div class="lbl">Werte im Infobereich</div>
+                  <div class="hint">Höchstens zwei Werte, sonst ist das Symbol nicht mehr lesbar. Die Auswahl ändert nichts an der Regelung.</div>
+                </div>
+                <div class="ctl" style="flex-direction:column; align-items:flex-start; gap:12px">
+                  <div class="opts" id="trayOpts">
+                    <label class="opt"><input type="checkbox" value="cpu" checked><span>CPU-Temperatur</span></label>
+                    <label class="opt"><input type="checkbox" value="gpu"><span>GPU-Temperatur</span></label>
+                    <label class="opt"><input type="checkbox" value="fan" checked><span>CPU-Lüfter</span></label>
+                    <label class="opt"><input type="checkbox" value="noise"><span>Lautstärke (geschätzt)</span></label>
+                    <label class="opt"><input type="checkbox" value="prof"><span>Profilname</span></label>
+                  </div>
+                  <div class="preview">
+                    <div class="tray" id="trayPreview" aria-hidden="true"><span>47°</span><span class="two">780</span></div>
+                    <span id="trayText">Symbol im Infobereich: CPU-Temperatur und CPU-Lüfter</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ══ Service ════════════════════════════════════════════════ -->
+          <section id="dienst" aria-labelledby="h-dienst">
+            <h2 class="sec-title" id="h-dienst">Dienst <span class="sub">hwcockpitd – der einzige Schreiber auf der Hardware</span></h2>
+            <div class="card">
+              <div class="set">
+                <div class="txt">
+                  <div class="lbl"><span class="chip"><span class="dot ok"></span><b>läuft</b></span> <span class="badge">seit heute 06:12 Uhr · 7 h 50 min</span></div>
+                  <div class="hint">hwcockpitd 0.4.0 als LocalSystem · PawnIO 2.2.0 · Regelzyklus 1 s · verbunden über Named Pipe. Beim Beenden setzt der Dienst alle Lüfter auf den gesicherten Ursprungszustand zurück.</div>
+                </div>
+                <div class="ctl">
+                  <button class="btn" data-admin disabled>Neu starten</button>
+                  <button class="btn" data-admin disabled>Beenden</button>
+                  <button class="btn shield sm" data-elevate="Dienst beenden oder neu starten"><svg width="12" height="12"><use href="#ico-shield"/></svg>Erhöhen</button>
+                </div>
+              </div>
+              <div class="set expert-only">
+                <div class="txt">
+                  <div class="lbl"><label for="rate">Abtastrate</label> <span class="badge std">Standard 1 s</span></div>
+                  <div class="hint">Wie oft Sensoren gelesen und Kurven gerechnet werden. Schneller heißt mehr Zugriffe auf den Super-I/O-Chip; unter 1 s bringt das bei Lüftern nichts und kostet Rechenzeit.</div>
+                </div>
+                <div class="ctl">
+                  <select id="rate" data-admin disabled>
+                    <option>0,5 s</option><option selected>1 s (Standard)</option><option>2 s</option><option>5 s</option>
+                  </select>
+                  <button class="btn shield sm" data-elevate="Abtastrate ändern"><svg width="12" height="12"><use href="#ico-shield"/></svg>Erhöhen</button>
+                </div>
+              </div>
+              <div class="set expert-only">
+                <div class="txt">
+                  <div class="lbl"><label for="loglevel">Protokollstufe</label> <span class="badge std">Standard Warnung</span></div>
+                  <div class="hint">„Ausführlich“ schreibt jede Sekunde mehrere Zeilen – nur zur Fehlersuche einschalten. Protokolle liegen in <span class="path">%ProgramData%\HardwareCockpit\logs</span> und werden nach 7 Tagen gelöscht.</div>
+                </div>
+                <div class="ctl">
+                  <select id="loglevel" data-admin disabled>
+                    <option>Fehler</option><option selected>Warnung (Standard)</option><option>Info</option><option>Ausführlich</option>
+                  </select>
+                  <button class="btn shield sm" data-elevate="Protokollstufe ändern"><svg width="12" height="12"><use href="#ico-shield"/></svg>Erhöhen</button>
+                </div>
+              </div>
+              <div class="set">
+                <div class="txt">
+                  <div class="lbl">Diagnosepaket</div>
+                  <div class="hint">Sammelt Sensorliste, Registerdump des NCT6798D, Protokoll der letzten Stunde und die Konfiguration ohne persönliche Pfade in eine ZIP-Datei. Sie wird nur lokal abgelegt – HardwareCockpit versendet nichts.</div>
+                  <div class="result" id="diagResult" hidden style="margin-top:8px"></div>
+                </div>
+                <div class="ctl" style="flex-direction:column; align-items:flex-end; gap:6px">
+                  <button class="btn" id="diagBtn">Diagnosepaket erstellen</button>
+                  <div class="bar" id="diagBar" hidden><i></i></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ══ Data ═══════════════════════════════════════════════════ -->
+          <section id="daten" aria-labelledby="h-daten">
+            <h2 class="sec-title" id="h-daten">Daten <span class="sub">Verlauf, Speicherort, Sicherungen</span></h2>
+            <div class="card">
+              <div class="set col">
+                <div class="txt">
+                  <div class="lbl"><label for="hist">Verlaufsdauer</label> <span class="badge std">Standard 60 min</span></div>
+                  <div class="hint">Der Verlauf liegt im Arbeitsspeicher des Dienstes und wird beim Beenden verworfen. Längere Zeiträume kosten nur Speicher, nicht Rechenzeit.</div>
+                </div>
+                <div class="ctl" style="align-items:center; gap:14px">
+                  <input type="range" id="hist" min="0" max="6" step="1" value="2" aria-label="Verlaufsdauer" aria-valuetext="60 Minuten">
+                  <span class="num" id="histVal" style="min-inline-size:72px">60 <span class="unit">min</span></span>
+                  <span class="sub" id="histMem">≈ 1,2 MB Arbeitsspeicher · 42 Sensoren × 1 Wert/s × 8 Byte</span>
+                </div>
+              </div>
+              <div class="set">
+                <div class="txt">
+                  <div class="lbl">Speicherort</div>
+                  <div class="hint"><span class="path">%ProgramData%\HardwareCockpit</span> – darin <span class="path">config.json</span>, <span class="path">backups\</span>, <span class="path">logs\</span>. Der Ordner gehört dem Dienst; Schreibrechte hat nur die Gruppe der Verwalter.</div>
+                </div>
+                <div class="ctl"><button class="btn" id="openFolder">Ordner öffnen</button></div>
+              </div>
+              <div class="set">
+                <div class="txt">
+                  <div class="lbl">Konfiguration</div>
+                  <div class="hint">Export schreibt eine lesbare Datei mit Kurven, Profilen und Regeln – ohne Gerätekennung, ohne Benutzernamen. Import ersetzt die laufende Konfiguration und verlangt Verwalten-Rechte.</div>
+                </div>
+                <div class="ctl">
+                  <button class="btn" id="cfgExport">Exportieren</button>
+                  <button class="btn" data-admin disabled id="cfgImport">Importieren</button>
+                  <button class="btn shield sm" data-elevate="Konfiguration importieren"><svg width="12" height="12"><use href="#ico-shield"/></svg>Erhöhen</button>
+                </div>
+              </div>
+            </div>
+
+            <div class="card">
+              <header><h3>Sicherungen</h3><span class="sub">automatisch vor jeder Änderung an der Hardware-Regelung · die letzten 10 bleiben erhalten</span></header>
+              <table>
+                <thead><tr><th>Zeitpunkt</th><th>Anlass</th><th class="rt">Größe</th><th class="rt">Aktion</th></tr></thead>
+                <tbody>
+                  <tr><td class="num">20.09.2026 14:02</td><td>vor Profilwechsel „Leise“</td><td class="rt num">46 KB</td><td class="rt"><button class="btn sm" data-restore="20.09.2026 14:02">Wiederherstellen</button></td></tr>
+                  <tr><td class="num">19.09.2026 21:15</td><td>vor Änderung an Kurve „GPU leise“</td><td class="rt num">45 KB</td><td class="rt"><button class="btn sm" data-restore="19.09.2026 21:15">Wiederherstellen</button></td></tr>
+                  <tr><td class="num">17.09.2026 08:30</td><td>von Hand gesichert</td><td class="rt num">44 KB</td><td class="rt"><button class="btn sm" data-restore="17.09.2026 08:30">Wiederherstellen</button></td></tr>
+                  <tr><td class="num" style="color:var(--text-3)">15.09.2026 23:58</td>
+                      <td><span class="chip" style="color:var(--crit)"><span class="dot crit"></span>unvollständig – beim Schreiben abgebrochen</span></td>
+                      <td class="rt num" style="color:var(--text-3)">0 KB</td>
+                      <td class="rt"><button class="btn sm" disabled title="Diese Sicherung lässt sich nicht lesen">Wiederherstellen</button></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- ══ Rights ═════════════════════════════════════════════════ -->
+          <section id="rechte" aria-labelledby="h-rechte">
+            <h2 class="sec-title" id="h-rechte">Rechte <span class="sub">wer was darf</span></h2>
+            <div class="card">
+              <div class="level" id="lvRead">
+                <span class="dot idle" style="margin-top:5px"></span>
+                <span class="nm">Lesen</span>
+                <span id="lvReadNow"></span>
+                <span class="ds">Werte ansehen, Verlauf und Diagramme, Profile und Kurven anschauen. Keine Änderung an der Hardware.</span>
+                <span class="who">Gilt für alle angemeldeten Benutzer.</span>
+              </div>
+              <div class="level now" id="lvOp">
+                <span class="dot ok" style="margin-top:5px"></span>
+                <span class="nm">Bedienen</span>
+                <span id="lvOpNow"><span class="badge on">gilt gerade</span></span>
+                <span class="ds">Profil wechseln, Kurven bearbeiten, Lüfter testen, Diagnosepaket erstellen, Konfiguration exportieren.</span>
+                <span class="who">Gilt für Mitglieder der Gruppe <span class="path">HardwareCockpit-Benutzer</span>.</span>
+              </div>
+              <div class="level" id="lvAdm">
+                <span class="dot idle" style="margin-top:5px"></span>
+                <span class="nm">Verwalten</span>
+                <span id="lvAdmNow"><span class="badge adm"><svg width="12" height="12"><use href="#ico-shield"/></svg>Bestätigung nötig</span></span>
+                <span class="ds">Dienst starten und beenden, Abtastrate und Protokollstufe ändern, Konfiguration importieren, PawnIO-Modul tauschen.</span>
+                <span class="who">Verlangt eine Bestätigung mit erhöhten Rechten – Windows fragt dazu die Benutzerkontensteuerung.</span>
+              </div>
+              <div class="set">
+                <div class="txt">
+                  <div class="hint" style="max-inline-size:76ch">Die Stufe kommt aus der Windows-Gruppenzugehörigkeit; der Dienst prüft sie bei jeder Anfrage an der Named Pipe. Die Oberfläche versteckt nichts, was du nicht darfst – sie markiert es mit dem Schild und erklärt, was fehlt.</div>
+                </div>
+                <div class="ctl">
+                  <button class="btn shield" id="elevateAll"><svg width="13" height="13"><use href="#ico-shield"/></svg>Verwalten anfordern</button>
+                  <button class="btn" id="dropRights" hidden>Rechte abgeben</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- ══ About ══════════════════════════════════════════════════ -->
+          <section id="ueber" aria-labelledby="h-ueber">
+            <h2 class="sec-title" id="h-ueber">Über <span class="sub">Versionen, Update-Prüfung, Lizenz</span></h2>
+            <div class="card">
+              <div class="set">
+                <div class="txt">
+                  <div class="lbl">Versionen</div>
+                  <div class="hint">
+                    HardwareCockpit 0.4.0 (Entwurf) · Dienst hwcockpitd 0.4.0 · PawnIO 2.2.0 (Hash gegen das offizielle Release geprüft) · Windows 11 Build 26200 x64.
+                  </div>
+                </div>
+                <div class="ctl"><button class="btn" id="copyVersions">Angaben kopieren</button></div>
+              </div>
+              <div class="set">
+                <div class="txt">
+                  <div class="lbl">Beim Start auf Updates prüfen</div>
+                  <div class="hint">Die Prüfung läuft <b style="color:var(--text-1)">in dieser Oberfläche</b>, nicht im Dienst. <b style="color:var(--text-1)">Der Dienst hat keinerlei Netzwerkzugriff</b> – das ist fest verdrahtet und lässt sich nicht einschalten. Abgeschaltet fragt HardwareCockpit nie nach draußen.</div>
+                  <div class="result" style="margin-top:8px"><span class="chip"><span class="dot ok"></span>Zuletzt geprüft heute 06:12 · Version 0.4.0 ist aktuell</span></div>
+                </div>
+                <div class="ctl">
+                  <button class="btn sm" id="checkNow">Jetzt prüfen</button>
+                  <button class="switch" id="updSwitch" role="switch" aria-checked="true" aria-label="Beim Start auf Updates prüfen"></button>
+                </div>
+              </div>
+              <div class="set">
+                <div class="txt">
+                  <div class="lbl">Lizenz und Herkunft</div>
+                  <div class="hint">HardwareCockpit steht unter MPL-2.0. Teile der Hardware-Schicht sind aus LibreHardwareMonitor portiert und tragen Quellverweis und Lizenzkopf in der jeweiligen Datei.</div>
+                </div>
+                <div class="ctl"><button class="btn" id="thirdParty">Drittanbieter-Hinweise</button></div>
+              </div>
+            </div>
+
+            <div class="quiet" style="margin-top:12px">
+              <h3>Keine Telemetrie, keine Konten</h3>
+              <p>HardwareCockpit sammelt keine Nutzungsdaten, zählt keine Starts und sendet nichts an uns. Es gibt keine Anmeldung, kein Konto und keine Gerätekennung.</p>
+              <p>Alle Werte, Kurven und Profile bleiben auf diesem Rechner in <span class="path">%ProgramData%\HardwareCockpit</span>. Was hinausgeht, geht nur, weil du auf „Exportieren“ oder „Diagnosepaket erstellen“ gedrückt hast – und landet als Datei in einem Ordner, nicht im Netz.</p>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
+  </main>
+</div>
+
+<!-- Confirmation with elevated rights -->
+<dialog id="dlgAdmin">
+  <div class="head">
+    <span style="color:var(--warn); flex:none"><svg width="22" height="22"><use href="#ico-shield"/></svg></span>
+    <div>
+      <h2>Verwalten-Rechte anfordern</h2>
+      <p id="dlgAdminAction">Angeforderte Aktion: –</p>
+    </div>
+  </div>
+  <div class="body">
+    <p>Windows zeigt dazu die Abfrage der Benutzerkontensteuerung. HardwareCockpit fragt selbst nie nach einem Kennwort und speichert keine Anmeldedaten.</p>
+    <ul>
+      <li>Die Stufe gilt, bis du dieses Fenster schließt.</li>
+      <li>Der Dienst protokolliert jede Verwalten-Aktion mit Zeitpunkt und Benutzer.</li>
+      <li>Vor jeder Änderung an der Regelung wird automatisch eine Sicherung angelegt.</li>
+    </ul>
+  </div>
+  <div class="foot">
+    <button class="btn" id="admCancel">Abbrechen</button>
+    <button class="btn shield" id="admOk"><svg width="13" height="13"><use href="#ico-shield"/></svg>Erhöhen</button>
+  </div>
+</dialog>
+
+<!-- Risky change with countdown and automatic revert -->
+<dialog id="dlgRestore">
+  <div class="head">
+    <svg width="20" height="20" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2 15 13.5H1L8 2Z" stroke="var(--warn)" stroke-width="1.3"/><path d="M8 6.2v3.1M8 11.2h.01" stroke="var(--warn)" stroke-width="1.4" stroke-linecap="round"/></svg>
+    <div>
+      <h2>Sicherung wiederherstellen?</h2>
+      <p id="dlgRestoreWhich">Sicherung vom –</p>
+    </div>
+  </div>
+  <div class="body">
+    <p>Kurven, Profile und Umschaltregeln werden ersetzt und gelten sofort. Die Lüfter drehen danach womöglich anders als jetzt.</p>
+    <p class="num" style="margin-top:10px; color:var(--text-1)">Automatische Rücknahme in <span id="cdNum">15</span> s</p>
+    <div class="countdown"><i id="cdBar"></i></div>
+  </div>
+  <div class="foot">
+    <button class="btn" id="cdRevert">Zurücknehmen</button>
+    <button class="btn primary" id="cdKeep">Beibehalten</button>
+  </div>
+</dialog>
+
+<div class="toast" id="toast" hidden><span id="toastText"></span><button class="btn ghost sm" id="toastClose">Schließen</button></div>
+
+<script>
+const $ = id => document.getElementById(id);
+
+/* ════ State ═══════════════════════════════════════════════════════════ */
+const state = {
+  locale: "de-DE",
+  unit: "C",
+  theme: "dark",
+  expert: true,
+  admin: false
+};
+
+/* ════ Notice ══════════════════════════════════════════════════════════ */
+function toast(text) {
+  $("toastText").textContent = text;
+  $("toast").hidden = false;
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => { $("toast").hidden = true; }, 7000);
+}
+$("toastClose").addEventListener("click", () => { $("toast").hidden = true; });
+
+/* ════ Theme: dark / light / system ════════════════════════════════════ */
+const mqDark = matchMedia("(prefers-color-scheme: dark)");
+function applyTheme() {
+  const t = state.theme === "system" ? (mqDark.matches ? "dark" : "light") : state.theme;
+  document.documentElement.dataset.theme = t;
+  $("thDark").setAttribute("aria-pressed", String(state.theme === "dark"));
+  $("thLight").setAttribute("aria-pressed", String(state.theme === "light"));
+  $("thSystem").setAttribute("aria-pressed", String(state.theme === "system"));
+}
+$("thDark").addEventListener("click", () => { state.theme = "dark"; applyTheme(); });
+$("thLight").addEventListener("click", () => { state.theme = "light"; applyTheme(); });
+$("thSystem").addEventListener("click", () => { state.theme = "system"; applyTheme(); toast("Theme folgt jetzt der Windows-Einstellung."); });
+mqDark.addEventListener("change", () => { if (state.theme === "system") applyTheme(); });
+applyTheme();
+
+/* ════ Density: simple / expert ════════════════════════════════════════ */
+function applyDensity() {
+  const e = state.expert;
+  [["dExpert", e], ["dSimple", !e], ["dExpert2", e], ["dSimple2", !e]]
+    .forEach(([id, on]) => $(id).setAttribute("aria-pressed", String(on)));
+  document.querySelectorAll(".expert-only").forEach(el => { el.hidden = !e; });
+}
+["dExpert", "dExpert2"].forEach(id => $(id).addEventListener("click", () => { state.expert = true; applyDensity(); }));
+["dSimple", "dSimple2"].forEach(id => $(id).addEventListener("click", () => { state.expert = false; applyDensity(); }));
+applyDensity();
+
+/* ════ Units and number format ═════════════════════════════════════════ */
+const fmt = (v, d = 0) => v.toLocaleString(state.locale, { minimumFractionDigits: d, maximumFractionDigits: d });
+const temp = c => state.unit === "C" ? `${fmt(c)} °C` : `${fmt(c * 9 / 5 + 32, 1)} °F`;
+
+function renderPreview() {
+  $("pvTemp").textContent = temp(47);
+  $("pvRpm").textContent = fmt(2400) + " rpm";
+  $("pvV").textContent = fmt(12.06, 2) + " V";
+  $("uC").setAttribute("aria-pressed", String(state.unit === "C"));
+  $("uF").setAttribute("aria-pressed", String(state.unit === "F"));
+  renderTray();
+  renderHistory();
+}
+$("uC").addEventListener("click", () => { state.unit = "C"; renderPreview(); });
+$("uF").addEventListener("click", () => { state.unit = "F"; renderPreview(); });
+$("numfmt").addEventListener("change", e => { state.locale = e.target.value; renderPreview(); });
+$("lang").addEventListener("change", e => {
+  toast(e.target.value === "de"
+    ? "Sprache: Deutsch. Die Oberfläche wechselt sofort."
+    : "Language set to English. In the mockup the texts stay German – it only shows that the switch takes effect without a restart.");
+});
+
+/* ════ Values in the notification area (at most two) ═══════════════════ */
+const TRAY = {
+  cpu:   { short: () => temp(47).replace(" °C", "°").replace(" °F", "°"), label: "CPU-Temperatur" },
+  gpu:   { short: () => temp(38).replace(" °C", "°").replace(" °F", "°"), label: "GPU-Temperatur" },
+  fan:   { short: () => fmt(780), label: "CPU-Lüfter" },
+  noise: { short: () => fmt(28), label: "Lautstärke (geschätzt)" },
+  prof:  { short: () => "Lei", label: "Profilname" }
+};
+function trayBoxes() { return [...$("trayOpts").querySelectorAll("input")]; }
+function renderTray() {
+  const on = trayBoxes().filter(b => b.checked);
+  trayBoxes().forEach(b => { b.disabled = !b.checked && on.length >= 2; });
+  const box = $("trayPreview");
+  box.innerHTML = on.length
+    ? on.map((b, i) => `<span class="${i ? "two" : ""}">${TRAY[b.value].short()}</span>`).join("")
+    : '<span class="two">–</span>';
+  $("trayText").textContent = on.length
+    ? "Symbol im Infobereich: " + on.map(b => TRAY[b.value].label).join(" und ")
+    : "Kein Wert gewählt – das Symbol zeigt nur den Zustand des Dienstes.";
+}
+$("trayOpts").addEventListener("change", renderTray);
+
+/* ════ History duration and memory needed ══════════════════════════════ */
+const DURATIONS = [15, 30, 60, 120, 240, 480, 1440];   // minutes
+const SENSORS = 42, BYTES_PER_VALUE = 8;
+function renderHistory() {
+  const min = DURATIONS[+$("hist").value];
+  const mb = SENSORS * BYTES_PER_VALUE * min * 60 / 1048576;
+  const label = min > 60 ? `${fmt(min / 60)} <span class="unit">h</span>` : `${fmt(min)} <span class="unit">min</span>`;
+  $("histVal").innerHTML = label + (min === 60 ? ' <span class="badge std">Standard</span>' : "");
+  $("histMem").textContent = `≈ ${fmt(mb, 1)} MB Arbeitsspeicher · ${SENSORS} Sensoren × 1 Wert/s × ${BYTES_PER_VALUE} Byte`;
+  $("hist").setAttribute("aria-valuetext", min > 60 ? `${min / 60} Stunden` : `${min} Minuten`);
+}
+$("hist").addEventListener("input", renderHistory);
+
+/* ════ Elevated rights ═════════════════════════════════════════════════ */
+const dlgAdmin = $("dlgAdmin");
+function askElevation(action) {
+  $("dlgAdminAction").textContent = "Angeforderte Aktion: " + action;
+  dlgAdmin.showModal();
+}
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("[data-elevate]");
+  if (b) askElevation(b.dataset.elevate);
+});
+$("elevateAll").addEventListener("click", () => askElevation("Verwalten-Stufe für diese Sitzung"));
+$("admCancel").addEventListener("click", () => {
+  dlgAdmin.close();
+  toast("Abgebrochen. Es gilt weiter die Stufe „Bedienen“.");
+});
+$("admOk").addEventListener("click", () => { dlgAdmin.close(); setAdmin(true); });
+
+function setAdmin(on) {
+  state.admin = on;
+  document.querySelectorAll("[data-admin]").forEach(el => { el.disabled = !on; });
+  document.querySelectorAll("[data-elevate]").forEach(el => { el.hidden = on; });
+  $("levelBadgeText").textContent = on ? "Rechte: Verwalten" : "Rechte: Bedienen";
+  $("levelBadge").className = on ? "badge adm granted" : "badge adm";
+  $("lvOp").classList.toggle("now", !on);
+  $("lvAdm").classList.toggle("now", on);
+  $("lvOpNow").innerHTML = on ? "" : '<span class="badge on">gilt gerade</span>';
+  $("lvAdmNow").innerHTML = on
+    ? '<span class="badge on">gilt gerade · für diese Sitzung</span>'
+    : '<span class="badge adm"><svg width="12" height="12"><use href="#ico-shield"/></svg>Bestätigung nötig</span>';
+  $("elevateAll").hidden = on;
+  $("dropRights").hidden = !on;
+  toast(on
+    ? "Verwalten gilt für diese Sitzung. Jede Aktion wird protokolliert."
+    : "Rechte abgegeben. Es gilt wieder „Bedienen“.");
+}
+$("dropRights").addEventListener("click", () => setAdmin(false));
+
+/* ════ Diagnostic bundle: loading state ════════════════════════════════ */
+$("diagBtn").addEventListener("click", () => {
+  const btn = $("diagBtn"), bar = $("diagBar"), res = $("diagResult");
+  btn.disabled = true; btn.textContent = "wird erstellt …";
+  res.hidden = true; bar.hidden = false;
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  const steps = reduced ? 1 : 4;
+  let n = 0;
+  const tick = () => {
+    n++;
+    bar.firstElementChild.style.inlineSize = Math.round(n / steps * 100) + "%";
+    if (n < steps) { setTimeout(tick, 450); return; }
+    setTimeout(() => {
+      bar.hidden = true; bar.firstElementChild.style.inlineSize = "0%";
+      btn.disabled = false; btn.textContent = "Diagnosepaket erstellen";
+      res.hidden = false;
+      res.innerHTML = '<span class="chip"><span class="dot ok"></span>'
+        + '<span class="path">Diagnose_2026-09-20_1402.zip</span></span>'
+        + '<span class="num">2,4 MB</span>'
+        + '<span>in <span class="path">%ProgramData%\\HardwareCockpit\\diagnose</span> abgelegt · nichts versendet</span>'
+        + '<button class="btn sm">Ordner öffnen</button>';
+    }, reduced ? 0 : 300);
+  };
+  tick();
+});
+
+/* ════ Restore a backup: countdown with revert ═════════════════════════ */
+const dlgRestore = $("dlgRestore");
+let cdTimer;
+document.addEventListener("click", ev => {
+  const b = ev.target.closest("[data-restore]");
+  if (!b || b.disabled) return;
+  $("dlgRestoreWhich").textContent = "Sicherung vom " + b.dataset.restore;
+  dlgRestore.showModal();
+  let left = 15;
+  $("cdNum").textContent = left;
+  $("cdBar").style.inlineSize = "100%";
+  clearInterval(cdTimer);
+  cdTimer = setInterval(() => {
+    left--; $("cdNum").textContent = left;
+    $("cdBar").style.inlineSize = (left / 15 * 100) + "%";
+    if (left <= 0) {
+      clearInterval(cdTimer); dlgRestore.close();
+      toast("Nicht bestätigt – die vorherige Konfiguration gilt wieder. Nichts geht verloren.");
+    }
+  }, 1000);
+});
+$("cdRevert").addEventListener("click", () => { clearInterval(cdTimer); dlgRestore.close(); toast("Zurückgenommen. Es gilt weiter die laufende Konfiguration."); });
+$("cdKeep").addEventListener("click", () => { clearInterval(cdTimer); dlgRestore.close(); toast("Sicherung übernommen. Eine neue Sicherung des vorherigen Standes liegt bereits in der Liste."); });
+
+/* ════ Odds and ends ═══════════════════════════════════════════════════ */
+$("openFolder").addEventListener("click", () => toast("Explorer öffnet C:\\ProgramData\\HardwareCockpit."));
+$("cfgExport").addEventListener("click", () => toast("HardwareCockpit_2026-09-20.json exportiert – enthält Kurven, Profile und Regeln, keine Gerätekennung."));
+$("cfgImport").addEventListener("click", () => toast("Import: Datei wählen. Vor dem Ersetzen legt HardwareCockpit automatisch eine Sicherung an."));
+$("copyVersions").addEventListener("click", () => toast("Versionsangaben in die Zwischenablage kopiert – praktisch für Fehlerberichte."));
+$("thirdParty").addEventListener("click", () => toast("THIRD-PARTY-NOTICES wird geöffnet · erzeugt aus den Abhängigkeiten, nicht von Hand gepflegt."));
+$("checkNow").addEventListener("click", () => toast("Geprüft: Version 0.4.0 ist aktuell. Die Anfrage kam aus der Oberfläche, nicht aus dem Dienst."));
+$("updSwitch").addEventListener("click", () => {
+  const on = $("updSwitch").getAttribute("aria-checked") !== "true";
+  $("updSwitch").setAttribute("aria-checked", String(on));
+  $("checkNow").disabled = !on;
+  toast(on ? "Update-Prüfung beim Start ist an." : "Update-Prüfung aus. HardwareCockpit fragt jetzt nirgends mehr nach.");
+});
+document.querySelectorAll('.switch[role="switch"]').forEach(sw => {
+  if (sw.id) return;   // switches with their own logic
+  sw.addEventListener("click", () => sw.setAttribute("aria-checked", String(sw.getAttribute("aria-checked") !== "true")));
+});
+
+/* ════ Jump navigation: mark the active section ════════════════════════ */
+const canvas = document.querySelector(".canvas");
+const secs = [...document.querySelectorAll("section[id]")];
+const links = [...document.querySelectorAll(".jump a")];
+function spy() {
+  const top = canvas.getBoundingClientRect().top;
+  let cur = secs[0].id;
+  secs.forEach(s => { if (s.getBoundingClientRect().top - top <= 72) cur = s.id; });
+  links.forEach(a => {
+    if (a.getAttribute("href") === "#" + cur) a.setAttribute("aria-current", "true");
+    else a.removeAttribute("aria-current");
+  });
+}
+canvas.addEventListener("scroll", spy, { passive: true });
+spy();
+
+renderPreview();
+</script>
+</body>
+</html>

@@ -1,0 +1,92 @@
+[package]
+name = "hwcockpit-platform"
+version = "0.1.0"
+description = "Windows system functions without hardware access: service, pipe security, power; the desktop's apart"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+# `windows-core` is named only by the code `windows`' `implement` macro
+# writes (`desktop/activator.rs`), never by a `use` of this crate's own, so
+# a check for unused dependencies that reads the source cannot see it.
+[package.metadata.cargo-machete]
+ignored = ["windows-core"]
+
+[target.'cfg(windows)'.dependencies]
+windows = { workspace = true, features = [
+    # XmlDocument, for the text of a Windows notification (ADR-0106).
+    "Data_Xml_Dom",
+    # RtlGetVersion, for the version Windows runs at rather than the one a
+    # manifest claims (ADR-0210).
+    "Wdk_System_SystemServices",
+    "Win32_Foundation",
+    # GetUserDefaultUILanguage, for the window's language before one was chosen (ADR-0107).
+    "Win32_Globalization",
+    # GetSysColor, for the colours of a contrast theme (ADR-0218).
+    "Win32_Graphics_Gdi",
+    # The WLAN service through `wlanapi.dll` (`wireless.rs`, ADR-0279): the
+    # radio of this machine's own connection for the service (ADR-0157), and
+    # the networks in range for the window (ADR-0278).
+    "Win32_NetworkManagement_WiFi",
+    "Win32_Security",
+    "Win32_Security_Authorization",
+    # BCryptGenRandom, for the salt of a diagnostic report.
+    "Win32_Security_Cryptography",
+    "Win32_Storage_FileSystem",
+    "Win32_System_Com",
+    "Win32_System_Console",
+    # CreateToolhelp32Snapshot, for the processes this one started (ADR-0137).
+    "Win32_System_Diagnostics_ToolHelp",
+    "Win32_System_EventLog",
+    "Win32_System_IO",
+    # SetDefaultDllDirectories.
+    "Win32_System_LibraryLoader",
+    "Win32_System_Pipes",
+    # GetProcessMemoryInfo, for what a process holds (ADR-0137).
+    "Win32_System_ProcessStatus",
+    "Win32_System_Registry",
+    "Win32_System_Power",
+    "Win32_System_Services",
+    "Win32_System_SystemInformation",
+    # GUID_ACTIVE_POWERSCHEME, for the power plan followed (ADR-0210).
+    "Win32_System_SystemServices",
+    "Win32_System_Threading",
+    # SystemTimeToTzSpecificLocalTime, for a moment as this machine's clock
+    # writes it (the window's connection panel, ADR-0218).
+    "Win32_System_Time",
+    # HIGHCONTRASTW, whether a contrast theme is on (ADR-0218).
+    "Win32_UI_Accessibility",
+    "Win32_UI_Shell",
+    # COMDLG_FILTERSPEC and the item lists, for the file dialogs and Explorer
+    # (F-041, ADR-0023).
+    "Win32_UI_Shell_Common",
+    "Win32_UI_WindowsAndMessaging",
+    # The toasts of the window's notifications (ADR-0106, ADR-0114).
+    "UI_Notifications",
+    # INotificationActivationCallback, the COM class Windows calls for a press
+    # on a notification in the notification centre (ADR-0245;
+    # `desktop/activator.rs`).
+    "Win32_UI_Notifications",
+]  }
+# The COM class of `desktop/activator.rs` is built with `windows`' `implement`
+# macro, whose code names this crate by its own name; it is the `windows-core`
+# that `windows` itself is built on, nothing new in the tree (ADR-0245).
+windows-core = { workspace = true }
+
+[dependencies]
+thiserror = { workspace = true }
+tracing = { workspace = true }
+# The log of the window and of the command line, one file a day per user
+# (`userlog`, ADR-0017); the service has both already.
+tracing-appender = { workspace = true }
+tracing-subscriber = { workspace = true }
+
+[features]
+# Helpers that only a test may call, for the tests of the crates above this one
+# (`folder::secure_directory_for_tests`). Never on in a build of the service:
+# `hwcockpitd` asks for it as a dev-dependency only.
+test-support = []
+
+[lints]
+workspace = true

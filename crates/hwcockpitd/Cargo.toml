@@ -1,0 +1,44 @@
+[package]
+name = "hwcockpitd"
+version = "0.1.0"
+description = "HardwareCockpit service: control loop, watchdog, IPC server"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[build-dependencies]
+# Finds rc.exe from the Windows SDK and links the message table the event
+# viewer needs (ADR-0030). The window's build script uses it as well.
+embed-resource = "3"
+
+[dependencies]
+anyhow = { workspace = true }
+hwcockpit-config = { path = "../hwcockpit-config" }
+hwcockpit-engine = { path = "../hwcockpit-engine" }
+hwcockpit-hw = { path = "../hwcockpit-hw" }
+hwcockpit-ipc = { path = "../hwcockpit-ipc", features = ["internal"] }
+hwcockpit-platform = { path = "../hwcockpit-platform" }
+# Pseudonymising what a diagnostic report would otherwise name.
+sha2 = { workspace = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+tracing = { workspace = true }
+tracing-subscriber = { workspace = true }
+# The service's log, one file a day (ADR-0017).
+tracing-appender = { workspace = true }
+
+[dev-dependencies]
+# The property that no request makes `dispatch` panic (ADR-0085). Already in
+# the workspace for the engine, the configuration and the protocol.
+proptest = { workspace = true }
+# The same crate with the helpers only a test may call.
+hwcockpit-platform = { path = "../hwcockpit-platform", features = ["test-support"] }
+
+[features]
+# Forwards the hardware test feature; never enable it in CI.
+hw-tests = ["hwcockpit-hw/hw-tests"]
+
+[lints]
+workspace = true

@@ -1,0 +1,18 @@
+%% Reaction to faults – embedded in security-model.md, section 2.2
+flowchart TD
+    start["Fault"] --> kind{"Kind of fault"}
+    kind -->|"UI or CLI crashes"| a1["Service keeps regulating;<br/>the session's leases end"]
+    kind -->|"Control loop hangs"| b1["Watchdog: no heartbeat<br/>for n cycles"]
+    b1 --> b2{"Hardware lock<br/>free?"}
+    b2 -->|"yes"| b3["restore() of all controls,<br/>takeover after recovery"]
+    b2 -->|"no, driver call hangs"| c3
+    kind -->|"Panic in the service"| c1["Panic hook: restore(),<br/>if lock is free"]
+    c1 --> c3["Process ends"]
+    kind -->|"Hard crash"| c3
+    c3 --> c4["Service control manager<br/>restarts the service"]
+    c4 --> c5["Saved states adopted from state/restore.json,<br/>nothing handed back first; the first pass hands back<br/>what the new plan does not drive"]
+    c5 -->|"no first pass 7 s after the adoption"| b2
+    c4 -->|"repeated failed start"| c6["hwcockpitd --restore-only:<br/>only restore(), no control;<br/>100 % where restore() is refused"]
+    kind -->|"Sensor fails"| d1["Control's failure behaviour,<br/>default: hardware automatic"]
+    kind -->|"Processor above emergency limit"| e1["all controlled controls 100 %,<br/>regardless of curves;<br/>a card's fan to its own automatic"]
+    kind -->|"Pump or CPU fan stands while driven"| f1["alarm, then all controlled controls 100 %<br/>until it turns again for 5 s;<br/>a card's fan to its own automatic"]

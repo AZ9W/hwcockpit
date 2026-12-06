@@ -1,0 +1,381 @@
+HardwareCockpit hardware report
+========================
+
+Tool:         hwcockpitd 0.1.0
+Build:        release
+Report:       5ecc321c
+Uptime:       2389 s
+Elevated:     yes
+
+PawnIO
+------
+Installed:    2.2.0.0
+Location:     C:\Program Files\PawnIO
+Interface:    2.0.0
+
+Module
+------
+Release:      0.2.11
+Name:         LpcIO
+Source:       embedded
+
+Bus mutexes (one second, every 20 ms)
+-------------------------------------
+Global\Access_ISABUS.HTP.Method      absent 50  all access  0  use only  0  closed  0  of 50
+Global\Access_PCI                    absent 50  all access  0  use only  0  closed  0  of 50
+
+Detection
+---------
+
+Chip:         ITE IT8688E
+Id:           0x8688
+Slot:         0 (index port 0x2E)
+Base address: 0x0A40
+Access:       ite-indexed
+Verified:     from tables, unconfirmed
+Writable:     true
+
+Result
+------
+Recognised chips:   1
+Register dumps:     1
+Unattributable:     0
+
+SUCCESS: a chip was recognised and its registers were read. This report
+contains everything that was needed.
+
+Register Dump
+-------------
+
+Chip:         ITE IT8688E
+Chip Id:      0x8688
+Revision:     0x88
+Base Address: 0x0A40
+Access:       ite-indexed
+Note:         active bank 0, not changed by this run
+
+Hardware Monitor Registers
+
+        00 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F
+
+ 0000   19 10 00 00 DF FF 08 20 FF 98 48 40 80 03 B6 FF
+ 0010   FE FF FF 77 C0 D0 C0 C0 03 02 FF FF FF FF 19 19
+ 0020   1B A7 A9 A5 5C 4C 73 89 7C 2C 29 2C 14 26 2B 80
+ 0030   FF 00 FF 00 FF 00 FF 00 FF 00 FF 00 FF 00 FF 00
+ 0040   7F 7F 7F 7F 50 00 5F 40 AD 6A D4 00 00 00 00 00
+ 0050   FF 18 7F 7F 7F 40 00 00 90 00 23 12 65 00 00 00
+ 0060   00 14 5A 46 18 03 00 00 00 14 5A 46 18 03 00 FF
+ 0070   00 14 5A 46 18 03 00 2E 00 00 96 00 00 00 0F 98
+ 0080   00 00 00 00 FF FF FF FF 00 00 00 00 00 AE 00 37
+ 0090   00 00 00 00 FF 10 10 10 42 99 00 00 01 0E F2 2C
+ 00A0   00 00 96 00 00 0A 0F 98 7F 7F 96 80 00 00 0F 98
+
+Sensors
+-------
+
+Voltages are measured at the chip pin. Mainboards put dividers in front
+of some rails, so a value may be half of what the rail really carries.
+
+  V0   0.324 V
+  V1   2.004 V
+  V2   2.028 V
+  V3   1.980 V
+  V4   1.104 V
+  V5   0.912 V
+  V6   1.380 V
+  V7   1.644 V
+  V8   1.488 V
+  V9   1.536 V
+
+  T0  TMPIN0                   44.0 C   labelled by the chip
+  T1  TMPIN1                   41.0 C   labelled by the chip
+  T2  TMPIN2                   44.0 C   labelled by the chip
+  T3  TMPIN3                   20.0 C   labelled by the chip
+  T4  TMPIN4                   38.0 C   labelled by the chip
+  T5  TMPIN5                   43.0 C   labelled by the chip
+
+  P0      - %   PWM   board automatic
+  P1      - %   PWM   board automatic
+  P2      - %   PWM   board automatic
+  P3      - %   PWM   board automatic
+  P4      - %   PWM   board automatic
+
+Fan output registers, as a takeover would save them:
+  P0  board automatic: mode 0x0015=0xD0 setpoint 0x0063=0x46 enable 0x0013=0x77
+  P1  board automatic: mode 0x0016=0xC0 setpoint 0x006B=0x46 enable 0x0013=0x77
+  P2  board automatic: mode 0x0017=0xC0 setpoint 0x0073=0x46 enable 0x0013=0x77
+  P3  board automatic: mode 0x007F=0x98 setpoint 0x007B=0x00
+  P4  board automatic: mode 0x00A7=0x98 setpoint 0x00A3=0x00
+
+  F0    875 rpm
+  F1    972 rpm
+  F2  no pulses - empty header or a fan that is not turning
+  F3  counter out of range
+  F4  counter out of range
+  F5  counter out of range
+
+Register map
+------------
+
+Where every reading above comes from, and the settings that decide what is
+read. How far this map is confirmed on hardware is under "Verified" in the
+detection above. A reading that does not match the BIOS or another tool
+points at the line to look at.
+
+  shared       0x0077=0x2E                         not asked for this chip - no source gives it a meaning here; 0x2C-0x2E read per the table
+  main ctrl    0x0013=0x77                         PWM operation of outputs 0-2: on on on; bits 4-6: on on on (fan enable, not asked here)
+  F3 enable    0x000C=0x80                         bit 4: off
+  F4 enable    0x000C=0x80                         bit 5: off
+  F5 enable    0x000C=0x80                         bit 2: off
+  V0           0x0020=0x1B                         0.324 V
+  V1           0x0021=0xA7                         2.004 V
+  V2           0x0022=0xA9                         2.028 V
+  V3           0x0023=0xA5                         1.980 V
+  V4           0x0024=0x5C                         1.104 V
+  V5           0x0025=0x4C                         0.912 V
+  V6           0x0026=0x73                         1.380 V
+  V7           0x0027=0x89                         1.644 V
+  V8           0x0028=0x7C                         1.488 V
+  V9           0x002F=0x80                         1.536 V
+  T0 TMPIN0    0x0029=0x2C                         44 C
+  T1 TMPIN1    0x002A=0x29                         41 C
+  T2 TMPIN2    0x002B=0x2C                         44 C
+  T3 TMPIN3    0x002C=0x14                         20 C
+  T4 TMPIN4    0x002D=0x26                         38 C
+  T5 TMPIN5    0x002E=0x2B                         43 C
+  F0           0x000D=0x03 0x0018=0x03             875 rpm
+  F1           0x000E=0xB6 0x0019=0x02             972 rpm
+  F2           0x000F=0xFF 0x001A=0xFF             no pulses
+  F3           0x0080=0x00 0x0081=0x00             switched off - not read
+  F4           0x0082=0x00 0x0083=0x00             switched off - not read
+  F5           0x004C=0x00 0x004D=0x00             switched off - not read
+
+Board table
+-----------
+
+Firmware names the board "Gigabyte Technology Co., Ltd." / "B550I AORUS PRO AX": maker Gigabyte, model B550I_AORUS_PRO_AX.
+Row used: Gigabyte B550I_AORUS_PRO_AX.
+
+  V0  -      Vcore                   0.324 V
+  V1  -      +3.3V                   3.307 V   divider from the table
+  V2  -      +12V                   12.168 V   divider from the table
+  V3  -      +5V                     4.950 V   divider from the table
+  V4  -      Vcore SoC               1.104 V
+  V5  -      VDDP                    0.912 V
+  V6  -      DIMM                    1.380 V
+  V7  -      +3V Standby             3.288 V   divider from the table
+  V8  -      CMOS Battery            2.976 V   divider from the table
+  V9  -      not in the row
+  T0  TMPIN0 System
+  T1  TMPIN1 VSoC MOS
+  T2  TMPIN2 CPU
+  T4  TMPIN4 VRM MOS
+  T5  TMPIN5 Chipset
+  F0  CPU Fan
+  F1  System Fan #1
+  F2  System Fan #2
+  P0  CPU Fan
+  P1  System Fan #1
+  P2  System Fan #2
+
+Processor
+---------
+Brand:        AMD Ryzen 5 3600 6-Core Processor
+Family:       0x17  Model: 0x71
+Module:       AMDFamily17
+Reading:      CPU (Tctl)
+TjMax:        not reported by this processor
+Throttles at: no register reports it - the service assumes 95 degC
+              (ADR-0020, B1)
+Now:          44.375 degC
+Cores:        none read
+Chiplets:     1 (Tdie, not the same reference as the package)
+  CCD 1     43.5 degC
+Power:        19.3 W
+
+Processor power (Intel)
+-----------------------
+PL1:          not read - not an Intel processor
+PL2:          not read - not an Intel processor
+Locked:       not read - not an Intel processor
+Power info:   not read - not an Intel processor
+Turbo:        not read - not an Intel processor
+Limited package not read - not an Intel processor
+Limited cores   not read - not an Intel processor
+Limited memory  not read - not an Intel processor
+
+Processor cores (AMD)
+---------------------
+Each core at the second of two sweeps 200 ms apart: its clock, the voltage
+it asks for (VID - a request, not a measurement) and its power.
+  Core #1      3661.2 MHz      0.950 V       0.02 W
+  Core #2      3592.8 MHz      0.975 V       0.00 W
+  Core #3      3596.4 MHz      0.975 V       0.00 W
+  Core #4      3600.0 MHz      0.950 V       0.01 W
+  Core #5      3600.0 MHz      0.962 V       0.02 W
+  Core #6      3625.2 MHz      0.962 V       0.02 W
+Regulator (SVI2), its words on the management network:
+  telemetry 0x0005A008 = 0x00000002
+  core      0x0005A010 = 0x01580008  -> 1.000 V
+  SoC       0x0005A00C = 0x01490022  -> 1.094 V
+
+USB Devices
+-----------
+No device of a vendor HardwareCockpit knows is attached (Aqua Computer 0C70, NZXT 1E71, Arctic 3904, MSI 0DB0, MSI 1462, Razer 1532, AeroCool 2E97, Corsair 1B1C).
+
+Graphics (NVAPI)
+----------------
+Interface:    NVidia Complete Version 1.10
+Cards:        1
+
+ [0] NVIDIA GeForce GTX 1650
+      sensor[0] target=1 controller=1 current=37 degC range=-40..150
+      cooler settings refused (status -104)
+      tachometer: none - this card measures no speed
+
+ [0] further readings
+      clocks: Ok((1, [(0, 300000), (4, 405000)]))
+      pstates: Ok([(0, 0), (1, 5), (2, 0), (3, 0)])
+      usages: Ok([(0, 0), (1, 5), (2, 0), (3, 0)])
+      memory: Ok(Memory { dedicated: 4294967296, available_dedicated: 4126146560, current_available_dedicated: 3643531264, system: 0, shared_system: 8561795072 })
+      power topology: Ok([])
+      core voltage (uV): Ok(650000)
+      thermal sensors: Ok((63, [9496, 12024, 9528, 11984, 9464, 12024, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]))
+      PCI device: 1F8210DE
+      PCI subsystem: 40261458
+
+ kernel adapter DEV_1F82, dedicated true, engines 3d overlay video-decode copy copy-2 copy-3 security video-encode vr copy-4 copy-5 copy-6 copy-7 security-1
+      load over a second: [Some(0.051043402), Some(0.0), Some(0.0), Some(0.0), Some(0.00144331), Some(0.0), Some(0.0), Some(0.0), Some(0.0), Some(0.0), Some(0.0), Some(0.0), Some(0.0), Some(0.0)]
+      memory: dedicated used Some(488574976), shared used 49549312, shared limit Some(8561795072)
+
+Graphics (ADL)
+--------------
+No AMD display library on this machine (atiadlxx.dll absent).
+
+Drives
+------
+
+PhysicalDrive0  Nvme  Samsung SSD 970 EVO Plus 250GB
+  Serial:      657bc0a1909d51da
+  Firmware:    2B2QEXM7
+  Size:        250059350016 bytes
+  Partitions:  4
+    #1   -   at         1048576        209715200 bytes  - free
+    #2   -   at       210763776         16777216 bytes  - free
+    #3   C:  at       227540992     248878465024 bytes  201904300032 free
+    #4   -   at    249106006016        952107008 bytes  - free
+  Temperature: 48 C (storage stack)
+  Health:      read
+    temperature: Some(48.0)
+    others:      [(1, 48.0), (2, 54.0)]
+    warning:     Some(85.0)
+    critical:    Some(85.0)
+    life left:   Some(100.0) %
+    spare left:  Some(100.0) %
+    written:     Some(212011520000) bytes
+    read:        Some(326092800000) bytes
+    power on:    Some(55) h
+    power cycles:Some(588)
+    errors:      Some(0)
+    table:
+      critical-warning                                0 Flags
+      composite-temperature                         321 Kelvin
+      available-spare                               100 Percent
+      available-spare-threshold                      10 Percent
+      percentage-used                                 0 Percent
+      data-read                            326092800000 Bytes
+      data-written                         212011520000 Bytes
+      host-reads                                5890522 Count
+      host-writes                               3182550 Count
+      controller-busy-time                           28 Minutes
+      power-cycles                                  588 Count
+      power-on-hours                                 55 Hours
+      unsafe-shutdowns                               28 Count
+      media-errors                                    0 Count
+      error-log-entries                             125 Count
+      warning-temperature-time                        0 Minutes
+      critical-temperature-time                       0 Minutes
+      temperature-sensor-1                          321 Kelvin
+      temperature-sensor-2                          327 Kelvin
+      thermal-transitions-1                           0 Count
+      thermal-transitions-2                           0 Count
+      thermal-time-1                                  0 Seconds
+      thermal-time-2                                  0 Seconds
+
+PhysicalDrive1  Usb  USB SanDisk 3.2Gen1
+  Serial:      44abce2486607243
+  Firmware:    1.00
+  Size:        15401484288 bytes
+  Partitions:  2
+    #1   D:  at         1048576      15399333888 bytes  15332581376 free
+    #2   E:  at     15400401408          1064448 bytes  30720 free
+  Temperature: - (the storage stack said nothing)
+  Health:      none (drive_silent)
+
+Memory
+------
+Performance counters: open
+with the counters : total 17123590144 used 4172341248 standby 7825833984 (counted: true) commit 4892188672 of 20210597888
+without them      : total 17123590144 used 4172341248 standby 7954247680 (counted: false) commit 4892188672 of 20210597888
+Memory devices (SMBIOS type 17): 4
+  DIMM 0 | P0 CHANNEL A | 0 bytes | - | maker Unknown (code -) | part Unknown
+  DIMM 1 | P0 CHANNEL A | 8589934592 bytes | DDR4 | maker Unknown (code -) | part CMK16GX4M2B3200C16
+  DIMM 0 | P0 CHANNEL B | 0 bytes | - | maker Unknown (code -) | part Unknown
+  DIMM 1 | P0 CHANNEL B | 8589934592 bytes | DDR4 | maker Unknown (code -) | part CMK16GX4M2B3200C16
+
+Memory modules on the SMBus (ADR-0180)
+--------------------------------------
+Source:       scanned for this report, as the service's start scans
+SMBIOS kinds: DDR4, DDR4
+Looked for:   [Ddr4]
+Controller:   piix4, its module SmbusPIIX4 loaded
+SMBus lock:   taken
+Port:         0, asked with -1 - not moved
+Calls:        17
+  CurrentPort: 0x0000
+  read 0x50 register 0x00 Byte: no answer
+  read 0x51 register 0x00 Byte: no answer
+  read 0x52 register 0x00 Byte: 0x0023
+  read 0x1A register 0x00 Word: no answer
+  read 0x1A register 0x01 Word: no answer
+  read 0x1A register 0x06 Word: no answer
+  read 0x1A register 0x07 Word: no answer
+  read 0x53 register 0x00 Byte: 0x0023
+  read 0x1B register 0x00 Word: no answer
+  read 0x1B register 0x01 Word: no answer
+  read 0x1B register 0x06 Word: no answer
+  read 0x1B register 0x07 Word: no answer
+  read 0x54 register 0x00 Byte: no answer
+  read 0x55 register 0x00 Byte: no answer
+  read 0x56 register 0x00 Byte: no answer
+  read 0x57 register 0x00 Byte: no answer
+Places:
+  place 2: not readable, no_sensor
+  place 3: not readable, no_sensor
+
+Wireless
+--------
+ [0] connected false  rssi not asked  channel not asked
+The standard is not asked: Windows ties it to the location consent.
+
+Battery
+-------
+GetSystemPowerStatus: ac line 1  flag 128 (no system battery)  percent 255  saver off  life -1  full life -1
+No battery interface - no battery.
+Never asked: the serial number, the unique ID, the manufacture date (ADR-0186).
+
+Embedded controller (ADR-0181)
+------------------------------
+Board listed: no - its ports are not touched.
+
+Notebook fans through the firmware (ADR-0185)
+---------------------------------------------
+Model:        Gigabyte Technology Co., Ltd. / B550I AORUS PRO AX, firmware F10a
+Listed:       no - not an ASUS machine; the firmware is never asked.
+
+SMU table (ADR-0183)
+--------------------
+Code name:    matisse (the module's number 3)
+Switch:       off - the table is not read and no command is sent to the SMU.
+
+-- end of report --

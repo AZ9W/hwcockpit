@@ -1,0 +1,29 @@
+processor: AMD Ryzen 5 3600 6-Core Processor (Amd, family 0x17, model 0x71)
+package   opened: the register answers and has counted
+cores     not offered: no register for it on this processor, a unit that reads as nothing, or a counter that reads nought
+graphics  not offered: no register for it on this processor, a unit that reads as nothing, or a counter that reads nought
+memory    not offered: no register for it on this processor, a unit that reads as nothing, or a counter that reads nought
+platform  not offered: no register for it on this processor, a unit that reads as nothing, or a counter that reads nought
+
+watts, once a second for 20 s:
+  package
+    26.06
+    18.00
+    27.93
+    23.84
+    14.95
+    16.24
+    19.60
+    15.98
+    22.55
+    16.12
+    25.26
+    20.86
+    20.09
+    15.49
+    22.45
+    17.66
+    15.83
+    19.22
+    22.76
+    22.18

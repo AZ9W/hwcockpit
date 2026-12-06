@@ -1,0 +1,146 @@
+﻿HardwareCockpit - Hardware-Bericht
+===========================
+
+(English below.)
+
+Dieses Paket liest die Hardware dieses Rechners einmal aus und schreibt
+alles in eine Textdatei, die man zurückschicken kann. Es installiert nichts,
+startet keinen Dienst, steuert keinen Lüfter und ändert keine Einstellung.
+Zurück bleibt nur der Bericht.
+
+Im Paket
+--------
+
+  hwcockpitd.exe           das Programm, das liest
+  Bericht erstellen.cmd   startet hwcockpitd.exe mit Administratorrechten
+  PawnIO_setup.exe        der Treiber PawnIO, falls er noch fehlt
+  SHA256SUMS              die Prüfsummen der übrigen Dateien
+  LIESMICH.txt            diese Datei
+  LICENSE.txt             die Lizenz von HardwareCockpit
+  THIRD-PARTY-NOTICES.txt was HardwareCockpit von anderen mitbringt
+  LICENSE-LGPL-2.1.txt    die Lizenz der PawnIO-Module im Programm
+  DEPENDENCY-LICENSES.txt die Lizenzen der eingebauten Bibliotheken
+  PawnIO.Modules-0.2.11-source.zip
+                          der Quelltext der PawnIO-Module im Programm
+
+Vorher prüfen
+-------------
+
+Ob hwcockpitd.exe signiert ist, zeigt ein Rechtsklick auf die Datei,
+Eigenschaften, Registerkarte "Digitale Signaturen". Ohne Signatur warnt
+Windows vor einem unbekannten Herausgeber; dann zeigt nur die Prüfsumme, ob
+es die Datei ist, die verschickt wurde. PowerShell nennt sie im Ordner des
+Pakets:
+
+  Get-FileHash .\hwcockpitd.exe
+
+Der Wert muss mit dem übereinstimmen, den der Absender auf anderem Weg
+nennt, etwa in seiner Nachricht. SHA256SUMS im Paket zeigt nur, ob beim
+Kopieren etwas beschädigt wurde.
+
+So geht es
+----------
+
+1. Ist PawnIO noch nicht installiert: PawnIO_setup.exe ausführen.
+2. "Bericht erstellen.cmd" doppelt anklicken.
+3. Windows fragt nach Administratorrechten für hwcockpitd.exe - bestätigen.
+   Ohne sie verweigert der Treiber den Zugriff, und der Rechner sähe aus
+   wie einer ohne unterstützten Chip.
+4. Ist der Lauf zu Ende, liegt neben hwcockpitd.exe eine Datei
+   hwcockpit-report-....txt.
+5. Den Bericht durchlesen und zurückschicken. Er nennt den Rechner nicht;
+   Seriennummern sind darin durch Kürzel ersetzt.
+
+Wenn es nicht klappt
+--------------------
+
+- Die Frage nach Administratorrechten wurde abgelehnt: Es entsteht kein
+  Bericht. "Bericht erstellen.cmd" noch einmal starten.
+- Im Bericht steht "STOPPED: PawnIO is not available": PawnIO_setup.exe
+  ausführen und den Bericht noch einmal erstellen.
+- "hwcockpitd.exe liegt nicht neben dieser Datei": Das Paket ist
+  unvollständig, etwa weil es nicht ganz entpackt wurde. Alle Dateien in
+  einen Ordner entpacken und dort starten.
+
+Lizenz
+------
+
+HardwareCockpit steht unter der Mozilla Public License 2.0 (LICENSE.txt). Den
+Quelltext dieses Programms gibt es bei dem, von dem dieses Paket kommt.
+Was HardwareCockpit von anderen enthält, nennen THIRD-PARTY-NOTICES.txt und
+DEPENDENCY-LICENSES.txt. Die PawnIO-Module im Programm stehen unter der GNU
+Lesser General Public License (LICENSE-LGPL-2.1.txt); ihr Quelltext liegt
+als PawnIO.Modules-0.2.11-source.zip in diesem Paket.
+
+
+HardwareCockpit - hardware report
+==========================
+
+This bundle reads this computer's hardware once and writes everything into
+one text file that can be sent back. It installs nothing, starts no
+service, drives no fan and changes no setting. All it leaves behind is the
+report.
+
+In the bundle
+-------------
+
+  hwcockpitd.exe           the program that reads
+  Bericht erstellen.cmd   starts hwcockpitd.exe with administrator rights
+  PawnIO_setup.exe        the PawnIO driver, should it be missing
+  SHA256SUMS              the checksums of the other files
+  LIESMICH.txt            this file
+  LICENSE.txt             HardwareCockpit's licence
+  THIRD-PARTY-NOTICES.txt what HardwareCockpit brings along of others'
+  LICENSE-LGPL-2.1.txt    the licence of the PawnIO modules in the program
+  DEPENDENCY-LICENSES.txt the licences of the libraries built in
+  PawnIO.Modules-0.2.11-source.zip
+                          the source of the PawnIO modules in the program
+
+Check first
+-----------
+
+Whether hwcockpitd.exe is signed shows on a right-click on the file,
+Properties, tab "Digital Signatures". Without a signature Windows warns
+about an unknown publisher; then only the checksum shows whether it is the
+file that was sent. PowerShell gives it, in the bundle's folder:
+
+  Get-FileHash .\hwcockpitd.exe
+
+The value must match the one the sender gives by another way, in their
+message for instance. SHA256SUMS in the bundle only shows whether something
+was damaged while copying.
+
+How it goes
+-----------
+
+1. If PawnIO is not installed yet: run PawnIO_setup.exe.
+2. Double-click "Bericht erstellen.cmd".
+3. Windows asks for administrator rights for hwcockpitd.exe - confirm.
+   Without them the driver refuses access, and the computer would look
+   like one without a supported chip.
+4. When the run has ended, a file hwcockpit-report-....txt lies beside
+   hwcockpitd.exe.
+5. Read the report and send it back. It does not name the computer; serial
+   numbers in it are replaced by short codes.
+
+If it does not work
+-------------------
+
+- The question for administrator rights was declined: no report is
+  written. Start "Bericht erstellen.cmd" again.
+- The report says "STOPPED: PawnIO is not available": run PawnIO_setup.exe
+  and make the report again.
+- "hwcockpitd.exe is not beside this file": the bundle is incomplete,
+  perhaps not fully unpacked. Unpack every file into one folder and start
+  it there.
+
+Licence
+-------
+
+HardwareCockpit is licensed under the Mozilla Public License 2.0 (LICENSE.txt).
+The source code of this program is available from whoever sent this
+bundle. What HardwareCockpit contains of others' is named in
+THIRD-PARTY-NOTICES.txt and DEPENDENCY-LICENSES.txt. The PawnIO modules in
+the program are licensed under the GNU Lesser General Public License
+(LICENSE-LGPL-2.1.txt); their source is in this bundle as
+PawnIO.Modules-0.2.11-source.zip.

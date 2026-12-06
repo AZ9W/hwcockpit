@@ -1,0 +1,23 @@
+%% Connection set-up and rights check – embedded in ipc.md, section 1
+sequenceDiagram
+    participant C as Client (UI, CLI, third-party software)
+    participant P as Pipe server (hwcockpitd)
+    participant S as Identity check (hwcockpit-platform)
+
+    C->>P: Connect to pipe hwcockpit (identification level)
+    C->>C: Server PID equal to the service's PID?
+    P->>S: Impersonation, check return value
+    S-->>P: User SID, groups, linked token, elevation
+    C->>P: session.hello (protocol version, client kind)
+    P-->>C: Server version, rights (read, operate, manage)
+    C->>P: sensors.subscribe
+    P-->>C: Layout (order of sensors and controls)
+    loop every control cycle
+        P-)C: sensors.frame (notification)
+    end
+    C->>P: config.put
+    alt Right operate present
+        P-->>C: Result with new revision
+    else Right missing
+        P-->>C: Error -32001 (unauthorized)
+    end

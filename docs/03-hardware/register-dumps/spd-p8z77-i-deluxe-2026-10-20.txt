@@ -1,0 +1,25 @@
+the firmware names: ["DDR3", "DDR3"]
+looking for: [Ddr3]
+controller: i801 (SmbusI801, Embedded)
+the SMBus lock is taken
+calls:
+  WriteProtection: 0x0000
+  read 0x50 register 0x00 Byte: 0x0092
+  read 0x18 register 0x00 Word: no answer
+  read 0x18 register 0x01 Word: no answer
+  read 0x18 register 0x06 Word: no answer
+  read 0x18 register 0x07 Word: no answer
+  read 0x51 register 0x00 Byte: no answer
+  read 0x52 register 0x00 Byte: 0x0092
+  read 0x1A register 0x00 Word: no answer
+  read 0x1A register 0x01 Word: no answer
+  read 0x1A register 0x06 Word: no answer
+  read 0x1A register 0x07 Word: no answer
+  read 0x53 register 0x00 Byte: no answer
+  read 0x54 register 0x00 Byte: no answer
+  read 0x55 register 0x00 Byte: no answer
+  read 0x56 register 0x00 Byte: no answer
+  read 0x57 register 0x00 Byte: no answer
+SPD write disable: Some(false), port: None
+place 0: not readable, no_sensor
+place 2: not readable, no_sensor

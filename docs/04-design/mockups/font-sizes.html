@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="de" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>HardwareCockpit – The smallest type (decision aid)</title>
+<style>
+/* ── Tokens, copied from look.rs ────────────────────── */
+:root, :root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0d1014; --bg-panel: #14181e; --bg-sunken: #090b0e;
+  --line: #232b36;
+  --ink: #dde4ea; --ink-dim: #a8b3bd; --ink-faint: #808c96;
+  --accent: #56b6c2;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f4f6f8; --bg-panel: #ffffff; --bg-sunken: #eef1f5;
+  --line: #dde3ea;
+  --ink: #12181f; --ink-dim: #4a5764; --ink-faint: #636f7c;
+  --accent: #0a7688;
+}
+:root {
+  --font: "Segoe UI Variable Text", "Segoe UI", system-ui, -apple-system, Arial, sans-serif;
+  --font-mono: "Cascadia Mono", Consolas, ui-monospace, "Courier New", monospace;
+  --size-caps: 10.5px; --size-small: 11px; --size-note: 11.5px; --size-text: 12px;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 24px 28px 60px;
+  background: var(--bg); color: var(--ink);
+  font: var(--size-text)/1.5 var(--font);
+}
+h1 { font-size: 20px; margin: 0 0 4px; }
+h2 { font-size: 14px; margin: 30px 0 2px; }
+.lede, .why { color: var(--ink-faint); font-size: var(--size-small); margin: 0 0 14px; max-width: 70ch; }
+.why { margin: 0 0 10px; }
+
+.note {
+  max-width: 70ch; margin: 0 0 22px; padding: 11px 13px;
+  border-inline-start: 3px solid var(--accent); background: var(--bg-panel);
+  border-radius: 0 6px 6px 0; color: var(--ink-dim); font-size: var(--size-small);
+}
+.note b { color: var(--ink); }
+
+table { border-collapse: collapse; background: var(--bg-panel);
+        border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+th, td { padding: 9px 14px; text-align: left; border-bottom: 1px solid var(--line); vertical-align: middle; }
+th { color: var(--ink-faint); font-size: var(--size-caps); font-weight: 400;
+     letter-spacing: .06em; text-transform: uppercase; }
+tr:last-child td { border-bottom: 0; }
+td.mark { color: var(--ink-faint); font-size: var(--size-small); font-family: var(--font-mono); }
+
+/* ── The samples themselves: real sizes, real tokens ── */
+.p9   { font-size: 9px; }
+.p95  { font-size: 9.5px; }
+.p105 { font-size: var(--size-caps); }
+.p11  { font-size: var(--size-small); }
+.mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.faint { color: var(--ink-faint); }
+.acc { color: var(--accent); }
+
+/* The digits at the foot of the column, as ProcessorBand draws them: light ink
+   with a dark seam, so that they stay readable over a light column. */
+.saeule {
+  display: inline-flex; align-items: flex-end; justify-content: center;
+  width: 14px; height: 46px; background: var(--bg-sunken);
+  border-radius: 2px; overflow: hidden; margin-right: 2px; position: relative;
+}
+.saeule i { position: absolute; inset: auto 0 0 0; background: var(--tone, #4aa3df); }
+.saeule span {
+  position: relative; color: var(--ink); line-height: 1; padding-bottom: 2px;
+  text-shadow: 0 0 2px var(--bg-sunken), 0 0 2px var(--bg-sunken), 0 0 1px var(--bg-sunken);
+}
+.band { display: flex; }
+
+.zoom2 { zoom: 2; }
+.paare { display: flex; gap: 34px; flex-wrap: wrap; align-items: flex-start; }
+.paar > div:first-child { color: var(--ink-faint); font-size: var(--size-caps);
+                          letter-spacing: .06em; text-transform: uppercase; margin-bottom: 6px; }
+/* The choice that was made. The colour is not the mark – the word in the text is. */
+.paar.gewaehlt > div:first-child { color: var(--accent); }
+.erledigt {
+  font-size: var(--size-caps); font-weight: 600; letter-spacing: .06em;
+  text-transform: uppercase; color: var(--accent); vertical-align: middle;
+  border: 1px solid var(--accent); border-radius: 999px; padding: 1px 8px;
+  margin-inline-start: 8px;
+}
+.schalter { position: fixed; inset-block-start: 14px; inset-inline-end: 16px; display: flex; gap: 4px; }
+.schalter button {
+  appearance: none; border: 1px solid var(--line); background: var(--bg-panel);
+  color: var(--ink-dim); font: inherit; font-size: var(--size-small);
+  padding: 4px 10px; border-radius: 6px; cursor: pointer;
+}
+</style>
+</head>
+<body>
+
+<div class="schalter">
+  <button onclick="document.documentElement.dataset.theme='dark'">Dark</button>
+  <button onclick="document.documentElement.dataset.theme='light'">Light</button>
+</div>
+
+<h1>The smallest type</h1>
+<p class="lede">Design space, binds nothing (ADR-0077). The samples are set in the
+real tokens and font families from <code>look.rs</code>.</p>
+
+<div class="note">
+  <b>Eight citations, five questions, three of them on this page.</b> Below the
+  lowest rung of the ladder – 10.5 px, above it 11 – 11.5 – 12 (ADR-0072) –
+  there were eight declarations on 2026-10-07, and they are not the same thing eight times:
+  twice a <i>number in a track</i>, twice a <i>unit on an
+  axis</i>, once an <i>arrow that is recognised, not read</i> –
+  those are the three sections below. Add to that twice a <i>mark on a
+  scale</i> and once a <i>column heading</i>.
+  <br><br>
+  <b>Why those two are missing.</b> The scale marks
+  (<code>ProcessorBand .scale .mark</code>,
+  <code>OverviewProcessor .scale .mark</code>) are not a question of legibility
+  but a question of space: they lie as small plates over the columns, and at
+  more than 9 px the plates touch – measured in the comments
+  above the two rules, 10.3 px high at 11.6 px spacing. The
+  column heading (<code>PointTable th</code>) is, at 10 px, only half a
+  pixel below the rung; it is set letter-spaced in capitals and does not read
+  like a number.
+  <br><br>
+  <b>What this page does not show.</b> In the real window the digits at the foot of the column sit
+  on columns that are three pixels high on an idle machine –
+  then light ink stands on an almost black ground, and that is exactly what the
+  dark seam is for. Below, this is re-enacted; whether it holds is decided by
+  readings. The processor's band has carried its own <b>Planned:</b> for it
+  since 2026-10-04.
+</div>
+
+<h2>1 — The core number at the foot of the column</h2>
+<p class="why"><code>ProcessorBand .digits</code> and <code>OverviewProcessor .number</code>,
+both 9 px. It is the smallest size this window sets anywhere.
+It is rarely read, but when it is, then on purpose: "which core is that?"</p>
+
+<div class="paare">
+  <div class="paar">
+    <div>9 px — as today</div>
+    <div class="band">
+      <span class="saeule"><i style="height:3px"></i><span class="p9">0</span></span>
+      <span class="saeule"><i style="height:3px"></i><span class="p9">1</span></span>
+      <span class="saeule"><i style="height:20px;--tone:#d4a24a"></i><span class="p9">2</span></span>
+      <span class="saeule"><i style="height:3px"></i><span class="p9">3</span></span>
+      <span class="saeule"><i style="height:38px;--tone:#d4484f"></i><span class="p9">4</span></span>
+      <span class="saeule"><i style="height:3px"></i><span class="p9">5</span></span>
+      <span class="saeule"><i style="height:9px"></i><span class="p9">6</span></span>
+      <span class="saeule"><i style="height:3px"></i><span class="p9">7</span></span>
+      <span class="saeule"><i style="height:3px"></i><span class="p9">8</span></span>
+      <span class="saeule"><i style="height:14px"></i><span class="p9">9</span></span>
+      <span class="saeule"><i style="height:3px"></i><span class="p9">10</span></span>
+      <span class="saeule"><i style="height:3px"></i><span class="p9">11</span></span>
+    </div>
+  </div>
+  <div class="paar">
+    <div>10.5 px — next rung</div>
+    <div class="band">
+      <span class="saeule"><i style="height:3px"></i><span class="p105">0</span></span>
+      <span class="saeule"><i style="height:3px"></i><span class="p105">1</span></span>
+      <span class="saeule"><i style="height:20px;--tone:#d4a24a"></i><span class="p105">2</span></span>
+      <span class="saeule"><i style="height:3px"></i><span class="p105">3</span></span>
+      <span class="saeule"><i style="height:38px;--tone:#d4484f"></i><span class="p105">4</span></span>
+      <span class="saeule"><i style="height:3px"></i><span class="p105">5</span></span>
+      <span class="saeule"><i style="height:9px"></i><span class="p105">6</span></span>
+      <span class="saeule"><i style="height:3px"></i><span class="p105">7</span></span>
+      <span class="saeule"><i style="height:3px"></i><span class="p105">8</span></span>
+      <span class="saeule"><i style="height:14px"></i><span class="p105">9</span></span>
+      <span class="saeule"><i style="height:3px"></i><span class="p105">10</span></span>
+      <span class="saeule"><i style="height:3px"></i><span class="p105">11</span></span>
+    </div>
+  </div>
+</div>
+<p class="why" style="margin-top:12px">The track is 14 px wide. At 10.5 px
+"10" and "11" get tight; with two digits, 9 px is not only smaller but
+also what fits in at all.</p>
+
+<h2>2 — The unit on the axis <span class="erledigt">decided</span></h2>
+<p class="why"><code>CurvePlot .unit</code> and <code>CalibrationPlot .unit</code>,
+until 2026-10-07 at 9.5 px, monospaced, in <code>--ink-faint</code>.
+Next to them the axis numbers, which at 10.5 px (<code>--size-caps</code>) already stand one
+rung higher.</p>
+<p class="why"><b>Decided on 2026-10-07: the unit rises to 10.5 px, the
+rest stays.</b> The 9.5 px had no reason – they came about when carrying over
+from the mockup, where <code>.unit</code> with <code>.78em</code> is a
+fraction of the text around it; 0.78 × 12 makes 9.4, and a ratio
+became a fixed number. Number and unit are one reading, and the half that
+says <i>what</i> is being counted is not the lesser one. Pinned down in
+<code>crates/hwcockpit-ui/src/look/smallest_type.rs</code>.</p>
+
+<div class="paare">
+  <div class="paar">
+    <div>as today</div>
+    <div class="mono faint"><span class="p105">100</span> <span class="p95">%</span></div>
+    <div class="mono faint"><span class="p105">&nbsp;60</span> <span class="p95">%</span></div>
+    <div class="mono faint"><span class="p105">&nbsp;20</span> <span class="p95">%</span></div>
+    <div class="mono faint" style="margin-top:8px"><span class="p105">40</span> <span class="p95">°C</span></div>
+  </div>
+  <div class="paar gewaehlt">
+    <div>unit at 10.5 px · chosen</div>
+    <div class="mono faint"><span class="p105">100</span> <span class="p105">%</span></div>
+    <div class="mono faint"><span class="p105">&nbsp;60</span> <span class="p105">%</span></div>
+    <div class="mono faint"><span class="p105">&nbsp;20</span> <span class="p105">%</span></div>
+    <div class="mono faint" style="margin-top:8px"><span class="p105">40</span> <span class="p105">°C</span></div>
+  </div>
+  <div class="paar">
+    <div>unit at 11 px</div>
+    <div class="mono faint"><span class="p105">100</span> <span class="p11">%</span></div>
+    <div class="mono faint"><span class="p105">&nbsp;60</span> <span class="p11">%</span></div>
+    <div class="mono faint"><span class="p105">&nbsp;20</span> <span class="p11">%</span></div>
+    <div class="mono faint" style="margin-top:8px"><span class="p105">40</span> <span class="p11">°C</span></div>
+  </div>
+</div>
+
+<h2>3 — The sort arrow</h2>
+<p class="why"><code>SensorsTable .arrow</code>, 9 px, in <code>--accent</code>.
+This is not type that is read but a shape that is recognised –
+and the question is therefore a different one: whether the direction can be seen.</p>
+
+<table>
+  <tr>
+    <th>Sensor</th>
+    <th>Wert <span class="arrow acc p9">▲</span></th>
+    <th>Wert <span class="arrow acc p105">▲</span></th>
+    <th>Wert <span class="arrow acc p11">▲</span></th>
+  </tr>
+  <tr><td class="mark">cpu/0/temp/package</td><td class="mark">51,0 °C</td><td class="mark">51,0 °C</td><td class="mark">51,0 °C</td></tr>
+  <tr><td class="mark">lpc/nct6779d/fan/1</td><td class="mark">1089 min⁻¹</td><td class="mark">1089 min⁻¹</td><td class="mark">1089 min⁻¹</td></tr>
+  <tr>
+    <td class="mark faint">Size</td>
+    <td class="mark faint">9 px (today)</td>
+    <td class="mark faint">10.5 px</td>
+    <td class="mark faint">11 px</td>
+  </tr>
+</table>
+
+<h2>The same at 200 % zoom</h2>
+<p class="why">The window can be zoomed. Whoever finds 9 px too small
+has a way out with that – the question is whether they <i>have to</i> take it.</p>
+
+<div class="zoom2" style="width:fit-content">
+  <div class="band">
+    <span class="saeule"><i style="height:3px"></i><span class="p9">0</span></span>
+    <span class="saeule"><i style="height:20px;--tone:#d4a24a"></i><span class="p9">1</span></span>
+    <span class="saeule"><i style="height:38px;--tone:#d4484f"></i><span class="p9">2</span></span>
+    <span class="saeule"><i style="height:3px"></i><span class="p9">10</span></span>
+  </div>
+  <div class="mono faint" style="margin-top:8px"><span class="p105">40</span> <span class="p95">°C</span>
+    &nbsp;&nbsp;<span class="acc p9">▲</span></div>
+</div>
+
+</body>
+</html>

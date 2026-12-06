@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>HardwareCockpit – Mockups</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #0B0E13; --surface-1: #0F1319; --surface-2: #151A21; --surface-3: #1B212A;
+  --line: #232B36; --line-strong: #2E3846;
+  --text-1: #E6EDF3; --text-2: #97A4B4; --text-3: #7B8A9E;
+  --accent: #22C9E0; --accent-dim: #103A44; --accent-text: #CFF7FD;
+  --ok: #3ECF8E; --warn: #E8A33D;
+  --font-ui: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", Consolas, ui-monospace, monospace;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text-1); font-family: var(--font-ui); font-size: 14px; line-height: 1.55; }
+.wrap { max-width: 1180px; margin: 0 auto; padding: 40px 32px 64px; }
+h1 { margin: 0 0 8px; font-size: 26px; font-weight: 600; letter-spacing: -0.015em; }
+.lede { color: var(--text-2); max-width: 78ch; margin: 0 0 8px; }
+h2 { font-size: 12px; letter-spacing: .09em; text-transform: uppercase; color: var(--text-3); font-weight: 600; margin: 38px 0 12px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(268px, 1fr)); gap: 12px; }
+a.card {
+  display: grid; gap: 4px; padding: 14px 16px; border: 1px solid var(--line); border-radius: 10px;
+  background: var(--surface-2); color: inherit; text-decoration: none; transition: border-color .15s, background .15s;
+}
+a.card:hover { border-color: var(--accent); background: var(--surface-3); }
+a.card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+a.card .t { font-weight: 600; display: flex; align-items: center; gap: 8px; }
+a.card .d { color: var(--text-2); font-size: 12.5px; }
+a.card .f { color: var(--text-3); font-size: 11.5px; font-family: var(--font-mono); }
+.pill { font-size: 10px; letter-spacing: .06em; text-transform: uppercase; border: 1px solid var(--line-strong); color: var(--text-3); border-radius: 999px; padding: 1px 7px; }
+.pill.ok { border-color: color-mix(in oklab, var(--ok) 45%, transparent); color: var(--ok); }
+.note { border: 1px solid var(--line); border-radius: 10px; padding: 16px 18px; background: var(--surface-1); color: var(--text-2); font-size: 13px; margin-top: 14px; }
+.note b { color: var(--text-1); }
+.note code { font-family: var(--font-mono); color: var(--text-2); }
+.note + .note { margin-top: 10px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>HardwareCockpit · Mockups</h1>
+  <p class="lede">Runnable drafts of the user interface – only CSS, SVG and a little JavaScript, with no dependencies, so that they carry straight over to the window.
+    Chosen direction: <b style="color:var(--text-1)">A "Control room" as the expert view, B "Studio" as the simple view</b>, shared tokens; C "Schematic" lives on as the "Steuerung" ("Control") screen.</p>
+
+  <h2>Style directions · step 1</h2>
+  <div class="grid">
+    <a class="card" href="dashboard-a-control-room.html"><span class="t">A · Control room <span class="pill ok">chosen</span></span><span class="d">Dense instrument feel, 12-column grid, sparklines; from 1920 px an ultrawide grid with 16 columns.</span><span class="f">dashboard-a-control-room.html</span></a>
+    <a class="card" href="dashboard-b-studio.html"><span class="t">B · Studio <span class="pill ok">chosen</span></span><span class="d">Calm and talkative, large tiles, state in one sentence – the simple view.</span><span class="f">dashboard-b-studio.html</span></a>
+    <a class="card" href="dashboard-c-schematic.html"><span class="t">C · Schematic</span><span class="d">Signal flow sensor → curve → actuator on a fine grid. Becomes the "Steuerung" screen.</span><span class="f">dashboard-c-schematic.html</span></a>
+    <a class="card" href="dashboard-en.html"><span class="t">Dashboard, English</span><span class="d">Direction A with English texts and number format – proof that the layout copes with other text lengths.</span><span class="f">dashboard-en.html</span></a>
+  </div>
+
+  <h2>Screens</h2>
+  <div class="grid">
+    <a class="card" href="curve-editor.html"><span class="t">Curve editor</span><span class="d">Drag points, change them by keyboard or as a number; hardware limits hatched, live operating point, apply with a revert countdown. Light and dark.</span><span class="f">curve-editor.html</span></a>
+    <a class="card" href="control.html"><span class="t">Control</span><span class="d">Assignment sensor → curve → actuator, path highlighting, manual override with a lease.</span><span class="f">control.html</span></a>
+    <a class="card" href="sensor-explorer.html"><span class="t">Sensor explorer</span><span class="d">Tree and table of all sensors, min/max/mean, search, filter, favourites, history per sensor.</span><span class="f">sensor-explorer.html</span></a>
+    <a class="card" href="hardware-navigation.html"><span class="t">Hardware and command palette</span><span class="d">Proposal: side bar in three variants, processor page, command palette with Ctrl+K.</span><span class="f">hardware-navigation.html</span></a>
+    <a class="card" href="profile.html"><span class="t">Profiles &amp; automation</span><span class="d">Manage profiles, switching rules by process, time of day, temperature, mains power; hotkeys.</span><span class="f">profile.html</span></a>
+    <a class="card" href="alarms.html"><span class="t">Alarms &amp; rules</span><span class="d">Thresholds, actions, event history; the emergency rule is fixed and cannot be deleted.</span><span class="f">alarms.html</span></a>
+    <a class="card" href="plugins-api.html"><span class="t">Plugins &amp; API</span><span class="d">Connected clients, rights levels, consents, endpoint to copy, live log.</span><span class="f">plugins-api.html</span></a>
+    <a class="card" href="settings.html"><span class="t">Settings</span><span class="d">Language, units, theme, autostart, service, sampling rate, data retention, rights – no telemetry, no accounts.</span><span class="f">settings.html</span></a>
+    <a class="card" href="first-run-setup.html"><span class="t">First-run setup</span><span class="d">Four steps: detect hardware, calibrate fans ("which fan is spinning right now?"), preset, done.</span><span class="f">first-run-setup.html</span></a>
+    <a class="card" href="tray.html"><span class="t">Tray flyout</span><span class="d">Mini view with core values, profile switch and emergency button; tray icon in four states.</span><span class="f">tray.html</span></a>
+    <a class="card" href="header-bar.html"><span class="t">Header bar</span><span class="d">Three arrangements of the top bar, each with a theme switch – and the measured finding on vertical alignment.</span><span class="f">header-bar.html</span></a>
+    <a class="card" href="font-sizes.html"><span class="t">The smallest type <span class="pill ok">decided</span></span><span class="d">The eight places below the lowest rung, as five questions; three of them with samples: a number in a track, a unit on the axis, a recognisable arrow. The unit rises to 10.5 px, the rest stays.</span><span class="f">font-sizes.html</span></a>
+    <a class="card" href="info-tabs.html"><span class="t">Info page with tabs</span><span class="d">Three arrangements of the same page to choose from: five tabs, three tabs, or jump links without tabs. Decision aid for ADR-0097.</span><span class="f">info-tabs.html</span></a>
+    <a class="card" href="wireless-colour.html"><span class="t">The Wifi page in colour</span><span class="d">A palette that keys a row to its shape and means nothing else, a grid across and along, names in the pictures, and a picked row with its details under the table. Light by default; it asks to change a rule of the style contract.</span><span class="f">wireless-colour.html</span></a>
+    <a class="card" href="wireless-page.html"><span class="t">The Wifi page, a second look</span><span class="d">Both bands at once with a sortable table under them, the table first with the picked row lit in the picture, and one row per channel for a crowded band. Drawn after the built page met a crowded band of fourteen networks.</span><span class="f">wireless-page.html</span></a>
+    <a class="card" href="wireless-scanner.html"><span class="t">Wireless scanner <span class="pill">against a decision</span></span><span class="d">The neighbourhood ADR-0133 rejected, drawn three ways: channel occupancy per band as a page, signal over time, the channels as a strip on the card that exists. With the states for refused location consent.</span><span class="f">wireless-scanner.html</span></a>
+    <a class="card" href="states.html"><span class="t">States</span><span class="d">Service gone, safe state, missing rights, driver missing, sensor failed, loading, empty, toasts.</span><span class="f">states.html</span></a>
+  </div>
+
+  <h2>Foundation</h2>
+  <div class="grid">
+    <a class="card" href="component-sheet.html"><span class="t">Component sheet</span><span class="d">All building blocks with their states: buttons, fields, cards, readings, charts, tables, dialogs, toasts.</span><span class="f">component-sheet.html</span></a>
+    <a class="card" href="tokens.html"><span class="t">Token overview</span><span class="d">Colours with contrast values, type scale, spacing, radii, shadows, motion durations – light and dark.</span><span class="f">tokens.html</span></a>
+    <a class="card" href="tokens.css"><span class="t">tokens.css</span><span class="d">Canonical token file. The mockups carry a copy inline, so that every file runs without file context.</span><span class="f">tokens.css</span></a>
+    <a class="card" href="STYLE.md"><span class="t">Style contract</span><span class="d">Binding rules for all mockups: technique, design, honesty about the hardware, safety, accessibility, sample data.</span><span class="f">STYLE.md</span></a>
+  </div>
+
+  <h2>Two deliberate departures from the brief</h2>
+  <div class="note">
+    <b>Temperature gets no colour gradient.</b> A continuous scale cool → warm → critical would be unreadable with red-green colour blindness and would clash with the status colours.
+    Temperature appears as a number with a status sign; the semantic scale stays limited to ok / warning / critical and always carries text.
+  </div>
+  <div class="note">
+    <b>At most three series per chart.</b> The series palette is validated against the dark surface
+    (<code>#3987e5</code> CPU, <code>#d95926</code> GPU, <code>#199e70</code> cooling, <code>#c98500</code> storage, <code>#d55181</code> RAM).
+    If all pairs are visible at once, yellow and orange fail the check – hence three series per panel, more fans are grouped.
+    Cyan stays reserved for controls and never becomes a data series. No chart has two Y axes.
+  </div>
+</div>
+</body>
+</html>

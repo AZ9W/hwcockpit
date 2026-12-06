@@ -1,0 +1,822 @@
+<!doctype html>
+<html lang="de" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>HardwareCockpit – Control / Assignment</title>
+<style>
+/* ── Tokens (copy of tokens.css) ─────────────────────────────────────
+   Every mockup file carries the tokens inline, so that it works without
+   a network and without file context (STYLE.md, technical rules). */
+:root, :root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0B0E13; --surface-1: #0F1319; --surface-2: #151A21; --surface-3: #1B212A;
+  --line: #232B36; --line-strong: #2E3846;
+  --text-1: #E6EDF3; --text-2: #97A4B4; --text-3: #7B8A9E;
+  --accent: #22C9E0; --accent-dim: #103A44; --accent-text: #CFF7FD;
+  --ok: #3ECF8E; --warn: #E8A33D; --crit: #F2555A; --idle: #6B7A8C;
+  --ok-bg: #10281F; --warn-bg: #2A2013; --crit-bg: #2A1417;
+  --s-cpu: #3987e5; --s-gpu: #d95926; --s-cool: #199e70; --s-disk: #c98500; --s-ram: #d55181;
+  --grid: #1B222C; --grid-strong: #28323E; --hatch: #253040;
+  --shadow: 0 1px 2px rgba(0,0,0,.5), 0 18px 40px -22px rgba(0,0,0,.9);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F4F6F8; --surface-1: #FFFFFF; --surface-2: #FFFFFF; --surface-3: #EEF1F5;
+  --line: #DDE3EA; --line-strong: #C6D0DA;
+  --text-1: #12181F; --text-2: #4A5764; --text-3: #65717E;
+  --accent: #0A7688; --accent-dim: #D7F2F7; --accent-text: #05505E;
+  --ok: #157A4E; --warn: #8A5B00; --crit: #B3242C; --idle: #7E8C9B;
+  --ok-bg: #E4F5EC; --warn-bg: #FBF0DC; --crit-bg: #FBE7E8;
+  --s-cpu: #2a78d6; --s-gpu: #eb6834; --s-cool: #1baf7a; --s-disk: #eda100; --s-ram: #e87ba4;
+  --grid: #E7ECF1; --grid-strong: #D3DBE4; --hatch: #DCE3EB;
+  --shadow: 0 1px 2px rgba(16,24,32,.08), 0 14px 32px -20px rgba(16,24,32,.35);
+}
+:root {
+  --font-ui: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px;
+  --r-sm: 4px; --r-md: 6px; --r-lg: 10px; --r-xl: 12px; --r-pill: 999px;
+  --dur-fast: 120ms; --dur: 240ms; --ease: cubic-bezier(.2,.7,.3,1);
+}
+@media (prefers-reduced-motion: reduce) { :root { --dur-fast: 1ms; --dur: 1ms; } }
+
+/* Pitfall: [hidden] loses against display:flex/grid – hence !important. */
+[hidden] { display: none !important; }
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--text-1);
+  font-family: var(--font-ui); font-size: 13px; line-height: 1.45;
+  -webkit-font-smoothing: antialiased; overflow: hidden;
+}
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.unit { color: var(--text-3); font-size: .78em; margin-inline-start: 2px; font-family: var(--font-ui); }
+.k { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--r-sm); }
+button { font: inherit; }
+.spacer { margin-inline-start: auto; }
+
+/* ── Title bar (Windows 11) ─────────────────────────────────────────── */
+.titlebar { height: 40px; display: flex; align-items: center; gap: 14px; padding-inline-start: var(--sp-4); border-bottom: 1px solid var(--line); background: var(--surface-1); }
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.tb { display: flex; gap: var(--sp-4); color: var(--text-2); font-size: 12px; }
+.caption { margin-inline-start: auto; display: flex; height: 100%; }
+.caption button { width: 46px; border: 0; background: none; color: var(--text-2); cursor: pointer; display: grid; place-items: center; }
+.caption button:hover { background: var(--surface-3); color: var(--text-1); }
+.caption .close:hover { background: #C42B1C; color: #fff; }
+.chip { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.dot.ok { background: var(--ok); } .dot.warn { background: var(--warn); }
+.dot.crit { background: var(--crit); } .dot.idle { background: var(--idle); }
+
+/* ── Frame ──────────────────────────────────────────────────────────── */
+.shell { display: grid; grid-template-columns: 196px minmax(0,1fr); height: calc(100% - 40px); }
+@media (max-width: 1180px) { .shell { grid-template-columns: 56px minmax(0,1fr); } .nav-label, .nav-group, .nav-badge { display: none; } nav .nav-item { justify-content: center; } }
+nav { background: var(--surface-1); border-inline-end: 1px solid var(--line); padding: var(--sp-3) var(--sp-2); display: flex; flex-direction: column; gap: 2px; overflow: auto; }
+.nav-group { padding: var(--sp-4) var(--sp-3) var(--sp-1); font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 7px var(--sp-3); border-radius: var(--r-md); color: var(--text-2); cursor: pointer; border: 0; background: none; width: 100%; text-align: start; position: relative; }
+.nav-item:hover { background: var(--surface-2); color: var(--text-1); }
+.nav-item[aria-current="page"] { background: var(--accent-dim); color: var(--text-1); }
+.nav-item[aria-current="page"]::before { content: ""; position: absolute; inset-inline-start: 0; top: 8px; bottom: 8px; width: 2px; background: var(--accent); border-radius: 2px; }
+.nav-item svg { flex: none; opacity: .9; }
+.nav-badge { margin-inline-start: auto; font-size: 10px; color: var(--text-3); }
+
+main { display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
+
+/* ── Toolbar ────────────────────────────────────────────────────────── */
+.toolbar { display: flex; align-items: center; gap: var(--sp-3); padding: 10px var(--sp-4); border-bottom: 1px solid var(--line); background: var(--surface-1); flex-wrap: wrap; }
+h1 { font-size: 15px; margin: 0; font-weight: 600; }
+.toolbar .sub { color: var(--text-3); font-size: 11.5px; }
+.seg { display: inline-flex; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-md); padding: 2px; }
+.seg button { border: 0; background: none; color: var(--text-2); font-size: 12px; padding: 4px 10px; border-radius: var(--r-sm); cursor: pointer; white-space: nowrap; }
+.seg button:hover:not([aria-pressed="true"]):not(:disabled) { color: var(--text-1); }
+.seg button[aria-pressed="true"] { background: var(--surface-3); color: var(--text-1); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.seg button:disabled { opacity: .4; cursor: not-allowed; }
+.seg.accent button[aria-pressed="true"] { background: var(--accent-dim); color: var(--accent-text); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 45%, transparent); }
+.btn { border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--text-1); font-size: 12px; padding: 5px 11px; border-radius: var(--r-md); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.btn:hover { background: var(--surface-3); }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn.primary { background: var(--accent-dim); border-color: color-mix(in oklab, var(--accent) 45%, transparent); color: var(--accent-text); }
+.btn.ghost { border-color: transparent; background: none; color: var(--text-2); }
+.btn.ghost:hover { background: var(--surface-2); color: var(--text-1); }
+.btn.danger { border-color: #5B2126; color: #FFC9CB; background: #241416; }
+.btn.danger:hover { background: #331A1D; }
+:root[data-theme="light"] .btn.danger { border-color: #E3B4B7; color: #8E1C23; background: #FBE7E8; }
+
+/* ── Notice banner ──────────────────────────────────────────────────── */
+.banner { display: flex; gap: 10px; align-items: center; margin: var(--sp-3) var(--sp-4) 0; padding: 9px var(--sp-3); border-radius: 7px; border: 1px solid var(--line-strong); background: var(--surface-2); font-size: 12.5px; flex-wrap: wrap; }
+.banner.warn { background: var(--warn-bg); border-color: color-mix(in oklab, var(--warn) 40%, transparent); }
+.banner .ico { flex: none; }
+.banner b { font-weight: 600; }
+.banner .act { margin-inline-start: auto; display: flex; gap: var(--sp-2); }
+
+/* ── Signal flow ────────────────────────────────────────────────────── */
+.flowwrap { flex: 1; overflow: auto; padding: var(--sp-4) var(--sp-4) var(--sp-5); }
+.flow { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 0 clamp(56px, 7vw, 116px); align-items: start; }
+#wires { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; overflow: visible; }
+.colhead { display: flex; align-items: center; gap: var(--sp-2); margin-bottom: var(--sp-2); }
+.colhead .rule { flex: 1; height: 1px; background: var(--line); }
+
+/* Block */
+.node {
+  position: relative; z-index: 1; background: var(--surface-2); border: 1px solid var(--line);
+  border-radius: var(--r-lg); padding: 8px 10px 9px 22px; margin-bottom: var(--sp-2);
+  display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 3px var(--sp-2);
+  transition: opacity var(--dur) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+.node:hover { border-color: var(--line-strong); }
+.node.ro { border-style: dashed; }
+.node.on { border-color: color-mix(in oklab, var(--accent) 60%, transparent); box-shadow: 0 0 0 1px var(--accent-dim); }
+.flow.picked .node:not(.on) { opacity: .42; }
+.node .pick { grid-column: 1; border: 0; background: none; padding: 0; margin: 0; text-align: start; color: inherit; cursor: pointer; font: inherit; min-width: 0; }
+.node .name { font-size: 13px; display: block; overflow: hidden; text-overflow: ellipsis; }
+.node .val { grid-column: 2; font-size: 14px; text-align: end; white-space: nowrap; align-self: start; }
+.node .meta { grid-column: 1 / -1; color: var(--text-3); font-size: 11px; }
+.node .tech { font-family: var(--font-mono); font-size: 10.5px; }
+.node .flag { display: inline-flex; align-items: center; gap: 4px; font-size: 10px; letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); border: 1px solid var(--line-strong); border-radius: var(--r-pill); padding: 0 6px; }
+.node .flag.warn { color: var(--warn); border-color: color-mix(in oklab, var(--warn) 45%, transparent); }
+
+/* Grip for drag and drop */
+.grip { position: absolute; inset-inline-start: 5px; top: 10px; width: 11px; height: 16px; display: grid; place-items: center; color: var(--text-3); cursor: grab; border-radius: 3px; }
+.grip:hover { color: var(--text-1); background: var(--surface-3); }
+.grip:active { cursor: grabbing; }
+
+/* Bar + percent */
+.node .barrow { grid-column: 1 / -1; display: flex; align-items: center; gap: var(--sp-2); margin-top: 2px; }
+.bar { flex: 1; height: 4px; border-radius: 2px; background: var(--surface-3); overflow: hidden; }
+.bar > i { display: block; height: 100%; background: var(--accent); transition: inline-size var(--dur) var(--ease); }
+.node.man .bar > i { background: var(--warn); }
+.idlebar .bar > i { background: var(--idle); }
+.node .pct { font-size: 12px; color: var(--text-2); min-width: 44px; text-align: end; }
+
+/* Mode switch per actuator */
+.node .mode { grid-column: 1 / -1; margin-top: 3px; }
+.node .mode button { font-size: 10.5px; padding: 3px 8px; letter-spacing: .02em; }
+.node .mode button[aria-pressed="true"].m-man { background: var(--warn-bg); color: var(--warn); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--warn) 45%, transparent); }
+.node .mode button[aria-pressed="true"].m-auto { background: var(--surface-3); color: var(--text-1); }
+
+/* Manual override */
+.node .manualslot { grid-column: 1 / -1; }
+.node .manualslot:empty { display: none; }
+.manual { margin-top: 6px; padding: 8px 9px; border-radius: var(--r-md); background: var(--warn-bg); border: 1px solid color-mix(in oklab, var(--warn) 32%, transparent); display: grid; gap: 6px; }
+.manual .row { display: flex; align-items: center; gap: var(--sp-2); }
+.manual label { font-size: 11.5px; color: var(--text-2); }
+.manual input[type="range"] { flex: 1; accent-color: var(--warn); min-width: 0; }
+.manual .out { font-size: 13px; min-width: 52px; text-align: end; }
+.lease { font-size: 11px; color: var(--text-2); display: grid; gap: 4px; }
+.lease .leasebar { height: 3px; border-radius: 2px; background: color-mix(in oklab, var(--warn) 18%, transparent); overflow: hidden; }
+.lease .leasebar > i { display: block; height: 100%; inline-size: 100%; background: var(--warn); }
+
+/* Drop zone while dragging – deliberately without [hidden], switched purely by CSS */
+.dropzone { display: none; border: 1px dashed var(--line-strong); border-radius: var(--r-lg); padding: 12px 10px; text-align: center; font-size: 11.5px; color: var(--text-3); }
+body[data-drag="sensor"] .dropzone[data-accept="curve"],
+body[data-drag="curve"]  .dropzone[data-accept="actor"] {
+  display: block; border-color: color-mix(in oklab, var(--accent) 55%, transparent);
+  background: var(--accent-dim); color: var(--accent-text);
+}
+body[data-drag="sensor"] .node[data-kind="curve"]:not([data-drop="no"]),
+body[data-drag="curve"]  .node[data-kind="actor"]:not([data-drop="no"]) {
+  outline: 1px dashed color-mix(in oklab, var(--accent) 55%, transparent); outline-offset: 2px;
+}
+body[data-drag] .node.over { background: var(--accent-dim); border-color: var(--accent); }
+body[data-drag] .dropzone.over { background: color-mix(in oklab, var(--accent) 22%, var(--surface-2)); border-style: solid; }
+body[data-drag] .node[data-drop="no"] { opacity: .35; }
+
+/* Simple view: technical lines step back, the honesty notes
+   on the actuators stay. */
+body[data-mode="einfach"] .tech { display: none; }
+body[data-mode="einfach"] .node[data-kind="sensor"] .meta,
+body[data-mode="einfach"] .node[data-kind="curve"] .meta { display: none; }
+
+/* ── Footer bar ─────────────────────────────────────────────────────── */
+.footbar { display: flex; align-items: center; gap: var(--sp-4); padding: 9px var(--sp-4); border-top: 1px solid var(--line); background: var(--surface-1); flex-wrap: wrap; font-size: 11.5px; color: var(--text-2); }
+.lg { display: inline-flex; align-items: center; gap: 6px; }
+.lg i.wire { width: 18px; height: 0; border-top: 1.6px solid var(--line-strong); display: block; }
+.lg i.wire.acc { border-color: var(--accent); }
+.lg i.wire.brk { border-top-style: dashed; border-color: var(--warn); }
+.lg i.box { width: 14px; height: 10px; border: 1px dashed var(--line-strong); border-radius: 3px; display: block; }
+
+/* ── Dialog (pattern from curve-editor.html) ────────────────────────── */
+dialog { border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--text-1); border-radius: var(--r-xl); padding: 0; width: min(460px, 92vw); box-shadow: var(--shadow); }
+dialog::backdrop { background: rgba(0,0,0,.55); }
+dialog .head { padding: 16px 18px 0; display: flex; gap: var(--sp-3); align-items: flex-start; }
+dialog h2 { margin: 0 0 4px; font-size: 15px; }
+dialog p { margin: 0; color: var(--text-2); font-size: 12.5px; }
+dialog .body { padding: 14px 18px 0; }
+dialog .foot { display: flex; gap: 10px; justify-content: flex-end; padding: 16px 18px 18px; }
+.countdown { height: 4px; border-radius: 2px; background: var(--surface-3); overflow: hidden; margin-top: 10px; }
+.countdown > i { display: block; height: 100%; background: var(--warn); inline-size: 100%; }
+
+/* ── Notices ────────────────────────────────────────────────────────── */
+#toasts { position: fixed; inset-block-end: var(--sp-4); inset-inline-end: var(--sp-4); display: flex; flex-direction: column; gap: var(--sp-2); z-index: 50; }
+.toast { display: flex; gap: 10px; align-items: flex-start; min-width: 280px; max-width: 380px; padding: 10px var(--sp-3); border-radius: var(--r-lg); border: 1px solid var(--line-strong); background: var(--surface-2); box-shadow: var(--shadow); font-size: 12.5px; }
+.toast.ok { border-color: color-mix(in oklab, var(--ok) 40%, transparent); background: var(--ok-bg); }
+.toast.warn { border-color: color-mix(in oklab, var(--warn) 40%, transparent); background: var(--warn-bg); }
+.toast .x { margin-inline-start: auto; border: 0; background: none; color: var(--text-3); cursor: pointer; padding: 0 2px; }
+</style>
+</head>
+<body data-mode="experte">
+
+<div class="titlebar">
+  <div class="brand">
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="var(--accent)" stroke-width="1.3"/><circle cx="8" cy="8" r="2" fill="var(--accent)"/></svg>
+    HardwareCockpit
+  </div>
+  <div class="tb">
+    <span class="chip"><span class="dot ok"></span>Dienst verbunden</span>
+    <span class="chip"><span class="dot ok"></span>Failsafe aktiv</span>
+    <span class="chip" id="tbOverride"><span class="dot warn"></span>1 Übersteuerung</span>
+  </div>
+  <div class="caption">
+    <button aria-label="Minimieren"><svg width="10" height="10"><path d="M0 5h10" stroke="currentColor"/></svg></button>
+    <button aria-label="Maximieren"><svg width="10" height="10"><rect x=".5" y=".5" width="9" height="9" fill="none" stroke="currentColor"/></svg></button>
+    <button class="close" aria-label="Schließen"><svg width="10" height="10"><path d="M0 0l10 10M10 0L0 10" stroke="currentColor"/></svg></button>
+  </div>
+</div>
+
+<div class="shell">
+  <nav aria-label="Hauptnavigation">
+    <div class="nav-group">Überwachen</div>
+    <button class="nav-item"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1.5"/><rect x="9" y="1.5" width="5.5" height="5.5" rx="1.5"/><rect x="1.5" y="9" width="5.5" height="5.5" rx="1.5"/><rect x="9" y="9" width="5.5" height="5.5" rx="1.5"/></svg><span class="nav-label">Dashboard</span></button>
+    <button class="nav-item"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M1.5 12c3-1 4-8 6.5-8s3.5 5 6.5 3"/></svg><span class="nav-label">Sensoren</span><span class="nav-badge num">42</span></button>
+    <div class="nav-group">Regeln</div>
+    <button class="nav-item"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M1.5 13C4 13 5 3 9 3c3 0 4 4 5.5 4"/></svg><span class="nav-label">Kurven</span></button>
+    <button class="nav-item" aria-current="page"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="3.5" cy="8" r="2"/><circle cx="12.5" cy="4" r="2"/><circle cx="12.5" cy="12" r="2"/><path d="M5.5 7.4 10.6 4.6M5.5 8.6l5.1 2.8"/></svg><span class="nav-label">Steuerung</span></button>
+    <button class="nav-item"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1.5" y="3.5" width="13" height="9" rx="2"/><path d="M4.5 7h4"/></svg><span class="nav-label">Profile</span></button>
+    <button class="nav-item"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M8 2 14.5 13H1.5L8 2Z"/><path d="M8 6.5v3"/></svg><span class="nav-label">Alarme</span><span class="nav-badge num">1</span></button>
+    <div class="nav-group">System</div>
+    <button class="nav-item"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="2" width="12" height="12" rx="2.5"/><path d="M6 6h4v4H6z"/></svg><span class="nav-label">Plugins &amp; API</span></button>
+    <button class="nav-item"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="2.5"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2"/></svg><span class="nav-label">Einstellungen</span></button>
+  </nav>
+
+  <main>
+    <div class="toolbar">
+      <h1>Steuerung</h1>
+      <span class="sub">Sensor → Kurve → Aktor · 6 Gruppen mit 10 Lüftern · 6 über Kurve, 1 manuell, 3 nicht steuerbar</span>
+      <div class="spacer"></div>
+      <span class="k">Profil</span>
+      <div class="seg" role="group" aria-label="Profil">
+        <button aria-pressed="true">Leise</button><button aria-pressed="false">Ausgewogen</button><button aria-pressed="false">Leistung</button>
+      </div>
+      <div class="seg accent" role="group" aria-label="Bedientiefe">
+        <button id="mSimple" aria-pressed="false">Einfach</button><button id="mExpert" aria-pressed="true">Experte</button>
+      </div>
+      <button class="btn danger" id="toBios">Alle auf BIOS-Regelung</button>
+    </div>
+
+    <div class="banner warn" id="ovBanner">
+      <svg class="ico" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2 15 13.5H1L8 2Z" stroke="var(--warn)" stroke-width="1.3"/><path d="M8 6.2v3.1M8 11.2h.01" stroke="var(--warn)" stroke-width="1.4" stroke-linecap="round"/></svg>
+      <span><b>Manuelle Übersteuerung aktiv.</b> Der Heck-Lüfter läuft auf 60 % statt der 30 % aus der Kurve „Gehäuse“. Die Übersteuerung hält nur, solange diese Oberfläche verbunden ist – bricht die Verbindung ab, fällt der Lüfter nach 10 s auf die Kurve zurück.</span>
+      <div class="act">
+        <button class="btn ghost" id="ovGoto">Zur Stelle</button>
+        <button class="btn" id="ovEnd">Übersteuerung beenden</button>
+      </div>
+    </div>
+
+    <div class="flowwrap">
+      <div class="flow picked" id="flow">
+        <svg id="wires" aria-hidden="true"></svg>
+
+        <!-- ── Column 1: sensors ── -->
+        <div>
+          <div class="colhead"><span class="k">Sensoren</span><span class="rule"></span><span class="k">6 von 42 verknüpft</span></div>
+
+          <div class="node" data-kind="sensor" data-id="s-cpu">
+            <span class="grip" draggable="true" title="Auf eine Kurve ziehen, um sie zu verknüpfen"><svg width="7" height="12" viewBox="0 0 7 12" fill="currentColor" aria-hidden="true"><circle cx="1.5" cy="1.5" r="1.1"/><circle cx="5.5" cy="1.5" r="1.1"/><circle cx="1.5" cy="6" r="1.1"/><circle cx="5.5" cy="6" r="1.1"/><circle cx="1.5" cy="10.5" r="1.1"/><circle cx="5.5" cy="10.5" r="1.1"/></svg></span>
+            <button class="pick" aria-pressed="false"><span class="name">CPU Tctl</span></button>
+            <span class="val num" data-live="cpu">47<span class="unit">°C</span></span>
+            <span class="meta">Ryzen 7 9800X3D · Mittel 10 s · <span class="tech">cpu/amd/0/temp/0</span></span>
+          </div>
+
+          <div class="node" data-kind="sensor" data-id="s-gpu">
+            <span class="grip" draggable="true" title="Auf eine Kurve ziehen, um sie zu verknüpfen"><svg width="7" height="12" viewBox="0 0 7 12" fill="currentColor" aria-hidden="true"><circle cx="1.5" cy="1.5" r="1.1"/><circle cx="5.5" cy="1.5" r="1.1"/><circle cx="1.5" cy="6" r="1.1"/><circle cx="5.5" cy="6" r="1.1"/><circle cx="1.5" cy="10.5" r="1.1"/><circle cx="5.5" cy="10.5" r="1.1"/></svg></span>
+            <button class="pick" aria-pressed="false"><span class="name">GPU Kern</span></button>
+            <span class="val num" data-live="gpu">38<span class="unit">°C</span></span>
+            <span class="meta">GeForce RTX 5080 · NVAPI · <span class="tech">gpu/nvidia/0/temp/0</span></span>
+          </div>
+
+          <div class="node" data-kind="sensor" data-id="s-gpuhs">
+            <span class="grip" draggable="true" title="Auf eine Kurve ziehen, um sie zu verknüpfen"><svg width="7" height="12" viewBox="0 0 7 12" fill="currentColor" aria-hidden="true"><circle cx="1.5" cy="1.5" r="1.1"/><circle cx="5.5" cy="1.5" r="1.1"/><circle cx="1.5" cy="6" r="1.1"/><circle cx="5.5" cy="6" r="1.1"/><circle cx="1.5" cy="10.5" r="1.1"/><circle cx="5.5" cy="10.5" r="1.1"/></svg></span>
+            <button class="pick" aria-pressed="false"><span class="name">GPU Hotspot</span></button>
+            <span class="val num">49<span class="unit">°C</span></span>
+            <span class="meta">GeForce RTX 5080 · NVAPI · <span class="tech">gpu/nvidia/0/temp/1</span></span>
+          </div>
+
+          <div class="node" data-kind="sensor" data-id="s-vrm">
+            <span class="grip" draggable="true" title="Auf eine Kurve ziehen, um sie zu verknüpfen"><svg width="7" height="12" viewBox="0 0 7 12" fill="currentColor" aria-hidden="true"><circle cx="1.5" cy="1.5" r="1.1"/><circle cx="5.5" cy="1.5" r="1.1"/><circle cx="1.5" cy="6" r="1.1"/><circle cx="5.5" cy="6" r="1.1"/><circle cx="1.5" cy="10.5" r="1.1"/><circle cx="5.5" cy="10.5" r="1.1"/></svg></span>
+            <button class="pick" aria-pressed="false"><span class="name">VRM</span></button>
+            <span class="val num" data-live="vrm">52<span class="unit">°C</span></span>
+            <span class="meta">Nuvoton NCT6798D · Kanal 3 · <span class="tech">lpc/nct6798d/temp/3</span></span>
+          </div>
+
+          <div class="node" data-kind="sensor" data-id="s-water">
+            <span class="grip" draggable="true" title="Auf eine Kurve ziehen, um sie zu verknüpfen"><svg width="7" height="12" viewBox="0 0 7 12" fill="currentColor" aria-hidden="true"><circle cx="1.5" cy="1.5" r="1.1"/><circle cx="5.5" cy="1.5" r="1.1"/><circle cx="1.5" cy="6" r="1.1"/><circle cx="5.5" cy="6" r="1.1"/><circle cx="1.5" cy="10.5" r="1.1"/><circle cx="5.5" cy="10.5" r="1.1"/></svg></span>
+            <button class="pick" aria-pressed="false"><span class="name">Wasser (Rücklauf)</span></button>
+            <span class="val num">34<span class="unit">°C</span></span>
+            <span class="meta">Nuvoton NCT6798D · Kanal 5 · <span class="tech">lpc/nct6798d/temp/5</span></span>
+          </div>
+
+          <div class="node ro" data-kind="sensor" data-id="s-case">
+            <button class="pick" aria-pressed="false"><span class="name">Gehäuse <span class="flag">nur lesbar</span></span></button>
+            <span class="val num">31<span class="unit">°C</span></span>
+            <span class="meta">Kein Greifpunkt: Kanal liefert nur alle 5 s einen Wert und taugt nicht als Regelgröße. · <span class="tech">lpc/nct6798d/temp/6</span></span>
+          </div>
+        </div>
+
+        <!-- ── Column 2: curves ── -->
+        <div>
+          <div class="colhead"><span class="k">Kurven</span><span class="rule"></span><span class="k">4 aktiv · 1 frei</span></div>
+
+          <div class="node" data-kind="curve" data-id="k-cpu">
+            <span class="grip" draggable="true" title="Auf einen Aktor ziehen, um ihn dieser Kurve zuzuordnen"><svg width="7" height="12" viewBox="0 0 7 12" fill="currentColor" aria-hidden="true"><circle cx="1.5" cy="1.5" r="1.1"/><circle cx="5.5" cy="1.5" r="1.1"/><circle cx="1.5" cy="6" r="1.1"/><circle cx="5.5" cy="6" r="1.1"/><circle cx="1.5" cy="10.5" r="1.1"/><circle cx="5.5" cy="10.5" r="1.1"/></svg></span>
+            <button class="pick" aria-pressed="false"><span class="name">CPU leise</span></button>
+            <span class="val num">28<span class="unit">%</span></span>
+            <span class="meta">Graph · Quelle: CPU Tctl · Hysterese 2 K · Anstieg 3 s</span>
+            <div class="barrow"><div class="bar"><i style="inline-size:28%"></i></div><span class="pct num">28 %</span></div>
+          </div>
+
+          <div class="node" data-kind="curve" data-id="k-case">
+            <span class="grip" draggable="true" title="Auf einen Aktor ziehen, um ihn dieser Kurve zuzuordnen"><svg width="7" height="12" viewBox="0 0 7 12" fill="currentColor" aria-hidden="true"><circle cx="1.5" cy="1.5" r="1.1"/><circle cx="5.5" cy="1.5" r="1.1"/><circle cx="1.5" cy="6" r="1.1"/><circle cx="5.5" cy="6" r="1.1"/><circle cx="1.5" cy="10.5" r="1.1"/><circle cx="5.5" cy="10.5" r="1.1"/></svg></span>
+            <button class="pick" aria-pressed="false"><span class="name">Gehäuse</span></button>
+            <span class="val num">25<span class="unit">%</span></span>
+            <span class="meta">Graph · Quelle: Max(CPU Tctl, VRM) · Abkling 12 s</span>
+            <div class="barrow"><div class="bar"><i style="inline-size:25%"></i></div><span class="pct num">25 %</span></div>
+          </div>
+
+          <div class="node" data-kind="curve" data-id="k-rad">
+            <span class="grip" draggable="true" title="Auf einen Aktor ziehen, um ihn dieser Kurve zuzuordnen"><svg width="7" height="12" viewBox="0 0 7 12" fill="currentColor" aria-hidden="true"><circle cx="1.5" cy="1.5" r="1.1"/><circle cx="5.5" cy="1.5" r="1.1"/><circle cx="1.5" cy="6" r="1.1"/><circle cx="5.5" cy="6" r="1.1"/><circle cx="1.5" cy="10.5" r="1.1"/><circle cx="5.5" cy="10.5" r="1.1"/></svg></span>
+            <button class="pick" aria-pressed="false"><span class="name">Radiator-Mix</span></button>
+            <span class="val num">35<span class="unit">%</span></span>
+            <span class="meta">Mix · Quelle: Max(CPU Tctl, Wasser)</span>
+            <div class="barrow"><div class="bar"><i style="inline-size:35%"></i></div><span class="pct num">35 %</span></div>
+          </div>
+
+          <div class="node" data-kind="curve" data-id="k-gpu">
+            <span class="grip" draggable="true" title="Auf einen Aktor ziehen, um ihn dieser Kurve zuzuordnen"><svg width="7" height="12" viewBox="0 0 7 12" fill="currentColor" aria-hidden="true"><circle cx="1.5" cy="1.5" r="1.1"/><circle cx="5.5" cy="1.5" r="1.1"/><circle cx="1.5" cy="6" r="1.1"/><circle cx="5.5" cy="6" r="1.1"/><circle cx="1.5" cy="10.5" r="1.1"/><circle cx="5.5" cy="10.5" r="1.1"/></svg></span>
+            <button class="pick" aria-pressed="false"><span class="name">GPU leise</span></button>
+            <span class="val num">0<span class="unit">%</span></span>
+            <span class="meta">Graph · Quelle: Max(GPU Kern, Hotspot) · Start ab 55 °C</span>
+            <div class="barrow idlebar"><div class="bar"><i style="inline-size:0%"></i></div><span class="pct num">0 %</span></div>
+          </div>
+
+          <div class="node ro" data-kind="curve" data-id="k-pump">
+            <span class="grip" draggable="true" title="Auf einen Aktor ziehen, um ihn dieser Kurve zuzuordnen"><svg width="7" height="12" viewBox="0 0 7 12" fill="currentColor" aria-hidden="true"><circle cx="1.5" cy="1.5" r="1.1"/><circle cx="5.5" cy="1.5" r="1.1"/><circle cx="1.5" cy="6" r="1.1"/><circle cx="5.5" cy="6" r="1.1"/><circle cx="1.5" cy="10.5" r="1.1"/><circle cx="5.5" cy="10.5" r="1.1"/></svg></span>
+            <button class="pick" aria-pressed="false"><span class="name">Pumpe fest <span class="flag">nicht zugeordnet</span></span></button>
+            <span class="val num">100<span class="unit">%</span></span>
+            <span class="meta">Fest · nicht temperaturgeführt · derzeit keinem Aktor zugewiesen</span>
+            <div class="barrow idlebar"><div class="bar"><i style="inline-size:100%"></i></div><span class="pct num">100 %</span></div>
+          </div>
+
+          <div class="dropzone" data-accept="curve">Sensor hier ablegen, um eine neue Kurve daraus anzulegen</div>
+        </div>
+
+        <!-- ── Column 3: actuators ── -->
+        <div>
+          <div class="colhead"><span class="k">Aktoren</span><span class="rule"></span><span class="k">6 Gruppen · 10 Lüfter</span></div>
+
+          <div class="node" data-kind="actor" data-id="a-cpu" data-base="60" data-span="2400" data-curve="CPU leise" data-curvepct="28">
+            <button class="pick" aria-pressed="false"><span class="name">CPU-Kühler</span></button>
+            <span class="val num" data-live="fcpu">780<span class="unit">rpm</span></span>
+            <span class="meta">PWM · Start 18 % · Stopp 12 % · <span class="tech">lpc/nct6798d/fan/1</span></span>
+            <div class="mode seg" role="group" aria-label="Modus CPU-Kühler">
+              <button class="m-cur" aria-pressed="true">Kurve</button><button class="m-man" aria-pressed="false">Manuell</button><button class="m-auto" aria-pressed="false">Automatik</button>
+            </div>
+            <div class="barrow"><div class="bar"><i style="inline-size:28%"></i></div><span class="pct num">28 %</span></div>
+            <div class="manualslot"></div>
+          </div>
+
+          <div class="node" data-kind="actor" data-id="a-front" data-group="3" data-base="50" data-span="1900" data-curve="Gehäuse" data-curvepct="25">
+            <button class="pick" aria-pressed="false"><span class="name">Front 1–3</span></button>
+            <span class="val num">620 / 610 / 615<span class="unit">rpm</span></span>
+            <span class="meta">3 Lüfter synchron · <span class="tech">lpc/nct6798d/fan/2–4</span></span>
+            <div class="mode seg" role="group" aria-label="Modus Front 1 bis 3">
+              <button class="m-cur" aria-pressed="true">Kurve</button><button class="m-man" aria-pressed="false">Manuell</button><button class="m-auto" aria-pressed="false">Automatik</button>
+            </div>
+            <div class="barrow"><div class="bar"><i style="inline-size:25%"></i></div><span class="pct num">25 %</span></div>
+            <div class="manualslot"></div>
+          </div>
+
+          <div class="node man" data-kind="actor" data-id="a-rear" data-base="70" data-span="2100" data-curve="Gehäuse" data-curvepct="30">
+            <button class="pick" aria-pressed="false"><span class="name">Heck</span></button>
+            <span class="val num" data-rpm>1 330<span class="unit">rpm</span></span>
+            <span class="meta">PWM · eigenes Minimum 30 % · <span class="tech">lpc/nct6798d/fan/5</span></span>
+            <div class="mode seg" role="group" aria-label="Modus Heck">
+              <button class="m-cur" aria-pressed="false">Kurve</button><button class="m-man" aria-pressed="true">Manuell</button><button class="m-auto" aria-pressed="false">Automatik</button>
+            </div>
+            <div class="barrow"><div class="bar"><i style="inline-size:60%"></i></div><span class="pct num">60 %</span></div>
+            <div class="manualslot"></div>
+          </div>
+
+          <div class="node" data-kind="actor" data-id="a-rad" data-group="2" data-base="70" data-span="2200" data-curve="Radiator-Mix" data-curvepct="35">
+            <button class="pick" aria-pressed="false"><span class="name">Radiator 1–2</span></button>
+            <span class="val num" data-live="frad">840 / 845<span class="unit">rpm</span></span>
+            <span class="meta">2 Lüfter synchron · <span class="tech">lpc/nct6798d/fan/6–7</span></span>
+            <div class="mode seg" role="group" aria-label="Modus Radiator 1 bis 2">
+              <button class="m-cur" aria-pressed="true">Kurve</button><button class="m-man" aria-pressed="false">Manuell</button><button class="m-auto" aria-pressed="false">Automatik</button>
+            </div>
+            <div class="barrow"><div class="bar"><i style="inline-size:35%"></i></div><span class="pct num">35 %</span></div>
+            <div class="manualslot"></div>
+          </div>
+
+          <div class="node ro idlebar" data-kind="actor" data-id="a-pump" data-drop="no" data-base="0" data-span="2400" data-curve="–" data-curvepct="100">
+            <button class="pick" aria-pressed="false"><span class="name">Pumpe <span class="flag">nicht steuerbar</span></span></button>
+            <span class="val num">2 400<span class="unit">rpm</span></span>
+            <span class="meta">Header ohne PWM-Ausgang · läuft fest · <span class="tech">lpc/nct6798d/fan/8</span></span>
+            <div class="mode seg" role="group" aria-label="Modus Pumpe">
+              <button class="m-cur" aria-pressed="false" disabled>Kurve</button><button class="m-man" aria-pressed="false" disabled>Manuell</button><button class="m-auto" aria-pressed="true">Automatik</button>
+            </div>
+            <div class="barrow"><div class="bar"><i style="inline-size:100%"></i></div><span class="pct num">fest</span></div>
+            <div class="manualslot"></div>
+          </div>
+
+          <div class="node ro idlebar" data-kind="actor" data-id="a-gpu" data-group="2" data-base="0" data-span="2600" data-curve="GPU leise" data-curvepct="0">
+            <button class="pick" aria-pressed="false"><span class="name">GPU-Lüfter 1–2 <span class="flag">Zero-RPM</span></span></button>
+            <span class="val num">0<span class="unit">rpm</span></span>
+            <span class="meta">Steht still · unter 30 % nicht erreichbar · nächster Start bei 55 °C · <span class="tech">gpu/nvidia/0/fan/0–1</span></span>
+            <div class="mode seg" role="group" aria-label="Modus GPU-Lüfter">
+              <button class="m-cur" aria-pressed="true">Kurve</button><button class="m-man" aria-pressed="false">Manuell</button><button class="m-auto" aria-pressed="false">Automatik</button>
+            </div>
+            <div class="barrow"><div class="bar"><i style="inline-size:0%"></i></div><span class="pct num">0 %</span></div>
+            <div class="manualslot"></div>
+          </div>
+
+          <div class="dropzone" data-accept="actor">Kurve hier ablegen, um einen neuen Aktor zu verknüpfen</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footbar">
+      <span class="k">Legende</span>
+      <span class="lg"><i class="wire acc"></i>gewählter Pfad</span>
+      <span class="lg"><i class="wire"></i>Verknüpfung</span>
+      <span class="lg"><i class="wire brk"></i>durch Übersteuerung unterbrochen</span>
+      <span class="lg"><i class="box"></i>nicht steuerbar / nur lesbar</span>
+      <span class="lg">Greifpunkt links am Block ziehen, um zuzuordnen</span>
+      <span class="spacer"></span>
+      <span class="chip"><span class="dot ok"></span>Regelzyklus 1 s</span>
+      <span class="chip"><span class="dot ok"></span>PawnIO 2.2.0</span>
+    </div>
+  </main>
+</div>
+
+<!-- Template for the manual override – inserted per actuator -->
+<template id="tplManual">
+  <div class="manual">
+    <div class="row">
+      <label>Leistung</label>
+      <input type="range" min="0" max="100" step="1" value="60" aria-label="Manuelle Leistung">
+      <span class="out num">60 <span class="unit">%</span></span>
+    </div>
+    <div class="lease">
+      <span>Rückfall auf <b class="cname">Kurve</b> <span class="num cpct">0 %</span>, wenn die Verbindung länger als <span class="num">10 s</span> abreißt · Halteleine erneuert vor <span class="num age">0</span> s</span>
+      <div class="leasebar"><i></i></div>
+    </div>
+  </div>
+</template>
+
+<!-- Confirmation with countdown and automatic revert (pattern: curve-editor.html) -->
+<dialog id="confirm">
+  <div class="head">
+    <svg width="20" height="20" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2 15 13.5H1L8 2Z" stroke="var(--warn)" stroke-width="1.3"/><path d="M8 6.2v3.1M8 11.2h.01" stroke="var(--warn)" stroke-width="1.4" stroke-linecap="round"/></svg>
+    <div>
+      <h2>Alle Aktoren an die BIOS-Regelung übergeben?</h2>
+      <p>HardwareCockpit gibt die Kontrolle über alle 10 Lüfter zurück an das Mainboard und die Grafikkarte. Kurven und Zuordnungen bleiben gespeichert, regeln aber nicht mehr.</p>
+    </div>
+  </div>
+  <div class="body">
+    <p style="color:var(--text-2)">Die Änderung wird sofort wirksam. Wenn du sie nicht bestätigst, nimmt HardwareCockpit sie automatisch zurück – wie beim Ändern der Bildschirmauflösung.</p>
+    <p class="num" style="margin-top:10px; color:var(--text-1)">Automatische Rücknahme in <span id="cdNum">15</span> s</p>
+    <div class="countdown"><i id="cdBar"></i></div>
+  </div>
+  <div class="foot">
+    <button class="btn" id="cdRevert">Zurücknehmen</button>
+    <button class="btn primary" id="cdKeep">Beibehalten</button>
+  </div>
+</dialog>
+
+<div id="toasts" aria-live="polite"></div>
+
+<script>
+"use strict";
+const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+/* Thousands with a narrow space instead of a dot – that is how the
+   static markup has it too (2 400 rpm), and a dot next to "1.330 rpm"
+   would easily be read as a decimal separator. */
+const fmt = (v, d = 0) =>
+  v.toLocaleString("de-DE", { minimumFractionDigits: d, maximumFractionDigits: d }).replace(/\./g, " ");
+
+/* ── Wiring: sensor → curve → actuator ──────────────────────────────── */
+let LINKS = [
+  ["s-cpu", "k-cpu"], ["s-cpu", "k-case"], ["s-cpu", "k-rad"],
+  ["s-vrm", "k-case"], ["s-water", "k-rad"],
+  ["s-gpu", "k-gpu"], ["s-gpuhs", "k-gpu"],
+  ["k-cpu", "a-cpu"], ["k-case", "a-front"], ["k-case", "a-rear"],
+  ["k-rad", "a-rad"], ["k-gpu", "a-gpu"]
+];
+/* Mode per actuator: "kurve" | "manuell" | "auto" */
+const MODE = { "a-cpu": "kurve", "a-front": "kurve", "a-rear": "manuell", "a-rad": "kurve", "a-pump": "auto", "a-gpu": "kurve" };
+/* Power 0 although the curve applies (Zero-RPM) – the wire is drawn muted. */
+const SLEEPING = new Set(["a-gpu"]);
+
+const flow = $("#flow");
+const nodeOf = id => flow.querySelector(`.node[data-id="${id}"]`);
+const kindOf = id => nodeOf(id)?.dataset.kind;
+
+/* ── Selection: the whole path above and below the chosen block ─────── */
+let selected = "k-case";
+function pathOf(id) {
+  const set = new Set([id]);
+  const walk = dir => {
+    let frontier = [id];
+    while (frontier.length) {
+      const next = [];
+      for (const cur of frontier)
+        for (const [a, b] of LINKS) {
+          const [from, to] = dir === "down" ? [a, b] : [b, a];
+          if (from === cur && !set.has(to)) { set.add(to); next.push(to); }
+        }
+      frontier = next;
+    }
+  };
+  walk("down"); walk("up");
+  return set;
+}
+function select(id) {
+  selected = id;
+  const on = pathOf(id);
+  $$(".node", flow).forEach(n => {
+    const hit = on.has(n.dataset.id);
+    n.classList.toggle("on", hit);
+    n.querySelector(".pick")?.setAttribute("aria-pressed", String(n.dataset.id === id));
+  });
+  flow.classList.add("picked");
+  drawWires();
+}
+
+/* ── Wires ──────────────────────────────────────────────────────────── */
+function drawWires() {
+  const svg = $("#wires");
+  const box = flow.getBoundingClientRect();
+  if (!box.width) return;
+  svg.setAttribute("viewBox", `0 0 ${box.width} ${box.height}`);
+  const on = pathOf(selected);
+  let out = "";
+  for (const [from, to] of LINKS) {
+    const na = nodeOf(from), nb = nodeOf(to);
+    if (!na || !nb) continue;
+    const a = na.getBoundingClientRect(), b = nb.getBoundingClientRect();
+    const x1 = a.right - box.left, y1 = a.top - box.top + 22;
+    const x2 = b.left - box.left,  y2 = b.top - box.top + 22;
+    const mx = x1 + (x2 - x1) / 2;
+
+    const broken = kindOf(to) === "actor" && MODE[to] !== "kurve";
+    const dozing = SLEEPING.has(to);
+    const live   = on.has(from) && on.has(to);
+    const color  = broken ? "var(--warn)" : dozing ? "var(--idle)" : live ? "var(--accent)" : "var(--line-strong)";
+    const width  = live ? 1.9 : 1.1;
+    const dash   = (broken || dozing || !live) ? ' stroke-dasharray="4 4"' : "";
+
+    out += `<path d="M${x1} ${y1} C${mx} ${y1}, ${mx} ${y2}, ${x2} ${y2}" fill="none" stroke="${color}" stroke-width="${width}"${dash}/>`;
+    out += `<circle cx="${x1}" cy="${y1}" r="2.4" fill="${color}"/>`;
+
+    if (broken) {
+      /* Break mark at the midpoint of the Bézier curve (t = 0.5) */
+      const cx = mx, cy = (y1 + y2) / 2;
+      out += `<line x1="${cx - 5}" y1="${cy - 7}" x2="${cx - 5}" y2="${cy + 7}" stroke="var(--warn)" stroke-width="1.6"/>
+              <line x1="${cx + 5}" y1="${cy - 7}" x2="${cx + 5}" y2="${cy + 7}" stroke="var(--warn)" stroke-width="1.6"/>`;
+      out += `<text x="${cx}" y="${cy - 12}" text-anchor="middle" font-size="10" fill="var(--warn)"
+               font-family="Segoe UI, system-ui, sans-serif">übersteuert</text>`;
+    } else {
+      out += `<polygon points="${x2 - 6},${y2 - 3.4} ${x2},${y2} ${x2 - 6},${y2 + 3.4}" fill="${color}"/>`;
+    }
+  }
+  svg.innerHTML = out;
+}
+addEventListener("resize", drawWires);
+
+/* ── Selection by mouse and keyboard ────────────────────────────────── */
+flow.addEventListener("click", ev => {
+  if (ev.target.closest("input, .grip, .mode, .btn")) return;
+  const node = ev.target.closest(".node");
+  if (node) select(node.dataset.id);
+});
+
+/* ── Mode per actuator ──────────────────────────────────────────────── */
+const tpl = $("#tplManual");
+function rpmOf(node, pct) {
+  const base = +node.dataset.base, span = +node.dataset.span;
+  return pct <= 0 ? 0 : Math.round(base + span * pct / 100);
+}
+function setMode(id, mode, opts = {}) {
+  const node = nodeOf(id);
+  if (!node) return;
+  MODE[id] = mode;
+  node.classList.toggle("man", mode === "manuell");
+  const seg = node.querySelector(".mode");
+  seg.querySelector(".m-cur").setAttribute("aria-pressed", String(mode === "kurve"));
+  seg.querySelector(".m-man").setAttribute("aria-pressed", String(mode === "manuell"));
+  seg.querySelector(".m-auto").setAttribute("aria-pressed", String(mode === "auto"));
+
+  const slot = node.querySelector(".manualslot");
+  if (mode === "manuell") {
+    if (!slot.firstElementChild) {
+      slot.append(tpl.content.cloneNode(true));
+      const range = slot.querySelector("input[type=range]");
+      range.value = opts.pct ?? 60;
+      range.addEventListener("input", () => applyPct(id, +range.value));
+      slot.querySelector(".cname").textContent = "„" + node.dataset.curve + "“";
+      slot.querySelector(".cpct").textContent = node.dataset.curvepct + " %";
+    }
+    applyPct(id, +slot.querySelector("input[type=range]").value);
+  } else {
+    slot.replaceChildren();
+    const pct = mode === "auto" ? null : +node.dataset.curvepct;
+    if (pct !== null) applyPct(id, pct, true); else showAuto(node);
+  }
+  updateOverrideState();
+  drawWires();
+}
+function applyPct(id, pct, fromCurve = false) {
+  const node = nodeOf(id);
+  node.querySelector(".bar > i").style.inlineSize = pct + "%";
+  node.querySelector(".pct").textContent = pct + " %";
+  const out = node.querySelector(".manual .out");
+  if (out) out.innerHTML = pct + ' <span class="unit">%</span>';
+  /* The pump has no PWM output – its speed follows no percentage. */
+  if (id !== "a-pump") {
+    const rpm = rpmOf(node, pct), g = +(node.dataset.group || 1);
+    const parts = g === 3 ? [rpm, rpm - 10, rpm - 5] : g === 2 ? [rpm, rpm + 5] : [rpm];
+    node.querySelector(".val").innerHTML =
+      parts.map(v => fmt(Math.max(0, v))).join(" / ") + '<span class="unit">rpm</span>';
+  }
+  if (!fromCurve) node.classList.add("man");
+}
+function showAuto(node) {
+  node.querySelector(".pct").textContent = "BIOS";
+  node.querySelector(".bar > i").style.inlineSize = "0%";
+}
+$$(".node[data-kind=actor] .mode button").forEach(b => b.addEventListener("click", () => {
+  const id = b.closest(".node").dataset.id;
+  const mode = b.classList.contains("m-cur") ? "kurve" : b.classList.contains("m-man") ? "manuell" : "auto";
+  setMode(id, mode);
+  select(id);
+  if (mode === "manuell") toast("warn", `Manuelle Übersteuerung für „${nodeOf(id).querySelector(".name").firstChild.textContent.trim()}“ gesetzt. Sie endet 10 s nach einem Verbindungsabbruch.`);
+  if (mode === "auto") toast("warn", "Aktor an die BIOS-Regelung übergeben.");
+  if (mode === "kurve") toast("ok", `Kurve „${nodeOf(id).dataset.curve}“ regelt diesen Aktor wieder.`);
+}));
+
+/* ── Override state in the header and in the banner ─────────────────── */
+function updateOverrideState() {
+  const manual = Object.entries(MODE).filter(([, m]) => m === "manuell");
+  const banner = $("#ovBanner"), chip = $("#tbOverride");
+  banner.hidden = manual.length === 0;
+  chip.hidden = manual.length === 0;
+  if (manual.length) chip.lastChild.textContent = manual.length === 1 ? "1 Übersteuerung" : manual.length + " Übersteuerungen";
+}
+$("#ovEnd").addEventListener("click", () => {
+  Object.keys(MODE).filter(id => MODE[id] === "manuell").forEach(id => setMode(id, "kurve"));
+  toast("ok", "Übersteuerung beendet – die Kurve „Gehäuse“ regelt den Heck-Lüfter wieder.");
+});
+$("#ovGoto").addEventListener("click", () => { select("a-rear"); nodeOf("a-rear").scrollIntoView({ block: "nearest" }); });
+
+/* ── Assigning by drag and drop ─────────────────────────────────────── */
+$$(".grip").forEach(grip => {
+  const node = grip.closest(".node");
+  grip.addEventListener("dragstart", ev => {
+    ev.dataTransfer.effectAllowed = "link";
+    ev.dataTransfer.setData("text/plain", node.dataset.id);
+    ev.dataTransfer.setDragImage(node, 24, 18);
+    document.body.dataset.drag = node.dataset.kind;
+    select(node.dataset.id);
+  });
+  grip.addEventListener("dragend", () => {
+    delete document.body.dataset.drag;
+    $$(".node.over").forEach(n => n.classList.remove("over"));
+  });
+});
+const accepts = () => document.body.dataset.drag === "sensor" ? "curve" : document.body.dataset.drag === "curve" ? "actor" : null;
+$$(".node, .dropzone").forEach(target => {
+  const kind = target.dataset.kind || target.dataset.accept;
+  target.addEventListener("dragover", ev => {
+    if (kind !== accepts() || target.dataset.drop === "no") return;
+    ev.preventDefault();
+    ev.dataTransfer.dropEffect = "link";
+    target.classList.add("over");
+  });
+  target.addEventListener("dragleave", () => target.classList.remove("over"));
+  target.addEventListener("drop", ev => {
+    if (kind !== accepts() || target.dataset.drop === "no") return;
+    ev.preventDefault();
+    target.classList.remove("over");
+    const from = ev.dataTransfer.getData("text/plain");
+    if (!target.dataset.id) { toast("ok", "Neuer Eintrag aus der Vorlage angelegt – im Entwurf nicht ausgeführt."); return; }
+    const to = target.dataset.id;
+    if (LINKS.some(([a, b]) => a === from && b === to)) { toast("warn", "Diese Verknüpfung besteht bereits."); return; }
+    if (kind === "actor") LINKS = LINKS.filter(([, b]) => b !== to);   /* an actuator hangs on exactly one curve */
+    LINKS.push([from, to]);
+    if (kind === "actor" && MODE[to] !== "kurve") setMode(to, "kurve");
+    select(from);
+    toast("ok", `„${nodeOf(from).querySelector(".name").firstChild.textContent.trim()}“ ist jetzt mit „${nodeOf(to).querySelector(".name").firstChild.textContent.trim()}“ verknüpft.`);
+  });
+});
+
+/* ── Simple / expert ────────────────────────────────────────────────── */
+function setDepth(d) {
+  document.body.dataset.mode = d;
+  $("#mSimple").setAttribute("aria-pressed", String(d === "einfach"));
+  $("#mExpert").setAttribute("aria-pressed", String(d === "experte"));
+  requestAnimationFrame(drawWires);
+}
+$("#mSimple").addEventListener("click", () => setDepth("einfach"));
+$("#mExpert").addEventListener("click", () => setDepth("experte"));
+
+/* ── Risky change: dialog with countdown and revert ─────────────────── */
+const dlg = $("#confirm");
+let cdTimer, before = null;
+$("#toBios").addEventListener("click", () => {
+  before = { ...MODE };
+  Object.keys(MODE).forEach(id => { if (id !== "a-pump") setMode(id, "auto"); });
+  dlg.showModal();
+  let left = 15;
+  $("#cdNum").textContent = left;
+  $("#cdBar").style.inlineSize = "100%";
+  cdTimer = setInterval(() => {
+    left--;
+    $("#cdNum").textContent = left;
+    $("#cdBar").style.inlineSize = (left / 15 * 100) + "%";
+    if (left <= 0) { clearInterval(cdTimer); dlg.close(); revert(); }
+  }, 1000);
+});
+function revert() {
+  if (!before) return;
+  Object.entries(before).forEach(([id, m]) => setMode(id, m));
+  before = null;
+  toast("ok", "Zurückgenommen – HardwareCockpit regelt wieder nach Kurve.");
+}
+$("#cdRevert").addEventListener("click", () => { clearInterval(cdTimer); dlg.close(); revert(); });
+$("#cdKeep").addEventListener("click", () => {
+  clearInterval(cdTimer); dlg.close(); before = null;
+  toast("warn", "Alle Aktoren laufen jetzt auf BIOS-Regelung. HardwareCockpit liest weiter mit, regelt aber nicht.");
+});
+
+/* ── Notices ────────────────────────────────────────────────────────── */
+function toast(kind, text) {
+  const el = document.createElement("div");
+  el.className = "toast " + kind;
+  el.innerHTML = `<span aria-hidden="true">${kind === "ok" ? "✓" : "!"}</span><span>${text}</span>`;
+  const x = document.createElement("button");
+  x.className = "x"; x.type = "button"; x.setAttribute("aria-label", "Meldung schließen");
+  x.textContent = "×";
+  x.addEventListener("click", () => el.remove());
+  el.append(x);
+  $("#toasts").append(el);
+  setTimeout(() => el.remove(), 6000);
+}
+
+/* ── Initial state ──────────────────────────────────────────────────── */
+setMode("a-rear", "manuell", { pct: 60 });
+select("k-case");
+requestAnimationFrame(drawWires);
+addEventListener("load", drawWires);
+if (document.fonts) document.fonts.ready.then(drawWires);
+
+/* ── Override tether (lease 10 s, renewed every 2 s) ────────────────── */
+if (!REDUCED) {
+  let age = 0;
+  setInterval(() => {
+    const bar = $(".manual .leasebar > i"), out = $(".manual .age");
+    if (!bar) return;
+    age = (age + 1) % 3;
+    if (out) out.textContent = age;
+    bar.style.transition = "none";
+    bar.style.inlineSize = ((10 - age) / 10 * 100) + "%";
+  }, 1000);
+}
+
+/* ── Live values, at most 1 Hz ──────────────────────────────────────── */
+if (!REDUCED) {
+  const base = { cpu: 47, gpu: 38, vrm: 52, fcpu: 780, frad: 842 };
+  const swing = { cpu: 1.4, gpu: .6, vrm: .8, fcpu: 16, frad: 12 };
+  const unit = { cpu: "°C", gpu: "°C", vrm: "°C", fcpu: "rpm", frad: "rpm" };
+  /* Speeds belong to an actuator: as soon as it is on manual or on BIOS,
+     applyPct() writes the value – the tick must not overwrite it. */
+  const owner = { fcpu: "a-cpu", frad: "a-rad" };
+  const cur = { ...base };
+  setInterval(() => {
+    for (const k of Object.keys(cur)) {
+      cur[k] = Math.max(base[k] - swing[k] * 3, Math.min(base[k] + swing[k] * 3, cur[k] + (Math.random() - .5) * swing[k]));
+      if (owner[k] && MODE[owner[k]] !== "kurve") continue;
+      const el = document.querySelector(`[data-live="${k}"]`);
+      if (!el) continue;
+      el.innerHTML = (k === "frad"
+        ? fmt(cur[k]) + " / " + fmt(cur[k] + 5)
+        : fmt(cur[k])) + `<span class="unit">${unit[k]}</span>`;
+    }
+  }, 1000);
+}
+</script>
+</body>
+</html>

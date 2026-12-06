@@ -1,0 +1,10 @@
+brand string:   "AMD Ryzen 5 3600 6-Core Processor"
+identification: Amd, family 0x17, model 0x71, package type 2
+code name:      matisse (the module's number 3)
+module:         Embedded
+table version:  0x00240903
+table address:  0xbca6a000
+table size:     0x518 bytes, as the template knows it
+layout:         known (6 quantities)
+the table could not be read: the SMU's module failed: pawnio_execute failed: Interner Fehler. 
+(0x8007054F)

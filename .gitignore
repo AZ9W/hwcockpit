@@ -1,0 +1,42 @@
+# Rust
+/target/
+**/target/
+
+# Fuzzing (`docs/06-quality/fuzzing.md`). A find does not
+# belong here but as a test with the input as a fixture in
+# `crates/*/tests/untrusted_input.rs` - the fuzzer finds, the gate holds.
+# The corpus may grow along once there is one: it is what many runs have
+# saturated, and it saves the next one the warm-up.
+fuzz/artifacts/
+
+# A snapshot that no longer matches leaves its new form beside the old one
+# (`insta`, `docs/06-quality/test-strategy.md`): to be looked at and
+# accepted or thrown away, never committed as it is.
+*.snap.new
+*.pending-snap
+
+# Local environment
+.env
+*.log
+
+# Editors
+.vs/
+.idea/
+
+# Tooling
+.claude/settings.local.json
+# The lock file of the tooling's scheduled tasks, a runtime artefact.
+.claude/scheduled_tasks.lock
+
+# Windows
+Thumbs.db
+desktop.ini
+
+# What the coverage measurement leaves behind.
+coverage/
+
+# What an instrumented build leaves behind when it runs (`cargo llvm-cov`,
+# `scripts\coverage.ps1`). They appear where the program runs, and not in the
+# target directory - after a run by hand they therefore lie in the working
+# tree and sometimes in the middle of a crate.
+*.profraw

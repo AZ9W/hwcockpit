@@ -1,0 +1,57 @@
+brand string:   "AMD Ryzen 5 3600 6-Core Processor"
+identification: Amd, family 0x17, model 0x71, package thermal false
+module:         AMDFamily17
+reading:        CPU (Tctl) (tctl)
+limit:          none reported or stated for this part
+chiplets:       [0]
+core classes:   [0, 0, 0, 0, 0, 0]
+clocks read:    true
+per core:       temperature false, voltage requested (VID), power true
+power limits:   not read (no register, or no units)
+power info:     not read (no register, or no units)
+turbo (MHz):    []
+limited package not offered: no such register on this processor
+limited cores   not offered: no such register on this processor
+limited memory  not offered: no such register on this processor
+
+once a second for 20 s - reading, chiplets, cores, load, limited % ():
+52.5 | ccd [53.0] | cores [] | load [- - - - - -] | limited []
+    clock MHz [3675.6 3751.2 3420.0 3988.8 3974.4 3186.0] | VID V [1.212 1.212 1.212 1.212 1.212 1.212] | power W [0.0 0.0 0.0 0.7 - -] | SVI2 core 1.219 V soc 1.094 V
+51.0 | ccd [43.2] | cores [] | load [0.0 0.0 1.6 2.4 1.6 1.6] | limited []
+    clock MHz [3708.0 3920.4 3877.2 3859.2 3844.8 3427.2] | VID V [0.200 0.200 0.200 0.200 0.200 0.200] | power W [0.0 0.0 0.1 0.2 0.3 0.0] | SVI2 core 1.006 V soc 1.094 V
+49.5 | ccd [44.2] | cores [] | load [1.5 0.0 0.0 0.8 3.9 0.0] | limited []
+    clock MHz [3639.6 3600.0 3780.0 3711.6 3740.4 3632.4] | VID V [1.000 1.000 1.000 1.000 1.000 1.000] | power W [0.1 0.0 0.0 0.1 0.2 0.1] | SVI2 core 1.200 V soc 1.094 V
+48.0 | ccd [44.2] | cores [] | load [2.4 0.0 0.0 2.4 1.6 1.6] | limited []
+    clock MHz [3798.0 3585.6 3463.2 3787.2 3798.0 3747.6] | VID V [1.012 1.012 1.012 1.012 1.012 1.012] | power W [0.3 0.1 0.0 0.5 0.5 0.3] | SVI2 core 1.006 V soc 1.094 V
+46.5 | ccd [43.5] | cores [] | load [0.0 0.0 0.0 4.0 5.4 2.4] | limited []
+    clock MHz [3664.8 3582.0 3812.4 3592.8 3679.2 3639.6] | VID V [0.950 1.012 1.012 1.012 1.012 1.012] | power W [0.1 0.0 0.0 0.1 0.4 0.0] | SVI2 core 1.006 V soc 1.094 V
+45.9 | ccd [45.5] | cores [] | load [5.5 1.2 0.0 10.9 11.1 4.7] | limited []
+    clock MHz [3895.2 3618.0 3862.8 3974.4 3952.8 3909.6] | VID V [1.212 1.212 1.212 1.212 1.212 1.212] | power W [0.4 0.1 0.3 1.5 1.2 0.6] | SVI2 core 1.006 V soc 1.094 V
+55.8 | ccd [45.0] | cores [] | load [5.5 5.6 3.4 9.3 11.8 7.8] | limited []
+    clock MHz [3938.4 3916.8 3891.6 3934.8 3909.6 3927.6] | VID V [1.006 1.006 1.006 1.006 1.006 1.006] | power W [0.9 0.6 0.5 1.2 1.3 0.9] | SVI2 core 1.181 V soc 1.094 V
+54.1 | ccd [43.0] | cores [] | load [0.8 0.0 0.0 3.3 1.6 0.8] | limited []
+    clock MHz [3751.2 3466.8 3556.8 3711.6 3621.6 3726.0] | VID V [0.950 0.975 0.975 0.950 0.962 0.962] | power W [0.1 0.0 0.0 0.1 0.1 0.1] | SVI2 core 1.000 V soc 1.094 V
+52.6 | ccd [45.0] | cores [] | load [0.8 0.0 0.0 2.3 3.2 1.6] | limited []
+    clock MHz [3682.8 3463.2 3776.4 3718.8 3711.6 3675.6] | VID V [1.012 1.012 1.012 1.012 1.012 1.012] | power W [0.1 0.0 0.0 0.6 0.6 0.1] | SVI2 core 1.206 V soc 1.094 V
+51.0 | ccd [44.5] | cores [] | load [0.8 0.0 0.0 4.0 3.2 0.0] | limited []
+    clock MHz [3682.8 3578.4 3556.8 3679.2 3675.6 3481.2] | VID V [1.000 1.000 1.000 1.000 1.000 1.000] | power W [0.1 0.0 0.0 0.6 0.7 0.0] | SVI2 core 1.200 V soc 1.094 V
+49.5 | ccd [44.5] | cores [] | load [0.8 0.0 1.4 1.6 4.0 0.0] | limited []
+    clock MHz [3736.8 3348.0 3830.4 3693.6 3708.0 3596.4] | VID V [1.000 1.000 1.000 1.000 1.000 1.000] | power W [0.1 0.0 0.0 0.6 0.7 0.1] | SVI2 core 1.006 V soc 1.094 V
+48.0 | ccd [44.2] | cores [] | load [1.6 0.0 0.0 0.8 2.4 0.9] | limited []
+    clock MHz [3708.0 3679.2 3600.0 3866.4 3877.2 3776.4] | VID V [1.000 1.000 1.000 1.000 1.000 1.000] | power W [0.1 0.0 0.0 0.4 0.4 0.1] | SVI2 core 1.006 V soc 1.094 V
+46.6 | ccd [43.2] | cores [] | load [1.0 0.0 0.0 2.4 2.4 0.8] | limited []
+    clock MHz [3686.4 3783.6 3826.8 3823.2 3769.2 3754.8] | VID V [0.950 0.975 0.975 0.950 0.969 1.000] | power W [0.1 0.0 0.0 0.4 0.4 0.1] | SVI2 core 1.175 V soc 1.094 V
+45.1 | ccd [43.0] | cores [] | load [1.4 0.0 0.0 0.0 0.0 0.0] | limited []
+    clock MHz [3636.0 3574.8 3571.2 3715.2 3675.6 3711.6] | VID V [1.012 1.012 1.012 1.012 1.012 1.012] | power W [0.0 0.0 0.0 0.0 0.1 0.0] | SVI2 core 1.006 V soc 1.094 V
+43.6 | ccd [42.8] | cores [] | load [0.8 0.0 0.0 0.8 0.8 0.8] | limited []
+    clock MHz [3639.6 3585.6 3747.6 3686.4 3661.2 3600.0] | VID V [1.012 1.012 1.012 1.012 1.012 1.012] | power W [0.0 0.0 0.0 0.1 0.0 0.0] | SVI2 core 1.000 V soc 1.094 V
+43.0 | ccd [43.0] | cores [] | load [0.0 0.0 0.0 0.8 0.0 0.0] | limited []
+    clock MHz [3632.4 3596.4 3596.4 3686.4 3600.0 3592.8] | VID V [0.200 0.200 0.200 0.200 0.200 0.200] | power W [0.0 0.0 0.0 0.0 0.0 0.0] | SVI2 core 1.006 V soc 1.094 V
+42.9 | ccd [42.5] | cores [] | load [0.0 0.0 0.0 1.6 0.8 1.6] | limited []
+    clock MHz [3686.4 3564.0 3808.8 3628.8 3740.4 3592.8] | VID V [0.950 0.975 0.975 0.950 0.962 0.962] | power W [0.0 0.0 0.0 0.1 0.1 0.0] | SVI2 core 1.006 V soc 1.094 V
+42.9 | ccd [42.0] | cores [] | load [0.8 0.8 0.0 0.8 0.8 0.0] | limited []
+    clock MHz [3758.4 3902.4 3524.4 3888.0 3798.0 3870.0] | VID V [0.950 0.975 0.975 0.950 0.962 0.200] | power W [0.0 0.0 0.0 0.1 0.1 0.1] | SVI2 core 1.194 V soc 1.094 V
+42.8 | ccd [42.0] | cores [] | load [1.0 0.0 0.8 0.8 1.6 0.8] | limited []
+    clock MHz [3704.4 3592.8 3762.0 3614.4 3888.0 3488.4] | VID V [0.200 0.200 0.200 0.200 0.200 0.200] | power W [0.0 0.0 0.0 0.0 0.1 0.0] | SVI2 core 1.000 V soc 1.094 V
+42.8 | ccd [42.8] | cores [] | load [0.0 0.0 0.0 0.0 0.0 0.0] | limited []
+    clock MHz [3654.0 3596.4 3596.4 3661.2 3762.0 3603.6] | VID V [0.950 0.975 0.975 0.950 0.962 0.962] | power W [0.0 0.0 0.0 0.0 0.0 0.0] | SVI2 core 1.006 V soc 1.094 V

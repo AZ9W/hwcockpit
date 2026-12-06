@@ -1,0 +1,46 @@
+brand string:   "AMD Ryzen 5 3600 6-Core Processor"
+identification: Amd, family 0x17, model 0x71, package type 2
+code name:      matisse (the module's number 3)
+module:         Embedded
+table version:  0x00240903
+table address:  0xbca6a000
+table size:     0x518 bytes, as the template knows it
+layout:         known (6 quantities)
+read at try:    1
+cells read:     163
+
+  index  offset  bits        float          word of
+     13  0x0034  0x41846f9c  16.554497      
+     14  0x0038  0x00000000  0              
+     15  0x003c  0x3f81b59b  1.0133547      current/tdc in 0x00240903
+     16  0x0040  0x00000000  0              
+     17  0x0044  0x421e3904  39.55568       
+     19  0x004c  0x406c388f  3.690952       
+     20  0x0050  0x00000000  0              
+     21  0x0054  0x4233471a  44.819435      current/edc in 0x00240903
+     22  0x0058  0x00000000  0              
+     23  0x005c  0x3f8378ab  1.02712        
+     46  0x00b8  0x40c662dc  6.199568       
+     47  0x00bc  0x40dac73f  6.836822       
+     48  0x00c0  0x44c2d111  1558.5333      clock/fabric in 0x00240903
+     49  0x00c4  0x43b49d59  361.22928      
+     50  0x00c8  0x44c2d111  1558.5333      
+     51  0x00cc  0x44c2d111  1558.5333      
+     52  0x00d0  0x00000000  0              
+     53  0x00d4  0x3da075ac  0.07834944     
+    113  0x01c4  0x00000000  0              
+    114  0x01c8  0x00000000  0              
+    115  0x01cc  0x421283c6  36.628685      temp/soc in 0x00240903
+    116  0x01d0  0x409b4c42  4.853059       
+    117  0x01d4  0x00000000  0              
+
+CPU TDC         1.0133547
+CPU EDC         44.819435
+Fabric          1558.5333
+Uncore          1558.5333
+Memory          1558.5333
+SoC             36.628685
+
+module DIMM 1           Some("DDR4"), configured Some(3200) MT/s, rated Some(3200) MT/s
+module DIMM 1           Some("DDR4"), configured Some(3200) MT/s, rated Some(3200) MT/s
+memory clock:   Some(1558.5333) MHz in the table, 1600 MHz expected - the check passes

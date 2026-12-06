@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="de" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>HardwareCockpit – The Wifi page, a second look</title>
+<style>
+/* ── Tokens (dark/light) – copy of tokens.css, inline by the style contract ── */
+:root, :root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0B0E13; --surface-1: #0F1319; --surface-2: #151A21; --surface-3: #1B212A;
+  --line: #232B36; --line-strong: #2E3846;
+  --text-1: #E6EDF3; --text-2: #97A4B4; --text-3: #7B8A9E;
+  --accent: #22C9E0; --accent-dim: #103A44; --accent-text: #CFF7FD;
+  --ok: #3ECF8E; --warn: #E8A33D; --crit: #F2555A; --idle: #6B7A8C;
+  --ok-bg: #10281F; --warn-bg: #2A2013; --crit-bg: #2A1417;
+  --s-cpu: #3987e5; --s-gpu: #d95926; --s-cool: #199e70; --s-disk: #c98500; --s-ram: #d55181;
+  --grid: #1B222C; --grid-strong: #28323E; --hatch: #253040;
+  --shadow: 0 1px 2px rgba(0,0,0,.5), 0 18px 40px -22px rgba(0,0,0,.9);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F4F6F8; --surface-1: #FFFFFF; --surface-2: #FFFFFF; --surface-3: #EEF1F5;
+  --line: #DDE3EA; --line-strong: #C6D0DA;
+  --text-1: #12181F; --text-2: #4A5764; --text-3: #65717E;
+  --accent: #0A7688; --accent-dim: #D7F2F7; --accent-text: #05505E;
+  --ok: #157A4E; --warn: #8A5B00; --crit: #B3242C; --idle: #7E8C9B;
+  --grid: #E7ECF1; --grid-strong: #D3DBE4; --hatch: #DCE3EB;
+  --shadow: 0 1px 2px rgba(16,24,32,.08), 0 14px 32px -20px rgba(16,24,32,.35);
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0 auto; padding: 28px 24px 80px; max-width: 1320px;
+  background: var(--bg); color: var(--text-1);
+  font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif; font-size: 13px; line-height: 1.5;
+  -webkit-font-smoothing: antialiased;
+}
+h1 { font-size: 21px; margin: 0 0 4px; font-weight: 600; }
+h2 { font-size: 15px; margin: 34px 0 10px; font-weight: 600; }
+h3 { margin: 0 0 10px; font-size: 13px; }
+p.lede { color: var(--text-3); margin: 0 0 18px; }
+.num { font-family: "Cascadia Mono", Consolas, ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+.k { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+button { font: inherit; }
+.note { border: 1px solid var(--line-strong); border-inline-start: 3px solid var(--accent);
+  background: var(--surface-2); border-radius: 8px; padding: 14px 16px; margin: 0 0 8px; color: var(--text-2); }
+.note b { color: var(--text-1); font-weight: 600; }
+.minor { appearance: none; cursor: pointer; font: inherit; font-size: 12px; padding: 2px 8px;
+  border: 1px solid var(--line-strong); border-radius: 5px; background: var(--surface-3); color: var(--text-2); }
+.themeswitch { position: fixed; inset-block-start: 12px; inset-inline-end: 12px; display: flex; gap: 4px; z-index: 5; }
+
+/* ── The page, as the window draws one ───────────────── */
+.page { border: 1px solid var(--line-strong); border-radius: 10px; background: var(--bg); padding: 16px; box-shadow: var(--shadow); }
+.card { border: 1px solid var(--line); border-radius: 8px; background: var(--surface-2); }
+.card > header { display: flex; align-items: center; gap: 12px; padding: 10px 14px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.card > header h4 { margin: 0; font-size: 14px; font-weight: 600; }
+.card .body { padding: 12px 14px; }
+.btn { border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--text-1); font-size: 12px;
+  padding: 5px 11px; border-radius: 6px; cursor: pointer; }
+.btn.primary { background: var(--accent-dim); border-color: color-mix(in oklab, var(--accent) 45%, transparent); color: var(--accent-text); }
+.said { color: var(--text-3); font-size: 12px; }
+.pair { display: grid; grid-template-columns: 2fr 3fr; gap: 12px; }
+@media (max-width: 1000px) { .pair { grid-template-columns: 1fr; } }
+svg.plot { display: block; width: 100%; height: auto; }
+svg text { font-family: "Cascadia Mono", Consolas, ui-monospace, monospace; font-variant-numeric: tabular-nums; }
+
+/* Table */
+table { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+th { text-align: start; font-size: 10px; letter-spacing: .07em; text-transform: uppercase; color: var(--text-3);
+  font-weight: 500; padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+th.sorted { color: var(--text-1); }
+td { padding: 6px 10px; border-top: 1px solid var(--line); color: var(--text-2); vertical-align: middle; }
+tr.ours td { color: var(--text-1); }
+tr.ours td:first-child { box-shadow: inset 2px 0 0 var(--text-1); }
+tr:hover td { background: var(--surface-3); }
+.bar { display: inline-block; width: 86px; height: 7px; border-radius: 2px; background: var(--surface-3);
+  border: 1px solid var(--line); overflow: hidden; vertical-align: middle; margin-inline-end: 8px; }
+.bar > i { display: block; height: 100%; background: var(--text-3); }
+tr.ours .bar > i { background: var(--text-1); }
+.tag { padding: 1px 6px; border-radius: 999px; font-size: 11px; background: var(--surface-3); color: var(--text-3); white-space: nowrap; }
+.right { text-align: end; }
+
+ol.ask { padding-inline-start: 22px; }
+ol.ask li { margin-bottom: 12px; }
+ol.ask b { color: var(--text-1); }
+.prop { color: var(--text-3); }
+</style>
+</head>
+<body>
+
+<div class="themeswitch">
+  <button class="minor" onclick="document.documentElement.dataset.theme='dark'">Dark</button>
+  <button class="minor" onclick="document.documentElement.dataset.theme='light'">Light</button>
+</div>
+
+<h1>The Wifi page, a second look</h1>
+<p class="lede">Design space, binds nothing (ADR-0077). Both themes switchable, top right. Asked for on 2026-11-22,
+  after the built page was tried in a crowded band.</p>
+
+<div class="note">
+  <b>What the built page gets wrong.</b> Against fourteen real networks it drew six of them as one box with
+  lines across it: all six stood on channel 1, all 20 MHz wide, so their shapes were identical and only their
+  heights differed. Three more did the same on channel 11. Nesting them, fading the weak ones and giving the
+  picture more height help, and are built - but they treat the symptom. <b>The deeper fault is that the page is
+  a picture with a paragraph under it</b>, where the rest of this window is cards, rows, bars and aligned
+  columns. The list is one run-on line per network; nothing is sortable; the two bands are behind tabs although
+  the window is 1240 px wide and one of the bands is a fifth of that.
+  <br><br>
+  <b>What was looked up.</b> The curve over the frequency is the convention, and overlap is read as overlapping
+  peaks - that part is not to be invented away. What the sources add is that a chart of many overlapping series
+  wants a <b>table beside it, not instead of it</b>: it is also what a screen reader can be given, where the
+  picture can only be described. Past about twenty series the advice is small multiples or a heat map rather
+  than more curves in one frame.
+</div>
+
+<!-- ══════════════ A ══════════════ -->
+<h2>A – Both bands at once, and a table under them</h2>
+<p class="lede">The picture becomes two: 2.4 GHz narrow at the left, 5 GHz wide at the right, each on its own
+  scale and both at once. Under them the networks as a real table, sortable, with the strength as a bar.</p>
+
+<div class="page">
+  <div class="card">
+    <header>
+      <h4>Wifi</h4>
+      <span class="said">14 Netze · gesucht 15:24:50, vor 2 min</span>
+      <span style="margin-inline-start:auto; display:flex; gap:8px; align-items:center">
+        <span class="said">Intel(R) Wi-Fi 6E AX211 160MHz</span>
+        <button class="btn primary">Jetzt suchen</button>
+      </span>
+    </header>
+    <div class="body">
+      <div class="pair">
+        <div>
+          <div class="k" style="margin-bottom:6px">2,4 GHz · 9 Netze</div>
+          <svg class="plot" viewBox="0 0 420 210" role="img" aria-label="Belegung im 2,4-GHz-Band.">
+            <g stroke="var(--grid)"><path d="M34 16H414M34 54H414M34 92H414M34 130H414M34 168H414"/></g>
+            <g fill="var(--text-3)" font-size="9" text-anchor="end">
+              <text x="28" y="19">−30</text><text x="28" y="57">−45</text><text x="28" y="95">−60</text>
+              <text x="28" y="133">−75</text><text x="28" y="171">−90</text>
+            </g>
+            <path d="M34 168H414" stroke="var(--grid-strong)"/>
+            <g fill="var(--text-3)" font-size="9" text-anchor="middle">
+              <text x="72" y="182">1</text><text x="186" y="182">6</text><text x="300" y="182">11</text>
+              <text x="224" y="196">Kanal</text>
+            </g>
+            <!-- channel 1: six networks, nested and fading with the signal -->
+            <g fill="color-mix(in oklab, var(--text-1) 9%, transparent)">
+              <path d="M34 168 Q38 107 48 107 L96 107 Q106 107 110 168 Z" stroke="var(--text-1)" stroke-width="1.6" opacity=".92"/>
+              <path d="M37 168 Q41 122 50 122 L94 122 Q103 122 107 168 Z" stroke="var(--text-2)" stroke-width="1.4" opacity=".8"/>
+              <path d="M40 168 Q44 126 52 126 L92 126 Q100 126 104 168 Z" stroke="var(--text-2)" stroke-width="1.3" opacity=".66"/>
+              <path d="M43 168 Q47 153 54 153 L90 153 Q97 153 101 168 Z" stroke="var(--text-3)" stroke-width="1.2" opacity=".5"/>
+              <path d="M46 168 Q50 158 56 158 L88 158 Q94 158 98 168 Z" stroke="var(--text-3)" stroke-width="1.1" opacity=".4"/>
+              <path d="M49 168 Q53 161 58 161 L86 161 Q92 161 95 168 Z" stroke="var(--text-3)" stroke-width="1" opacity=".33"/>
+            </g>
+            <text x="72" y="101" fill="var(--text-1)" font-size="10" text-anchor="middle">Heimnetz Gast −54</text>
+            <!-- channel 11: three -->
+            <g fill="color-mix(in oklab, var(--text-1) 6%, transparent)">
+              <path d="M262 168 Q266 157 276 157 L324 157 Q334 157 338 168 Z" stroke="var(--text-3)" stroke-width="1.3" opacity=".5"/>
+              <path d="M265 168 Q269 161 278 161 L322 161 Q331 161 335 168 Z" stroke="var(--text-3)" stroke-width="1.2" opacity=".42"/>
+              <path d="M268 168 Q272 162 280 162 L320 162 Q328 162 332 168 Z" stroke="var(--text-3)" stroke-width="1.1" opacity=".36"/>
+            </g>
+            <text x="300" y="151" fill="var(--text-3)" font-size="10" text-anchor="middle">3 Netze</text>
+          </svg>
+        </div>
+        <div>
+          <div class="k" style="margin-bottom:6px">5 GHz · 5 Netze</div>
+          <svg class="plot" viewBox="0 0 640 210" role="img" aria-label="Belegung im 5-GHz-Band.">
+            <g stroke="var(--grid)"><path d="M34 16H634M34 54H634M34 92H634M34 130H634M34 168H634"/></g>
+            <g fill="var(--text-3)" font-size="9" text-anchor="end">
+              <text x="28" y="19">−30</text><text x="28" y="57">−45</text><text x="28" y="95">−60</text>
+              <text x="28" y="133">−75</text><text x="28" y="171">−90</text>
+            </g>
+            <path d="M34 168H634" stroke="var(--grid-strong)"/>
+            <g fill="var(--text-3)" font-size="9" text-anchor="middle">
+              <text x="70" y="182">36</text><text x="150" y="182">48</text><text x="300" y="182">100</text>
+              <text x="372" y="182">116</text><text x="520" y="182">149</text><text x="610" y="182">165</text>
+              <text x="334" y="196">Kanal</text>
+            </g>
+            <!-- channel 36, 80 MHz, two nested -->
+            <g fill="color-mix(in oklab, var(--text-1) 7%, transparent)">
+              <path d="M40 168 Q48 134 60 134 L148 134 Q160 134 168 168 Z" stroke="var(--text-2)" stroke-width="1.4" opacity=".62"/>
+              <path d="M44 168 Q52 139 62 139 L146 139 Q156 139 164 168 Z" stroke="var(--text-3)" stroke-width="1.2" opacity=".5"/>
+            </g>
+            <text x="104" y="128" fill="var(--text-3)" font-size="10" text-anchor="middle">2 Netze · 80 MHz</text>
+            <!-- channel 116, 40 MHz, ours filled -->
+            <g>
+              <path d="M330 168 Q338 70 348 70 L396 70 Q406 70 414 168 Z"
+                    fill="color-mix(in oklab, var(--text-1) 16%, transparent)" stroke="var(--text-1)" stroke-width="2"/>
+              <path d="M334 168 Q342 76 350 76 L394 76 Q402 76 410 168 Z" fill="none" stroke="var(--text-2)" stroke-width="1.3" opacity=".7"/>
+              <path d="M338 168 Q346 80 352 80 L392 80 Q398 80 406 168 Z" fill="none" stroke="var(--text-3)" stroke-width="1.2" opacity=".55"/>
+            </g>
+            <text x="372" y="64" fill="var(--text-1)" font-size="10" text-anchor="middle">Heimnetz −50 · diese Verbindung</text>
+            <path d="M330 160 v6 h84 v-6" fill="none" stroke="var(--text-1)" stroke-width="1" opacity=".6"/>
+            <text x="372" y="156" fill="var(--text-3)" font-size="9" text-anchor="middle">Kanal 116 · 40 MHz</text>
+          </svg>
+        </div>
+      </div>
+
+      <table style="margin-top:14px">
+        <thead>
+          <tr>
+            <th class="sorted">Netz ↑</th><th>Signal</th><th>Kanal</th><th>Breite</th>
+            <th>Band</th><th>Standard</th><th>Sicherheit</th><th class="right">Auslastung</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr class="ours">
+            <td>Heimnetz <span class="tag">diese Verbindung</span></td>
+            <td><span class="bar"><i style="width:72%"></i></span><span class="num">−50 dBm</span></td>
+            <td class="num">116</td><td class="num">40 MHz</td><td>5 GHz</td><td>Wi-Fi 6</td><td>WPA2</td>
+            <td class="right num">2 %</td>
+          </tr>
+          <tr>
+            <td>Heimnetz Gast</td>
+            <td><span class="bar"><i style="width:68%"></i></span><span class="num">−54 dBm</span></td>
+            <td class="num">1</td><td class="num">20 MHz</td><td>2,4 GHz</td><td>Wi-Fi 6</td><td>WPA2</td>
+            <td class="right num">15 %</td>
+          </tr>
+          <tr>
+            <td>(verborgen)</td>
+            <td><span class="bar"><i style="width:74%"></i></span><span class="num">−48 dBm</span></td>
+            <td class="num">116</td><td class="num">40 MHz</td><td>5 GHz</td><td>Wi-Fi 6</td><td>WPA2</td>
+            <td class="right num">1 %</td>
+          </tr>
+          <tr>
+            <td>Heimnetz IoT</td>
+            <td><span class="bar"><i style="width:58%"></i></span><span class="num">−61 dBm</span></td>
+            <td class="num">1</td><td class="num">20 MHz</td><td>2,4 GHz</td><td>Wi-Fi 6</td><td>WPA2</td>
+            <td class="right num">15 %</td>
+          </tr>
+          <tr>
+            <td>Heimnetz</td>
+            <td><span class="bar"><i style="width:30%"></i></span><span class="num">−80 dBm</span></td>
+            <td class="num">11</td><td class="num">20 MHz</td><td>2,4 GHz</td><td>Wi-Fi 6</td><td>WPA2</td>
+            <td class="right num">28 %</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="said" style="margin-top:10px">Gesucht um 15:24:50, auf Knopfdruck. Die Liste ist so alt wie die
+        Suche – HardwareCockpit sucht nicht von selbst nach.</p>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ B ══════════════ -->
+<h2>B – The table first, the picture beside it</h2>
+<p class="lede">The same parts the other way round: the table is what the page is, and the picture stands
+  beside it as the thing that shows overlap. A row picked lights its shape, and the shape picked lights its
+  row - which is how the two are tied together without a colour per network.</p>
+
+<div class="page">
+  <div class="card">
+    <header>
+      <h4>Wifi</h4>
+      <span class="said">14 Netze · 2,4 GHz 9 · 5 GHz 5 · 6 GHz 0</span>
+      <span style="margin-inline-start:auto"><button class="btn primary">Jetzt suchen</button></span>
+    </header>
+    <div class="body">
+      <div style="display:grid; grid-template-columns: 3fr 2fr; gap:14px">
+        <table>
+          <thead>
+            <tr><th>Netz</th><th class="sorted">Signal ↓</th><th>Kanal</th><th>Breite</th><th>Standard</th></tr>
+          </thead>
+          <tbody>
+            <tr class="ours"><td>Heimnetz <span class="tag">diese Verbindung</span></td>
+              <td><span class="bar"><i style="width:72%"></i></span><span class="num">−50</span></td>
+              <td class="num">116</td><td class="num">40</td><td>Wi-Fi 6</td></tr>
+            <tr><td>(verborgen)</td>
+              <td><span class="bar"><i style="width:74%"></i></span><span class="num">−48</span></td>
+              <td class="num">116</td><td class="num">40</td><td>Wi-Fi 6</td></tr>
+            <tr><td>Heimnetz Gast</td>
+              <td><span class="bar"><i style="width:68%"></i></span><span class="num">−54</span></td>
+              <td class="num">1</td><td class="num">20</td><td>Wi-Fi 6</td></tr>
+            <tr><td>Heimnetz IoT</td>
+              <td><span class="bar"><i style="width:58%"></i></span><span class="num">−61</span></td>
+              <td class="num">1</td><td class="num">20</td><td>Wi-Fi 6</td></tr>
+            <tr><td>Heimnetz</td>
+              <td><span class="bar"><i style="width:45%"></i></span><span class="num">−70</span></td>
+              <td class="num">1</td><td class="num">20</td><td>Wi-Fi 6</td></tr>
+            <tr><td>Heimnetz Gast</td>
+              <td><span class="bar"><i style="width:30%"></i></span><span class="num">−80</span></td>
+              <td class="num">11</td><td class="num">20</td><td>Wi-Fi 6</td></tr>
+          </tbody>
+        </table>
+        <div>
+          <div class="k" style="margin-bottom:6px">Die Zeile im Bild</div>
+          <svg class="plot" viewBox="0 0 420 240" role="img" aria-label="Belegung, die gewählte Zeile hervorgehoben.">
+            <g stroke="var(--grid)"><path d="M34 16H414M34 60H414M34 104H414M34 148H414M34 192H414"/></g>
+            <g fill="var(--text-3)" font-size="9" text-anchor="end">
+              <text x="28" y="19">−30</text><text x="28" y="63">−45</text><text x="28" y="107">−60</text>
+              <text x="28" y="151">−75</text><text x="28" y="195">−90</text>
+            </g>
+            <path d="M34 192H414" stroke="var(--grid-strong)"/>
+            <g fill="var(--text-3)" font-size="9" text-anchor="middle">
+              <text x="80" y="206">36</text><text x="200" y="206">100</text><text x="268" y="206">116</text><text x="380" y="206">165</text>
+              <text x="224" y="222">5 GHz · Kanal</text>
+            </g>
+            <g fill="none" stroke="var(--text-3)" stroke-width="1.1" opacity=".4">
+              <path d="M40 192 Q48 150 60 150 L120 150 Q132 150 140 192 Z"/>
+              <path d="M44 192 Q52 155 62 155 L118 155 Q128 155 136 192 Z"/>
+            </g>
+            <path d="M234 192 Q242 84 252 84 L286 84 Q296 84 304 192 Z"
+                  fill="color-mix(in oklab, var(--text-1) 18%, transparent)" stroke="var(--text-1)" stroke-width="2.2"/>
+            <text x="268" y="78" fill="var(--text-1)" font-size="10" text-anchor="middle">Heimnetz −50 dBm</text>
+            <g fill="none" stroke="var(--text-3)" stroke-width="1.1" opacity=".4">
+              <path d="M238 192 Q246 90 254 90 L284 90 Q292 90 300 192 Z"/>
+            </g>
+          </svg>
+          <p class="said" style="margin-top:8px">Die gewählte Zeile ist die gefüllte Form; alles andere tritt
+            zurück. So braucht keine Farbe eine Bedeutung, und ein Band mit zwanzig Netzen bleibt lesbar.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ C ══════════════ -->
+<h2>C – For the crowded band: one row per channel</h2>
+<p class="lede">What the sources say for many overlapping series: past a certain number, small multiples or a
+  heat map rather than more curves in one frame. Here that is one row per channel, in the order of the band,
+  with what stands on it - and no overlapping at all.</p>
+
+<div class="page">
+  <div class="card">
+    <header><h4>2,4 GHz</h4><span class="said">9 Netze auf 3 Kanälen</span></header>
+    <div class="body">
+      <table>
+        <thead><tr><th>Kanal</th><th>Belegt von</th><th>Stärkstes</th><th class="right">Netze</th></tr></thead>
+        <tbody>
+          <tr>
+            <td class="num">1</td>
+            <td>
+              <span class="bar" style="width:220px"><i style="width:88%"></i></span>
+              <span class="said">Heimnetz Gast, Heimnetz, Heimnetz IoT und 3 weitere</span>
+            </td>
+            <td class="num">−54 dBm</td><td class="right num">6</td>
+          </tr>
+          <tr>
+            <td class="num">6</td>
+            <td><span class="bar" style="width:220px"><i style="width:0%"></i></span><span class="said">frei</span></td>
+            <td class="num">–</td><td class="right num">0</td>
+          </tr>
+          <tr>
+            <td class="num">11</td>
+            <td>
+              <span class="bar" style="width:220px"><i style="width:34%"></i></span>
+              <span class="said">Heimnetz Gast, Heimnetz IoT, Heimnetz</span>
+            </td>
+            <td class="num">−78 dBm</td><td class="right num">3</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="said" style="margin-top:10px">Nichts überlappt, weil nichts übereinanderliegt. Was verloren
+        geht: dass ein 80-MHz-Netz über vier Kanäle reicht – das sieht man nur im Spektrum.</p>
+    </div>
+  </div>
+</div>
+
+<div class="note" style="margin-top:22px">
+  <b>What stays in every variant.</b> No colour carries meaning: what tells the shapes apart is filled against
+  outlined, the weight of the line and the opacity by signal. Status colours are reserved for states of the
+  hardware, and a network is none of the five entities the style contract binds colour to
+  (<code>04-design/mockups/STYLE.md</code>). No BSSID and no name leaves this machine's screen
+  (ADR-0133).
+</div>
+
+</body>
+</html>

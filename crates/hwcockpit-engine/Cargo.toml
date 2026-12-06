@@ -1,0 +1,31 @@
+[package]
+name = "hwcockpit-engine"
+version = "0.1.0"
+description = "Sensors, curves and control logic - platform neutral, no hardware"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+# The stored model the planner reads (components.md, section 3: engine -> config).
+hwcockpit-config = { path = "../hwcockpit-config" }
+thiserror = { workspace = true }
+
+[dev-dependencies]
+criterion = { workspace = true }
+# Properties of the curves, the regulator and the emergency rule - the places
+# where an example test says "this input gives that output" and a property
+# says "no input gives an output outside the range".
+proptest = { workspace = true }
+# Reads the golden vectors the window's tests read as well
+# (tests/vectors/effective-duty.json).
+serde = { workspace = true }
+serde_json = { workspace = true }
+
+[[bench]]
+name = "regulation"
+harness = false
+
+[lints]
+workspace = true

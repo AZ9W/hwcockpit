@@ -1,0 +1,18 @@
+# The engine's own configuration. Clippy reads the nearest `clippy.toml` and
+# no other, so this one replaces the workspace's for this crate: the four
+# allowances for tests are repeated from there.
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+allow-panic-in-tests = true
+allow-indexing-slicing-in-tests = true
+
+# `f32::max` and `f32::min` give the other number where one is `NaN`: a curve
+# that cannot be computed would pass for the control's minimum, and a mix
+# would carry on with the inputs that answered - where a blind input is to
+# make the whole curve blind (ADR-0080) and a `NaN` is to become no value at
+# all. Each
+# use says with #[expect] why no `NaN` reaches it.
+disallowed-methods = [
+    { path = "f32::max", reason = "swallows a NaN; say why none can reach it, or ask whether the number is finite first" },
+    { path = "f32::min", reason = "swallows a NaN; say why none can reach it, or ask whether the number is finite first" },
+]

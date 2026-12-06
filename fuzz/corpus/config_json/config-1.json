@@ -1,0 +1,29 @@
+{
+          "schema_version": 1, "revision": 17,
+          "general": { "cycle_ms": 1000, "history_minutes": 60 },
+          "sensors": {
+            "custom": [
+              { "id": "custom/cpu-avg", "name": "CPU, gemittelt", "type": "time_average",
+                "sensor": "cpu/0/temp/package", "window_s": 10 }
+            ]
+          },
+          "curves": [
+            { "id": "cpu-graph", "name": "CPU", "type": "graph",
+              "sensor": "custom/cpu-avg",
+              "points": [[30, 20], [60, 45], [80, 100]],
+              "hysteresis": { "celsius": 2, "ignore_at_limits": true } }
+          ],
+          "controls": {
+            "lpc/nct6798d/control/2": {
+              "name": "CPU fan",
+              "paired_sensor": "lpc/nct6798d/fan/2",
+              "role": "cpu",
+              "params": { "step_up": 8, "step_down": 4, "start": 30, "stop": 20,
+                          "offset": 0, "minimum": 25 } }
+          },
+          "profiles": [
+            { "id": "standard", "name": "Standard",
+              "assignments": { "lpc/nct6798d/control/2": { "mode": "curve", "curve": "cpu-graph" } } }
+          ],
+          "active_profile": "standard"
+        }

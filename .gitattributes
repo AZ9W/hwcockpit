@@ -1,0 +1,6 @@
+# The diagnostic bundle's files keep CRLF wherever the repository is checked
+# out (scripts/build-diagnostic.ps1 copies them as they stand): cmd.exe reads
+# a batch file line by line and is not safe with bare LF, and the README is
+# opened in Notepad.
+*.cmd text eol=crlf
+crates/hwcockpitd/diagnostic/LIESMICH.txt text eol=crlf

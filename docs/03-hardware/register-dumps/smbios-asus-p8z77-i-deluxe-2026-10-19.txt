@@ -1,0 +1,37 @@
+# SMBIOS board and memory structures (types 2, 16 and 17), ASUSTeK COMPUTER INC. P8Z77-I DELUXE
+#
+# Origin:    GetSystemFirmwareTable('RSMB', 0) without elevation, as RawSMBIOSData:
+#            an 8-byte header (calling method, major, minor, DMI revision,
+#            length of the table) and the structures. SMBIOS 2.7.
+# Recorded:  2026-10-19, on the test machine (the tool wrote "(date)" here;
+#            the date was put in by hand when the file was stored)
+#
+# Only the Baseboard (type 2), the Physical Memory Array (type 16) and the
+# Memory Devices (type 17) are kept, followed by an end-of-table structure
+# (type 127); the rest of the table - the system's serial number and UUID
+# among it - is left out. Serial numbers are replaced by "00000000", asset
+# tags by "AssetTag" (README.md in this directory); the header's length is
+# that of what is kept. Otherwise the bytes are as read.
+#
+# Hex bytes, sixteen to a line, from the header on.
+00 02 07 00 46 01 00 00 02 0f 02 00 01 02 03 04
+05 09 06 03 00 0a 00 41 53 55 53 54 65 4b 20 43
+4f 4d 50 55 54 45 52 20 49 4e 43 2e 00 50 38 5a
+37 37 2d 49 20 44 45 4c 55 58 45 00 52 65 76 20
+58 2e 30 78 00 30 30 30 30 30 30 30 30 00 41 73
+73 65 74 54 61 67 00 54 6f 20 62 65 20 66 69 6c
+6c 65 64 20 62 79 20 4f 2e 45 2e 4d 2e 00 00 11
+22 53 00 54 00 58 00 40 00 40 00 00 20 09 00 01
+02 18 80 00 60 09 03 04 05 06 02 00 00 00 00 60
+09 43 68 61 6e 6e 65 6c 41 2d 44 49 4d 4d 30 00
+42 41 4e 4b 20 30 00 30 34 43 44 00 30 30 30 30
+30 30 30 30 00 41 73 73 65 74 54 61 67 00 46 33
+2d 32 34 30 30 43 31 31 2d 38 47 41 42 00 00 10
+17 54 00 03 03 03 00 00 00 01 55 00 02 00 00 00
+00 00 00 00 00 00 00 00 11 22 57 00 54 00 ff ff
+40 00 40 00 00 20 09 00 01 02 18 80 00 60 09 03
+04 05 06 02 00 00 00 00 60 09 43 68 61 6e 6e 65
+6c 42 2d 44 49 4d 4d 30 00 42 41 4e 4b 20 32 00
+30 34 43 44 00 30 30 30 30 30 30 30 30 00 41 73
+73 65 74 54 61 67 00 46 33 2d 32 34 30 30 43 31
+31 2d 38 47 41 42 00 00 7f 04 ff ff 00 00

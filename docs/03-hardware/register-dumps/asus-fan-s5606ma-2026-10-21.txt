@@ -1,0 +1,203 @@
+probe-asus-fan
+plan:      the status query DSTS of AsusAtkWmi_WMNB in ROOT\WMI for three fixed IDs, once a second each, for 180 s:
+             0x00110013  cpu
+             0x00110014  gpu
+             0x00110019  mode
+           read-only on this firmware as its tables were read (ADR-0185); nothing is set,
+           the fans run as the firmware drives them. No load is put on: run one beside
+           this probe (for example probe-load --no-telemetry) for readings under load.
+board:     ASUSTeK COMPUTER INC. / S5606MA
+firmware:  S5606MA.318
+model:     S5606MA is listed - its tables were read on S5606MA.318, the firmware running
+instance:  ACPI\PNP0C14\ATK_0
+
+    0 s | cpu 0x00010024 3600 rpm          7.21 ms | gpu 0x00010023 3500 rpm          7.44 ms | mode 0x0a070000 value 0    7.65 ms
+    1 s | cpu 0x00010024 3600 rpm          5.78 ms | gpu 0x00010024 3600 rpm          4.76 ms | mode 0x0a070000 value 0    4.94 ms
+    2 s | cpu 0x00010024 3600 rpm          9.41 ms | gpu 0x00010023 3500 rpm          8.27 ms | mode 0x0a070000 value 0    8.49 ms
+    3 s | cpu 0x00010024 3600 rpm          9.22 ms | gpu 0x00010023 3500 rpm          6.98 ms | mode 0x0a070000 value 0    6.85 ms
+    4 s | cpu 0x00010024 3600 rpm          8.34 ms | gpu 0x00010023 3500 rpm          7.24 ms | mode 0x0a070000 value 0    8.07 ms
+    5 s | cpu 0x00010024 3600 rpm          7.28 ms | gpu 0x00010023 3500 rpm          6.99 ms | mode 0x0a070000 value 0   15.91 ms
+    6 s | cpu 0x00010024 3600 rpm          8.74 ms | gpu 0x00010023 3500 rpm          7.56 ms | mode 0x0a070000 value 0    6.10 ms
+    7 s | cpu 0x00010024 3600 rpm          7.70 ms | gpu 0x00010023 3500 rpm          5.27 ms | mode 0x0a070000 value 0    4.55 ms
+    8 s | cpu 0x00010024 3600 rpm          7.09 ms | gpu 0x00010023 3500 rpm          5.02 ms | mode 0x0a070000 value 0    5.12 ms
+    9 s | cpu 0x00010024 3600 rpm          5.69 ms | gpu 0x00010024 3600 rpm          4.83 ms | mode 0x0a070000 value 0    5.00 ms
+   10 s | cpu 0x00010024 3600 rpm          5.84 ms | gpu 0x00010023 3500 rpm          4.81 ms | mode 0x0a070000 value 0    4.47 ms
+   11 s | cpu 0x00010024 3600 rpm          6.96 ms | gpu 0x00010023 3500 rpm         16.71 ms | mode 0x0a070000 value 0    7.54 ms
+   12 s | cpu 0x00010024 3600 rpm          6.04 ms | gpu 0x00010023 3500 rpm          4.88 ms | mode 0x0a070000 value 0    5.17 ms
+   13 s | cpu 0x00010024 3600 rpm          6.17 ms | gpu 0x00010024 3600 rpm          5.63 ms | mode 0x0a070000 value 0    5.59 ms
+   14 s | cpu 0x00010024 3600 rpm          6.60 ms | gpu 0x00010023 3500 rpm          5.57 ms | mode 0x0a070000 value 0    5.43 ms
+   15 s | cpu 0x00010024 3600 rpm          8.90 ms | gpu 0x00010023 3500 rpm          7.21 ms | mode 0x0a070000 value 0    7.58 ms
+   16 s | cpu 0x00010024 3600 rpm          6.08 ms | gpu 0x00010024 3600 rpm          4.72 ms | mode 0x0a070000 value 0    6.41 ms
+   17 s | cpu 0x00010024 3600 rpm         14.63 ms | gpu 0x00010024 3600 rpm          4.92 ms | mode 0x0a070000 value 0    4.62 ms
+   18 s | cpu 0x00010024 3600 rpm          6.08 ms | gpu 0x00010024 3600 rpm          7.47 ms | mode 0x0a070000 value 0    4.21 ms
+   19 s | cpu 0x00010024 3600 rpm          8.34 ms | gpu 0x00010023 3500 rpm          7.74 ms | mode 0x0a070000 value 0    8.32 ms
+   20 s | cpu 0x00010024 3600 rpm          6.10 ms | gpu 0x00010023 3500 rpm          4.75 ms | mode 0x0a070000 value 0    4.35 ms
+   21 s | cpu 0x00010024 3600 rpm          6.23 ms | gpu 0x00010024 3600 rpm          4.99 ms | mode 0x0a070000 value 0    6.56 ms
+   22 s | cpu 0x00010024 3600 rpm          6.51 ms | gpu 0x00010024 3600 rpm          5.06 ms | mode 0x0a070000 value 0    4.69 ms
+   23 s | cpu 0x00010024 3600 rpm          6.23 ms | gpu 0x00010024 3600 rpm         11.49 ms | mode 0x0a070000 value 0    5.64 ms
+   24 s | cpu 0x00010024 3600 rpm          6.14 ms | gpu 0x00010023 3500 rpm          7.12 ms | mode 0x0a070000 value 0    7.30 ms
+   25 s | cpu 0x00010024 3600 rpm          8.73 ms | gpu 0x00010023 3500 rpm          7.69 ms | mode 0x0a070000 value 0    8.46 ms
+   26 s | cpu 0x00010024 3600 rpm          5.80 ms | gpu 0x00010023 3500 rpm          5.59 ms | mode 0x0a070000 value 0    5.09 ms
+   27 s | cpu 0x00010024 3600 rpm          5.95 ms | gpu 0x00010024 3600 rpm          6.00 ms | mode 0x0a070000 value 0    4.56 ms
+   28 s | cpu 0x00010024 3600 rpm          6.46 ms | gpu 0x00010021 3300 rpm          7.84 ms | mode 0x0a070000 value 0   16.24 ms
+   29 s | cpu 0x00010024 3600 rpm          7.68 ms | gpu 0x00010023 3500 rpm          6.05 ms | mode 0x0a070000 value 0    3.97 ms
+   30 s | cpu 0x00010024 3600 rpm          6.73 ms | gpu 0x00010024 3600 rpm          8.42 ms | mode 0x0a070000 value 0    4.35 ms
+   31 s | cpu 0x00010024 3600 rpm          6.71 ms | gpu 0x00010023 3500 rpm          6.82 ms | mode 0x0a070000 value 0    6.93 ms
+   32 s | cpu 0x00010024 3600 rpm          6.34 ms | gpu 0x00010024 3600 rpm          5.04 ms | mode 0x0a070000 value 0    7.03 ms
+   33 s | cpu 0x00010024 3600 rpm          6.55 ms | gpu 0x00010024 3600 rpm          7.06 ms | mode 0x0a070000 value 0    4.75 ms
+   34 s | cpu 0x00010024 3600 rpm          5.62 ms | gpu 0x00010024 3600 rpm          7.48 ms | mode 0x0a070000 value 0   14.46 ms
+   35 s | cpu 0x00010024 3600 rpm          5.82 ms | gpu 0x00010023 3500 rpm          4.84 ms | mode 0x0a070000 value 0    4.53 ms
+   36 s | cpu 0x00010024 3600 rpm          5.86 ms | gpu 0x00010023 3500 rpm          5.88 ms | mode 0x0a070000 value 0    5.74 ms
+   37 s | cpu 0x00010024 3600 rpm          9.14 ms | gpu 0x00010023 3500 rpm          7.96 ms | mode 0x0a070000 value 0    7.38 ms
+   38 s | cpu 0x00010024 3600 rpm          6.24 ms | gpu 0x00010024 3600 rpm          6.13 ms | mode 0x0a070000 value 0    4.89 ms
+   39 s | cpu 0x00010024 3600 rpm          8.01 ms | gpu 0x00010023 3500 rpm          4.44 ms | mode 0x0a070000 value 0   11.70 ms
+   40 s | cpu 0x00010024 3600 rpm         16.89 ms | gpu 0x00010024 3600 rpm         65.27 ms | mode 0x0a070000 value 0   48.52 ms
+   41 s | cpu 0x00010024 3600 rpm          9.28 ms | gpu 0x00010024 3600 rpm          4.71 ms | mode 0x0a070000 value 0   46.56 ms
+   42 s | cpu 0x00010024 3600 rpm         31.78 ms | gpu 0x00010023 3500 rpm          5.28 ms | mode 0x0a070000 value 0   91.63 ms
+   43 s | cpu 0x00010024 3600 rpm         39.11 ms | gpu 0x00010023 3500 rpm          4.64 ms | mode 0x0a070000 value 0   19.86 ms
+   44 s | cpu 0x00010024 3600 rpm         10.84 ms | gpu 0x00010023 3500 rpm         14.67 ms | mode 0x0a070000 value 0    4.09 ms
+   45 s | cpu 0x00010024 3600 rpm         44.13 ms | gpu 0x00010024 3600 rpm         42.56 ms | mode 0x0a070000 value 0   66.25 ms
+   46 s | cpu 0x00010024 3600 rpm         15.69 ms | gpu 0x00010024 3600 rpm          4.02 ms | mode 0x0a070000 value 0   11.30 ms
+   47 s | cpu 0x00010024 3600 rpm         14.94 ms | gpu 0x00010024 3600 rpm         56.61 ms | mode 0x0a070000 value 0   40.58 ms
+   48 s | cpu 0x00010024 3600 rpm         25.80 ms | gpu 0x00010024 3600 rpm         15.49 ms | mode 0x0a070000 value 0    4.85 ms
+   49 s | cpu 0x00010024 3600 rpm         23.39 ms | gpu 0x00010023 3500 rpm          4.25 ms | mode 0x0a070000 value 0    3.87 ms
+   50 s | cpu 0x00010024 3600 rpm         10.51 ms | gpu 0x00010023 3500 rpm          6.48 ms | mode 0x0a070000 value 0    8.30 ms
+   51 s | cpu 0x00010024 3600 rpm         25.78 ms | gpu 0x00010024 3600 rpm         40.34 ms | mode 0x0a070000 value 0   78.38 ms
+   52 s | cpu 0x00010024 3600 rpm         30.84 ms | gpu 0x00010024 3600 rpm         90.57 ms | mode 0x0a070000 value 0   39.74 ms
+   53 s | cpu 0x00010024 3600 rpm         40.38 ms | gpu 0x00010024 3600 rpm         58.39 ms | mode 0x0a070000 value 0   21.94 ms
+   54 s | cpu 0x00010024 3600 rpm         38.96 ms | gpu 0x00010024 3600 rpm          6.95 ms | mode 0x0a070000 value 0   69.81 ms
+   55 s | cpu 0x00010024 3600 rpm         13.88 ms | gpu 0x00010024 3600 rpm         14.96 ms | mode 0x0a070000 value 0    7.24 ms
+   56 s | cpu 0x00010024 3600 rpm         68.31 ms | gpu 0x00010024 3600 rpm          8.81 ms | mode 0x0a070000 value 0    7.09 ms
+   57 s | cpu 0x00010024 3600 rpm         25.03 ms | gpu 0x00010023 3500 rpm         96.08 ms | mode 0x0a070000 value 0    7.88 ms
+   58 s | cpu 0x00010024 3600 rpm         16.42 ms | gpu 0x00010023 3500 rpm         17.15 ms | mode 0x0a070000 value 0    6.52 ms
+   59 s | cpu 0x00010024 3600 rpm         19.85 ms | gpu 0x00010024 3600 rpm          6.43 ms | mode 0x0a070000 value 0   17.44 ms
+   60 s | cpu 0x00010024 3600 rpm         19.56 ms | gpu 0x00010024 3600 rpm         22.48 ms | mode 0x0a070000 value 0    6.87 ms
+   61 s | cpu 0x00010024 3600 rpm         34.40 ms | gpu 0x00010024 3600 rpm         17.32 ms | mode 0x0a070000 value 0   15.44 ms
+   62 s | cpu 0x00010024 3600 rpm         80.15 ms | gpu 0x00010024 3600 rpm        151.40 ms | mode 0x0a070000 value 0   57.24 ms
+   63 s | cpu 0x00010024 3600 rpm         63.67 ms | gpu 0x00010024 3600 rpm         76.32 ms | mode 0x0a070000 value 0   59.46 ms
+   64 s | cpu 0x00010024 3600 rpm         37.71 ms | gpu 0x00010024 3600 rpm         74.29 ms | mode 0x0a070000 value 0   74.95 ms
+   65 s | cpu 0x00010024 3600 rpm         43.67 ms | gpu 0x00010023 3500 rpm         10.70 ms | mode 0x0a070000 value 0   20.69 ms
+   66 s | cpu 0x00010024 3600 rpm         33.18 ms | gpu 0x00010024 3600 rpm         29.74 ms | mode 0x0a070000 value 0   10.89 ms
+   67 s | cpu 0x00010024 3600 rpm        134.14 ms | gpu 0x00010024 3600 rpm        127.50 ms | mode 0x0a070000 value 0   51.15 ms
+   68 s | cpu 0x00010024 3600 rpm         69.26 ms | gpu 0x00010024 3600 rpm        112.77 ms | mode 0x0a070000 value 0   20.58 ms
+   69 s | cpu 0x00010024 3600 rpm        136.25 ms | gpu 0x00010024 3600 rpm         27.89 ms | mode 0x0a070000 value 0   12.19 ms
+   70 s | cpu 0x00010024 3600 rpm         25.90 ms | gpu 0x00010024 3600 rpm         29.55 ms | mode 0x0a070000 value 0    9.36 ms
+   71 s | cpu 0x00010024 3600 rpm         62.69 ms | gpu 0x00010024 3600 rpm         22.78 ms | mode 0x0a070000 value 0   85.00 ms
+   72 s | cpu 0x00010024 3600 rpm          5.12 ms | gpu 0x00010024 3600 rpm          3.72 ms | mode 0x0a070000 value 0    3.59 ms
+   73 s | cpu 0x00010024 3600 rpm         10.29 ms | gpu 0x00010024 3600 rpm          6.64 ms | mode 0x0a070000 value 0    7.62 ms
+   74 s | cpu 0x00010024 3600 rpm          6.11 ms | gpu 0x00010024 3600 rpm         14.49 ms | mode 0x0a070000 value 0    6.19 ms
+   75 s | cpu 0x00010024 3600 rpm          7.22 ms | gpu 0x00010024 3600 rpm          4.68 ms | mode 0x0a070000 value 0    7.00 ms
+   76 s | cpu 0x00010024 3600 rpm          8.99 ms | gpu 0x00010024 3600 rpm          6.24 ms | mode 0x0a070000 value 0    6.48 ms
+   77 s | cpu 0x00010024 3600 rpm          5.72 ms | gpu 0x00010023 3500 rpm          5.40 ms | mode 0x0a070000 value 0    4.38 ms
+   78 s | cpu 0x00010024 3600 rpm          6.28 ms | gpu 0x00010024 3600 rpm          8.09 ms | mode 0x0a070000 value 0    4.98 ms
+   79 s | cpu 0x00010024 3600 rpm          6.62 ms | gpu 0x00010024 3600 rpm          5.86 ms | mode 0x0a070000 value 0    5.05 ms
+   80 s | cpu 0x00010024 3600 rpm         16.13 ms | gpu 0x00010023 3500 rpm          4.94 ms | mode 0x0a070000 value 0    6.92 ms
+   81 s | cpu 0x00010024 3600 rpm          8.82 ms | gpu 0x00010024 3600 rpm          8.81 ms | mode 0x0a070000 value 0    4.81 ms
+   82 s | cpu 0x00010024 3600 rpm          7.04 ms | gpu 0x00010024 3600 rpm          8.40 ms | mode 0x0a070000 value 0    8.41 ms
+   83 s | cpu 0x00010024 3600 rpm          6.19 ms | gpu 0x00010023 3500 rpm          7.15 ms | mode 0x0a070000 value 0    7.22 ms
+   84 s | cpu 0x00010024 3600 rpm          6.80 ms | gpu 0x00010023 3500 rpm          5.54 ms | mode 0x0a070000 value 0    5.28 ms
+   85 s | cpu 0x00010024 3600 rpm          6.73 ms | gpu 0x00010023 3500 rpm          5.84 ms | mode 0x0a070000 value 0    5.28 ms
+   86 s | cpu 0x00010024 3600 rpm          6.77 ms | gpu 0x00010023 3500 rpm         11.34 ms | mode 0x0a070000 value 0    5.18 ms
+   87 s | cpu 0x00010024 3600 rpm          6.93 ms | gpu 0x00010024 3600 rpm          6.91 ms | mode 0x0a070000 value 0    5.07 ms
+   88 s | cpu 0x00010024 3600 rpm          8.82 ms | gpu 0x00010024 3600 rpm          7.94 ms | mode 0x0a070000 value 0    6.52 ms
+   89 s | cpu 0x00010024 3600 rpm          7.68 ms | gpu 0x00010024 3600 rpm          5.77 ms | mode 0x0a070000 value 0    4.70 ms
+   90 s | cpu 0x00010024 3600 rpm          6.80 ms | gpu 0x00010024 3600 rpm          5.22 ms | mode 0x0a070000 value 0    5.33 ms
+   91 s | cpu 0x00010024 3600 rpm          6.80 ms | gpu 0x00010023 3500 rpm          5.38 ms | mode 0x0a070000 value 0    5.34 ms
+   92 s | cpu 0x00010024 3600 rpm          6.07 ms | gpu 0x00010024 3600 rpm         12.77 ms | mode 0x0a070000 value 0    6.04 ms
+   93 s | cpu 0x00010024 3600 rpm          6.82 ms | gpu 0x00010024 3600 rpm          5.01 ms | mode 0x0a070000 value 0    5.54 ms
+   94 s | cpu 0x00010024 3600 rpm          5.70 ms | gpu 0x00010024 3600 rpm          5.89 ms | mode 0x0a070000 value 0    4.48 ms
+   95 s | cpu 0x00010024 3600 rpm          7.20 ms | gpu 0x00010024 3600 rpm          5.23 ms | mode 0x0a070000 value 0    4.72 ms
+   96 s | cpu 0x00010024 3600 rpm          6.40 ms | gpu 0x00010023 3500 rpm          6.99 ms | mode 0x0a070000 value 0    4.94 ms
+   97 s | cpu 0x00010024 3600 rpm          6.91 ms | gpu 0x00010024 3600 rpm          4.98 ms | mode 0x0a070000 value 0   10.68 ms
+   98 s | cpu 0x00010024 3600 rpm          5.63 ms | gpu 0x00010024 3600 rpm          5.73 ms | mode 0x0a070000 value 0    4.74 ms
+   99 s | cpu 0x00010024 3600 rpm          9.37 ms | gpu 0x00010024 3600 rpm          7.83 ms | mode 0x0a070000 value 0    8.30 ms
+  100 s | cpu 0x00010024 3600 rpm          9.87 ms | gpu 0x00010024 3600 rpm          6.17 ms | mode 0x0a070000 value 0    8.85 ms
+  101 s | cpu 0x00010024 3600 rpm          5.74 ms | gpu 0x00010024 3600 rpm          5.21 ms | mode 0x0a070000 value 0    4.44 ms
+  102 s | cpu 0x00010024 3600 rpm          6.05 ms | gpu 0x00010024 3600 rpm          6.55 ms | mode 0x0a070000 value 0    4.93 ms
+  103 s | cpu 0x00010024 3600 rpm          6.80 ms | gpu 0x00010024 3600 rpm          4.85 ms | mode 0x0a070000 value 0   11.45 ms
+  104 s | cpu 0x00010024 3600 rpm          9.17 ms | gpu 0x00010024 3600 rpm          8.66 ms | mode 0x0a070000 value 0    7.15 ms
+  105 s | cpu 0x00010024 3600 rpm          6.78 ms | gpu 0x00010024 3600 rpm          7.77 ms | mode 0x0a070000 value 0    5.05 ms
+  106 s | cpu 0x00010024 3600 rpm          8.96 ms | gpu 0x00010024 3600 rpm          7.86 ms | mode 0x0a070000 value 0    8.01 ms
+  107 s | cpu 0x00010024 3600 rpm          6.40 ms | gpu 0x00010024 3600 rpm          6.10 ms | mode 0x0a070000 value 0    5.83 ms
+  108 s | cpu 0x00010024 3600 rpm          6.63 ms | gpu 0x00010024 3600 rpm          7.84 ms | mode 0x0a070000 value 0    4.55 ms
+  109 s | cpu 0x00010024 3600 rpm          6.49 ms | gpu 0x00010024 3600 rpm         12.36 ms | mode 0x0a070000 value 0    5.06 ms
+  110 s | cpu 0x00010024 3600 rpm          6.19 ms | gpu 0x00010024 3600 rpm          5.29 ms | mode 0x0a070000 value 0    4.62 ms
+  111 s | cpu 0x00010024 3600 rpm          6.91 ms | gpu 0x00010024 3600 rpm          7.86 ms | mode 0x0a070000 value 0    7.28 ms
+  112 s | cpu 0x00010024 3600 rpm          6.42 ms | gpu 0x00010024 3600 rpm          4.82 ms | mode 0x0a070000 value 0    4.68 ms
+  113 s | cpu 0x00010024 3600 rpm          6.70 ms | gpu 0x00010023 3500 rpm          8.27 ms | mode 0x0a070000 value 0    7.16 ms
+  114 s | cpu 0x00010024 3600 rpm          6.55 ms | gpu 0x00010024 3600 rpm         16.31 ms | mode 0x0a070000 value 0    8.27 ms
+  115 s | cpu 0x00010024 3600 rpm          9.13 ms | gpu 0x00010024 3600 rpm          7.89 ms | mode 0x0a070000 value 0    7.86 ms
+  116 s | cpu 0x00010024 3600 rpm          6.36 ms | gpu 0x00010024 3600 rpm          5.53 ms | mode 0x0a070000 value 0    4.88 ms
+  117 s | cpu 0x00010024 3600 rpm          6.40 ms | gpu 0x00010024 3600 rpm          7.50 ms | mode 0x0a070000 value 0    5.50 ms
+  118 s | cpu 0x00010024 3600 rpm          8.35 ms | gpu 0x00010024 3600 rpm          5.57 ms | mode 0x0a070000 value 0    4.55 ms
+  119 s | cpu 0x00010024 3600 rpm          6.05 ms | gpu 0x00010024 3600 rpm          5.81 ms | mode 0x0a070000 value 0    6.14 ms
+  120 s | cpu 0x00010024 3600 rpm          6.17 ms | gpu 0x00010024 3600 rpm         12.16 ms | mode 0x0a070000 value 0    5.26 ms
+  121 s | cpu 0x00010024 3600 rpm          6.44 ms | gpu 0x00010024 3600 rpm          5.08 ms | mode 0x0a070000 value 0    4.65 ms
+  122 s | cpu 0x00010024 3600 rpm          6.69 ms | gpu 0x00010023 3500 rpm          5.46 ms | mode 0x0a070000 value 0    4.70 ms
+  123 s | cpu 0x00010024 3600 rpm          6.61 ms | gpu 0x00010024 3600 rpm          5.03 ms | mode 0x0a070000 value 0    7.09 ms
+  124 s | cpu 0x00010024 3600 rpm          5.97 ms | gpu 0x00010024 3600 rpm          6.06 ms | mode 0x0a070000 value 0    4.48 ms
+  125 s | cpu 0x00010024 3600 rpm          6.63 ms | gpu 0x00010024 3600 rpm          5.20 ms | mode 0x0a070000 value 0    6.56 ms
+  126 s | cpu 0x00010024 3600 rpm         17.94 ms | gpu 0x00010024 3600 rpm          5.70 ms | mode 0x0a070000 value 0    6.42 ms
+  127 s | cpu 0x00010024 3600 rpm          5.90 ms | gpu 0x00010024 3600 rpm          8.24 ms | mode 0x0a070000 value 0    7.17 ms
+  128 s | cpu 0x00010024 3600 rpm          9.28 ms | gpu 0x00010024 3600 rpm          6.14 ms | mode 0x0a070000 value 0    5.35 ms
+  129 s | cpu 0x00010024 3600 rpm          8.43 ms | gpu 0x00010024 3600 rpm          7.44 ms | mode 0x0a070000 value 0    7.03 ms
+  130 s | cpu 0x00010024 3600 rpm          5.57 ms | gpu 0x00010024 3600 rpm          5.16 ms | mode 0x0a070000 value 0    6.33 ms
+  131 s | cpu 0x00010024 3600 rpm          7.33 ms | gpu 0x00010024 3600 rpm          5.45 ms | mode 0x0a070000 value 0   11.24 ms
+  132 s | cpu 0x00010024 3600 rpm          7.10 ms | gpu 0x00010024 3600 rpm          5.01 ms | mode 0x0a070000 value 0    4.57 ms
+  133 s | cpu 0x00010024 3600 rpm          6.79 ms | gpu 0x00010024 3600 rpm          6.89 ms | mode 0x0a070000 value 0    4.62 ms
+  134 s | cpu 0x00010024 3600 rpm          7.11 ms | gpu 0x00010024 3600 rpm          5.46 ms | mode 0x0a070000 value 0    9.44 ms
+  135 s | cpu 0x00010024 3600 rpm          6.24 ms | gpu 0x00010024 3600 rpm          4.41 ms | mode 0x0a070000 value 0    4.51 ms
+  136 s | cpu 0x00010024 3600 rpm          7.09 ms | gpu 0x00010023 3500 rpm          4.91 ms | mode 0x0a070000 value 0    4.67 ms
+  137 s | cpu 0x00010024 3600 rpm          8.29 ms | gpu 0x00010024 3600 rpm         10.76 ms | mode 0x0a070000 value 0    8.10 ms
+  138 s | cpu 0x00010024 3600 rpm          6.04 ms | gpu 0x00010024 3600 rpm          8.30 ms | mode 0x0a070000 value 0    5.20 ms
+  139 s | cpu 0x00010024 3600 rpm          6.20 ms | gpu 0x00010024 3600 rpm          6.55 ms | mode 0x0a070000 value 0    7.11 ms
+  140 s | cpu 0x00010024 3600 rpm          8.33 ms | gpu 0x00010024 3600 rpm          8.38 ms | mode 0x0a070000 value 0    8.02 ms
+  141 s | cpu 0x00010024 3600 rpm          8.16 ms | gpu 0x00010024 3600 rpm          7.46 ms | mode 0x0a070000 value 0    7.86 ms
+  142 s | cpu 0x00010024 3600 rpm          6.94 ms | gpu 0x00010024 3600 rpm          4.76 ms | mode 0x0a070000 value 0    3.38 ms
+  143 s | cpu 0x00010024 3600 rpm          6.27 ms | gpu 0x00010024 3600 rpm         14.16 ms | mode 0x0a070000 value 0    5.68 ms
+  144 s | cpu 0x00010024 3600 rpm          6.07 ms | gpu 0x00010024 3600 rpm          5.26 ms | mode 0x0a070000 value 0    4.61 ms
+  145 s | cpu 0x00010024 3600 rpm          6.45 ms | gpu 0x00010023 3500 rpm          4.99 ms | mode 0x0a070000 value 0    4.53 ms
+  146 s | cpu 0x00010024 3600 rpm          6.18 ms | gpu 0x00010024 3600 rpm          5.56 ms | mode 0x0a070000 value 0    4.42 ms
+  147 s | cpu 0x00010024 3600 rpm          7.83 ms | gpu 0x00010023 3500 rpm          7.30 ms | mode 0x0a070000 value 0    4.28 ms
+  148 s | cpu 0x00010024 3600 rpm          7.82 ms | gpu 0x00010023 3500 rpm          7.31 ms | mode 0x0a070000 value 0    8.04 ms
+  149 s | cpu 0x00010024 3600 rpm          6.29 ms | gpu 0x00010024 3600 rpm         16.93 ms | mode 0x0a070000 value 0    8.03 ms
+  150 s | cpu 0x00010024 3600 rpm          5.79 ms | gpu 0x00010024 3600 rpm          7.59 ms | mode 0x0a070000 value 0    5.19 ms
+  151 s | cpu 0x00010024 3600 rpm          5.91 ms | gpu 0x00010023 3500 rpm          4.85 ms | mode 0x0a070000 value 0    5.08 ms
+  152 s | cpu 0x00010024 3600 rpm          8.82 ms | gpu 0x00010024 3600 rpm          5.11 ms | mode 0x0a070000 value 0    4.49 ms
+  153 s | cpu 0x00010024 3600 rpm          5.88 ms | gpu 0x00010023 3500 rpm          7.50 ms | mode 0x0a070000 value 0    4.44 ms
+  154 s | cpu 0x00010024 3600 rpm          5.96 ms | gpu 0x00010024 3600 rpm          6.20 ms | mode 0x0a070000 value 0   15.03 ms
+  155 s | cpu 0x00010024 3600 rpm          6.79 ms | gpu 0x00010024 3600 rpm          5.10 ms | mode 0x0a070000 value 0    6.97 ms
+  156 s | cpu 0x00010024 3600 rpm          5.94 ms | gpu 0x00010024 3600 rpm          7.28 ms | mode 0x0a070000 value 0    4.55 ms
+  157 s | cpu 0x00010024 3600 rpm          7.05 ms | gpu 0x00010024 3600 rpm          4.65 ms | mode 0x0a070000 value 0    5.64 ms
+  158 s | cpu 0x00010024 3600 rpm          7.38 ms | gpu 0x00010024 3600 rpm          5.51 ms | mode 0x0a070000 value 0    4.62 ms
+  159 s | cpu 0x00010024 3600 rpm          6.66 ms | gpu 0x00010023 3500 rpm          5.26 ms | mode 0x0a070000 value 0    4.71 ms
+  160 s | cpu 0x00010024 3600 rpm          6.26 ms | gpu 0x00010024 3600 rpm         12.24 ms | mode 0x0a070000 value 0    6.32 ms
+  161 s | cpu 0x00010024 3600 rpm          8.03 ms | gpu 0x00010024 3600 rpm          5.29 ms | mode 0x0a070000 value 0    6.63 ms
+  162 s | cpu 0x00010024 3600 rpm          6.60 ms | gpu 0x00010024 3600 rpm          5.14 ms | mode 0x0a070000 value 0    6.38 ms
+  163 s | cpu 0x00010024 3600 rpm          6.75 ms | gpu 0x00010024 3600 rpm          4.92 ms | mode 0x0a070000 value 0    6.64 ms
+  164 s | cpu 0x00010024 3600 rpm          7.90 ms | gpu 0x00010024 3600 rpm          5.25 ms | mode 0x0a070000 value 0    5.26 ms
+  165 s | cpu 0x00010024 3600 rpm          6.33 ms | gpu 0x00010024 3600 rpm          5.12 ms | mode 0x0a070000 value 0    7.44 ms
+  166 s | cpu 0x00010024 3600 rpm         12.19 ms | gpu 0x00010024 3600 rpm          8.03 ms | mode 0x0a070000 value 0    4.67 ms
+  167 s | cpu 0x00010024 3600 rpm          8.31 ms | gpu 0x00010023 3500 rpm          5.62 ms | mode 0x0a070000 value 0    4.15 ms
+  168 s | cpu 0x00010024 3600 rpm          6.33 ms | gpu 0x00010023 3500 rpm          4.83 ms | mode 0x0a070000 value 0    4.55 ms
+  169 s | cpu 0x00010024 3600 rpm          6.00 ms | gpu 0x00010023 3500 rpm          5.23 ms | mode 0x0a070000 value 0    5.01 ms
+  170 s | cpu 0x00010024 3600 rpm          6.28 ms | gpu 0x00010023 3500 rpm          4.43 ms | mode 0x0a070000 value 0    4.31 ms
+  171 s | cpu 0x00010024 3600 rpm          5.81 ms | gpu 0x00010024 3600 rpm          5.01 ms | mode 0x0a070000 value 0   10.88 ms
+  172 s | cpu 0x00010024 3600 rpm          6.25 ms | gpu 0x00010024 3600 rpm          4.65 ms | mode 0x0a070000 value 0    4.46 ms
+  173 s | cpu 0x00010024 3600 rpm          8.02 ms | gpu 0x00010024 3600 rpm          7.36 ms | mode 0x0a070000 value 0    4.22 ms
+  174 s | cpu 0x00010024 3600 rpm          5.84 ms | gpu 0x00010023 3500 rpm          5.28 ms | mode 0x0a070000 value 0    4.76 ms
+  175 s | cpu 0x00010024 3600 rpm          6.09 ms | gpu 0x00010023 3500 rpm          4.40 ms | mode 0x0a070000 value 0    5.11 ms
+  176 s | cpu 0x00010024 3600 rpm          6.41 ms | gpu 0x00010024 3600 rpm          7.77 ms | mode 0x0a070000 value 0    7.46 ms
+  177 s | cpu 0x00010024 3600 rpm         14.43 ms | gpu 0x00010024 3600 rpm          6.68 ms | mode 0x0a070000 value 0    5.07 ms
+  178 s | cpu 0x00010024 3600 rpm          6.50 ms | gpu 0x00010023 3500 rpm          9.06 ms | mode 0x0a070000 value 0    7.79 ms
+  179 s | cpu 0x00010024 3600 rpm          6.56 ms | gpu 0x00010023 3500 rpm          4.90 ms | mode 0x0a070000 value 0    5.13 ms
+
+summary after 179 s
+  0x00110013 cpu   180 answered, 0 failed (0 timed out); took 5.12 ms lowest, 6.80 ms median, 136.25 ms highest
+                  speed 3600 rpm lowest, 3600 rpm highest; bit 19 never set; 0 unexpected answers
+  0x00110014 gpu   180 answered, 0 failed (0 timed out); took 3.72 ms lowest, 6.48 ms median, 151.40 ms highest
+                  speed 3300 rpm lowest, 3600 rpm highest; bit 19 never set; 0 unexpected answers; the second fan turned
+  0x00110019 mode  180 answered, 0 failed (0 timed out); took 3.38 ms lowest, 6.14 ms median, 91.63 ms highest
+                  words seen: 0x0a070000
+
+nothing was set

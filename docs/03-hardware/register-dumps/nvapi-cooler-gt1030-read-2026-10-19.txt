@@ -1,0 +1,6 @@
+nvapi-cooler-test 0.1.0
+interface: NVidia Complete Version 1.10
+card: NVIDIA GeForce GT 1030
+1 as found:
+  level 30 %, policy 16, range 30..100 % (delivered 30..100), control 2, active false
+read only - run with --yes to set the cooler and hand it back

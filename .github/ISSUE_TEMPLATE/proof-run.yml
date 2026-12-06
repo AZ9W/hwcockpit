@@ -1,0 +1,64 @@
+name: Proof run
+description: The record of "Prove writing" on a chip, a USB device or a graphics card's cooler, passed or failed.
+title: "Proof run: <chip, device or card>"
+labels: ["hardware", "proof"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        A proof run takes one output over, drives it, hands it back and checks each step by the measured speed. Its record shows that the output followed on your machine.
+
+        A record alone raises nothing in the project: please attach a hardware report of the same machine beside it (**Create report…** on the settings page). A failed run is as useful as a passed one.
+  - type: input
+    id: subject
+    attributes:
+      label: What was proved
+      description: The chip, the USB device or the graphics card, as HardwareCockpit names it.
+      placeholder: "Example: ITE IT8688E, output 2"
+    validations:
+      required: true
+  - type: input
+    id: board
+    attributes:
+      label: Mainboard and BIOS version
+    validations:
+      required: true
+  - type: input
+    id: version
+    attributes:
+      label: HardwareCockpit version
+    validations:
+      required: true
+  - type: dropdown
+    id: result
+    attributes:
+      label: Result
+      options:
+        - Passed
+        - Failed
+        - Stopped before it ended
+    validations:
+      required: true
+  - type: textarea
+    id: fan
+    attributes:
+      label: What hangs on the output
+      description: The fan or pump on the output that was driven, and what you saw and heard it do during the run.
+    validations:
+      required: true
+  - type: textarea
+    id: record
+    attributes:
+      label: The record and the hardware report
+      description: Attach both files by dragging them here.
+    validations:
+      required: true
+  - type: checkboxes
+    id: read
+    attributes:
+      label: Before sending
+      options:
+        - label: I have read both files and they contain nothing I do not want to publish.
+          required: true
+        - label: The files are contributed under the project's licence, the MPL-2.0, and may be kept in the repository as test fixtures.
+          required: false

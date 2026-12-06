@@ -1,0 +1,1020 @@
+HardwareCockpit detailed hardware report
+=================================
+
+Depth:        detailed - the quick report, then each section over time (ADR-0187)
+Tool:         hwcockpitd 0.1.0
+Report:       7c2c87a1
+Elevated:     yes
+Duration:     60 s, one tick a second
+Ticks:        --load no, --firmware yes, --registers no
+Phases:       1-60 s without load
+Sections:     processor, energy, board, modules, smu, battery, graphics, drives, smbios
+Not here:     controller (not an Intel processor); telemetry (not an Intel processor); notebook-fans (not an ASUS machine)
+Quick report: below
+
+HardwareCockpit hardware report
+========================
+
+Tool:         hwcockpitd 0.1.0
+Build:        release
+Report:       7c2c87a1
+Uptime:       8195 s
+Elevated:     yes
+
+PawnIO
+------
+Installed:    2.2.0.0
+Location:     C:\Program Files\PawnIO
+Interface:    2.0.0
+
+Module
+------
+Release:      0.2.11
+Name:         LpcIO
+Source:       embedded
+
+Bus mutexes (one second, every 20 ms)
+-------------------------------------
+Global\Access_ISABUS.HTP.Method      absent 50  all access  0  use only  0  closed  0  of 50
+Global\Access_PCI                    absent 50  all access  0  use only  0  closed  0  of 50
+
+Detection
+---------
+
+Chip:         ITE IT8688E
+Id:           0x8688
+Slot:         0 (index port 0x2E)
+Base address: 0x0A40
+Access:       ite-indexed
+Verified:     from tables, unconfirmed
+Writable:     true
+
+Result
+------
+Recognised chips:   1
+Register dumps:     1
+Unattributable:     0
+
+SUCCESS: a chip was recognised and its registers were read. This report
+contains everything that was needed.
+
+Register Dump
+-------------
+
+Chip:         ITE IT8688E
+Chip Id:      0x8688
+Revision:     0x88
+Base Address: 0x0A40
+Access:       ite-indexed
+Note:         active bank 0, not changed by this run
+
+Hardware Monitor Registers
+
+        00 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F
+
+ 0000   19 10 00 00 DF FF 08 20 FF 98 48 40 80 EF B9 FF
+ 0010   FE FF FF 77 C7 D0 C0 C0 02 02 FF FF FF FF 19 19
+ 0020   65 A7 A8 A5 5C 4C 74 89 7C 29 26 37 14 24 27 80
+ 0030   FF 00 FF 00 FF 00 FF 00 FF 00 FF 00 FF 00 FF 00
+ 0040   7F 7F 7F 7F 50 00 5F 40 AD 6A D4 00 00 00 00 00
+ 0050   FF 18 7F 7F 7F 40 00 00 90 00 23 12 65 00 00 00
+ 0060   00 14 5A 46 18 03 00 00 00 14 5A 46 18 03 00 FF
+ 0070   00 14 5A 46 18 03 00 2E 00 00 96 00 00 00 0F 98
+ 0080   00 00 00 00 FF FF FF FF 00 00 00 00 00 69 00 18
+ 0090   00 00 00 00 FF 10 10 10 42 99 00 00 01 0E F2 37
+ 00A0   00 00 96 00 00 0A 0F 98 7F 7F 96 80 00 00 0F 98
+
+Sensors
+-------
+
+Voltages are measured at the chip pin. Mainboards put dividers in front
+of some rails, so a value may be half of what the rail really carries.
+
+  V0   1.212 V
+  V1   2.004 V
+  V2   2.016 V
+  V3   1.980 V
+  V4   1.104 V
+  V5   0.912 V
+  V6   1.392 V
+  V7   1.644 V
+  V8   1.488 V
+  V9   1.536 V
+
+  T0  TMPIN0                   41.0 C   labelled by the chip
+  T1  TMPIN1                   38.0 C   labelled by the chip
+  T2  TMPIN2                   55.0 C   labelled by the chip
+  T3  TMPIN3                   20.0 C   labelled by the chip
+  T4  TMPIN4                   36.0 C   labelled by the chip
+  T5  TMPIN5                   39.0 C   labelled by the chip
+
+  P0      - %   PWM   board automatic
+  P1      - %   PWM   board automatic
+  P2      - %   PWM   board automatic
+  P3      - %   PWM   board automatic
+  P4      - %   PWM   board automatic
+
+Fan output registers, as a takeover would save them:
+  P0  board automatic: mode 0x0015=0xD0 setpoint 0x0063=0x46 enable 0x0013=0x77
+  P1  board automatic: mode 0x0016=0xC0 setpoint 0x006B=0x46 enable 0x0013=0x77
+  P2  board automatic: mode 0x0017=0xC0 setpoint 0x0073=0x46 enable 0x0013=0x77
+  P3  board automatic: mode 0x007F=0x98 setpoint 0x007B=0x00
+  P4  board automatic: mode 0x00A7=0x98 setpoint 0x00A3=0x00
+
+  F0    898 rpm
+  F1    968 rpm
+  F2  no pulses - empty header or a fan that is not turning
+  F3  counter out of range
+  F4  counter out of range
+  F5  counter out of range
+
+Register map
+------------
+
+Where every reading above comes from, and the settings that decide what is
+read. How far this map is confirmed on hardware is under "Verified" in the
+detection above. A reading that does not match the BIOS or another tool
+points at the line to look at.
+
+  shared       0x0077=0x2E                         not asked for this chip - no source gives it a meaning here; 0x2C-0x2E read per the table
+  main ctrl    0x0013=0x77                         PWM operation of outputs 0-2: on on on; bits 4-6: on on on (fan enable, not asked here)
+  F3 enable    0x000C=0x80                         bit 4: off
+  F4 enable    0x000C=0x80                         bit 5: off
+  F5 enable    0x000C=0x80                         bit 2: off
+  V0           0x0020=0x65                         1.212 V
+  V1           0x0021=0xA7                         2.004 V
+  V2           0x0022=0xA8                         2.016 V
+  V3           0x0023=0xA5                         1.980 V
+  V4           0x0024=0x5C                         1.104 V
+  V5           0x0025=0x4C                         0.912 V
+  V6           0x0026=0x74                         1.392 V
+  V7           0x0027=0x89                         1.644 V
+  V8           0x0028=0x7C                         1.488 V
+  V9           0x002F=0x80                         1.536 V
+  T0 TMPIN0    0x0029=0x29                         41 C
+  T1 TMPIN1    0x002A=0x26                         38 C
+  T2 TMPIN2    0x002B=0x37                         55 C
+  T3 TMPIN3    0x002C=0x14                         20 C
+  T4 TMPIN4    0x002D=0x24                         36 C
+  T5 TMPIN5    0x002E=0x27                         39 C
+  F0           0x000D=0xEF 0x0018=0x02             898 rpm
+  F1           0x000E=0xB9 0x0019=0x02             968 rpm
+  F2           0x000F=0xFF 0x001A=0xFF             no pulses
+  F3           0x0080=0x00 0x0081=0x00             switched off - not read
+  F4           0x0082=0x00 0x0083=0x00             switched off - not read
+  F5           0x004C=0x00 0x004D=0x00             switched off - not read
+
+Board table
+-----------
+
+Firmware names the board "Gigabyte Technology Co., Ltd." / "B550I AORUS PRO AX": maker Gigabyte, model B550I_AORUS_PRO_AX.
+Row used: Gigabyte B550I_AORUS_PRO_AX.
+
+  V0  -      Vcore                   1.212 V
+  V1  -      +3.3V                   3.307 V   divider from the table
+  V2  -      +12V                   12.096 V   divider from the table
+  V3  -      +5V                     4.950 V   divider from the table
+  V4  -      Vcore SoC               1.104 V
+  V5  -      VDDP                    0.912 V
+  V6  -      DIMM                    1.392 V
+  V7  -      +3V Standby             3.288 V   divider from the table
+  V8  -      CMOS Battery            2.976 V   divider from the table
+  V9  -      not in the row
+  T0  TMPIN0 System
+  T1  TMPIN1 VSoC MOS
+  T2  TMPIN2 CPU
+  T4  TMPIN4 VRM MOS
+  T5  TMPIN5 Chipset
+  F0  CPU Fan
+  F1  System Fan #1
+  F2  System Fan #2
+  P0  CPU Fan
+  P1  System Fan #1
+  P2  System Fan #2
+
+Processor
+---------
+Brand:        AMD Ryzen 5 3600 6-Core Processor
+Family:       0x17  Model: 0x71
+Module:       AMDFamily17
+Reading:      CPU (Tctl)
+TjMax:        not reported by this processor
+Throttles at: no register reports it - the service assumes 95 degC
+              (ADR-0020, B1)
+Now:          54.75 degC
+Cores:        none read
+Chiplets:     1 (Tdie, not the same reference as the package)
+  CCD 1     49.25 degC
+Power:        39.8 W
+
+Processor power (Intel)
+-----------------------
+PL1:          not read - not an Intel processor
+PL2:          not read - not an Intel processor
+Locked:       not read - not an Intel processor
+Power info:   not read - not an Intel processor
+Turbo:        not read - not an Intel processor
+Limited package not read - not an Intel processor
+Limited cores   not read - not an Intel processor
+Limited memory  not read - not an Intel processor
+
+Processor cores (AMD)
+---------------------
+Each core at the second of two sweeps 200 ms apart: its clock, the voltage
+it asks for (VID - a request, not a measurement) and its power.
+  Core #1      3974.4 MHz      1.225 V       1.70 W
+  Core #2      3996.0 MHz      1.225 V       0.98 W
+  Core #3      3992.4 MHz      1.225 V       5.67 W
+  Core #4      3992.4 MHz      1.225 V       2.91 W
+  Core #5      3988.8 MHz      1.225 V       2.99 W
+  Core #6      3992.4 MHz      1.225 V       1.51 W
+Regulator (SVI2), its words on the management network:
+  telemetry 0x0005A008 = 0x00000002
+  core      0x0005A010 = 0x01350012  -> 1.219 V
+  SoC       0x0005A00C = 0x01480023  -> 1.100 V
+
+USB Devices
+-----------
+No device of a vendor HardwareCockpit knows is attached (Aqua Computer 0C70, NZXT 1E71, Arctic 3904, MSI 0DB0, MSI 1462, Razer 1532, AeroCool 2E97, Corsair 1B1C).
+
+Graphics (NVAPI)
+----------------
+Interface:    NVidia Complete Version 1.10
+Cards:        1
+
+ [0] NVIDIA GeForce GTX 1650
+      sensor[0] target=1 controller=1 current=35 degC range=-40..150
+      cooler settings refused (status -104)
+      tachometer: none - this card measures no speed
+
+ [0] further readings
+      clocks: Ok((1, [(0, 300000), (4, 405000)]))
+      pstates: Ok([(0, 0), (1, 5), (2, 0), (3, 0)])
+      usages: Ok([(0, 0), (1, 5), (2, 0), (3, 0)])
+      memory: Ok(Memory { dedicated: 4294967296, available_dedicated: 4126146560, current_available_dedicated: 3743965184, system: 0, shared_system: 8561795072 })
+      power topology: Ok([])
+      core voltage (uV): Ok(656250)
+      thermal sensors: Ok((63, [9160, 11696, 9184, 11640, 9136, 11696, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]))
+      PCI device: 1F8210DE
+      PCI subsystem: 40261458
+
+ kernel adapter DEV_1F82, dedicated true, engines 3d overlay video-decode copy copy-2 copy-3 security video-encode vr copy-4 copy-5 copy-6 copy-7 security-1
+      load over a second: [Some(0.024873594), Some(0.0), Some(0.0), Some(0.0), Some(0.0), Some(0.0), Some(0.0), Some(0.0), Some(0.0), Some(0.0), Some(0.0), Some(0.0), Some(0.0), Some(0.0)]
+      memory: dedicated used Some(387883008), shared used 35520512, shared limit Some(8561795072)
+
+Graphics (ADL)
+--------------
+No AMD display library on this machine (atiadlxx.dll absent).
+
+Drives
+------
+
+PhysicalDrive0  Nvme  Samsung SSD 970 EVO Plus 250GB
+  Serial:      abae46ac6077f13c
+  Firmware:    2B2QEXM7
+  Size:        250059350016 bytes
+  Partitions:  4
+    #1   -   at         1048576        209715200 bytes  - free
+    #2   -   at       210763776         16777216 bytes  - free
+    #3   C:  at       227540992     248878465024 bytes  200812306432 free
+    #4   -   at    249106006016        952107008 bytes  - free
+  Temperature: 45 C (storage stack)
+  Health:      read
+    temperature: Some(45.0)
+    others:      [(1, 45.0), (2, 65.0)]
+    warning:     Some(85.0)
+    critical:    Some(85.0)
+    life left:   Some(100.0) %
+    spare left:  Some(100.0) %
+    written:     Some(215314432000) bytes
+    read:        Some(327245824000) bytes
+    power on:    Some(55) h
+    power cycles:Some(589)
+    errors:      Some(0)
+    table:
+      critical-warning                                0 Flags
+      composite-temperature                         318 Kelvin
+      available-spare                               100 Percent
+      available-spare-threshold                      10 Percent
+      percentage-used                                 0 Percent
+      data-read                            327245824000 Bytes
+      data-written                         215314432000 Bytes
+      host-reads                                5898962 Count
+      host-writes                               3246321 Count
+      controller-busy-time                           29 Minutes
+      power-cycles                                  589 Count
+      power-on-hours                                 55 Hours
+      unsafe-shutdowns                               28 Count
+      media-errors                                    0 Count
+      error-log-entries                             129 Count
+      warning-temperature-time                        0 Minutes
+      critical-temperature-time                       0 Minutes
+      temperature-sensor-1                          318 Kelvin
+      temperature-sensor-2                          338 Kelvin
+      thermal-transitions-1                           0 Count
+      thermal-transitions-2                           0 Count
+      thermal-time-1                                  0 Seconds
+      thermal-time-2                                  0 Seconds
+
+PhysicalDrive1  Usb  USB SanDisk 3.2Gen1
+  Serial:      707d971185c12b45
+  Firmware:    1.00
+  Size:        15401484288 bytes
+  Partitions:  2
+    #1   D:  at         1048576      15399333888 bytes  15324708864 free
+    #2   E:  at     15400401408          1064448 bytes  30720 free
+  Temperature: - (the storage stack said nothing)
+  Health:      none (drive_silent)
+
+Memory
+------
+Performance counters: open
+with the counters : total 17123590144 used 4244783104 standby 10059038720 (counted: true) commit 5279838208 of 20210597888
+without them      : total 17123590144 used 4244783104 standby 10189594624 (counted: false) commit 5279838208 of 20210597888
+Memory devices (SMBIOS type 17): 4
+  DIMM 0 | P0 CHANNEL A | 0 bytes | - | maker Unknown (code -) | part Unknown
+  DIMM 1 | P0 CHANNEL A | 8589934592 bytes | DDR4 | maker Unknown (code -) | part CMK16GX4M2B3200C16
+  DIMM 0 | P0 CHANNEL B | 0 bytes | - | maker Unknown (code -) | part Unknown
+  DIMM 1 | P0 CHANNEL B | 8589934592 bytes | DDR4 | maker Unknown (code -) | part CMK16GX4M2B3200C16
+
+Memory modules on the SMBus (ADR-0180)
+--------------------------------------
+Source:       scanned for this report, as the service's start scans
+SMBIOS kinds: DDR4, DDR4
+Looked for:   [Ddr4]
+Controller:   piix4, its module SmbusPIIX4 loaded
+SMBus lock:   taken
+Port:         0, asked with -1 - not moved
+Calls:        17
+  CurrentPort: 0x0000
+  read 0x50 register 0x00 Byte: no answer
+  read 0x51 register 0x00 Byte: no answer
+  read 0x52 register 0x00 Byte: 0x0023
+  read 0x1A register 0x00 Word: no answer
+  read 0x1A register 0x01 Word: no answer
+  read 0x1A register 0x06 Word: no answer
+  read 0x1A register 0x07 Word: no answer
+  read 0x53 register 0x00 Byte: 0x0023
+  read 0x1B register 0x00 Word: no answer
+  read 0x1B register 0x01 Word: no answer
+  read 0x1B register 0x06 Word: no answer
+  read 0x1B register 0x07 Word: no answer
+  read 0x54 register 0x00 Byte: no answer
+  read 0x55 register 0x00 Byte: no answer
+  read 0x56 register 0x00 Byte: no answer
+  read 0x57 register 0x00 Byte: no answer
+Places:
+  place 2: not readable, no_sensor
+  place 3: not readable, no_sensor
+
+Wireless
+--------
+ [0] connected false  rssi not asked  channel not asked
+The standard is not asked: Windows ties it to the location consent.
+
+Battery
+-------
+GetSystemPowerStatus: ac line 1  flag 128 (no system battery)  percent 255  saver off  life -1  full life -1
+No battery interface - no battery.
+Never asked: the serial number, the unique ID, the manufacture date (ADR-0186).
+
+Embedded controller (ADR-0181)
+------------------------------
+Board listed: no - its ports are not touched.
+
+Notebook fans through the firmware (ADR-0185)
+---------------------------------------------
+Model:        Gigabyte Technology Co., Ltd. / B550I AORUS PRO AX, firmware F10a
+Listed:       no - not an ASUS machine; the firmware is never asked.
+
+SMU table (ADR-0183)
+--------------------
+Code name:    matisse (the module's number 3)
+Switch:       off - the table is not read and no command is sent to the SMU.
+
+-- end of report --
+
+Detailed: processor - the processor, once a second
+--------------------------------------------------
+brand string:   "AMD Ryzen 5 3600 6-Core Processor"
+identification: Amd, family 0x17, model 0x71, package thermal false
+module:         AMDFamily17
+reading:        CPU (Tctl) (tctl)
+limit:          none reported or stated for this part
+chiplets:       [0]
+core classes:   [0, 0, 0, 0, 0, 0]
+clocks read:    true
+per core:       temperature false, voltage requested (VID), power true
+power limits:   not read (no register, or no units)
+power info:     not read (no register, or no units)
+turbo (MHz):    []
+limited package not offered: no such register on this processor
+limited cores   not offered: no such register on this processor
+limited memory  not offered: no such register on this processor
+
+once a second for 60 s - reading, chiplets, cores, load, limited % ():
+   1 s idle   60.2 | ccd [55.2] | cores [] | load [- - - - - -] | limited []
+   1 s idle       clock MHz [3981.6 3988.8 3981.6 4028.4 4186.8 3351.6] | VID V [1.356 1.356 1.356 1.356 1.356 1.356] | power W [2.9 2.2 2.3 4.8 7.1 3.3] | SVI2 core 1.356 V soc 1.094 V
+   2 s idle   58.6 | ccd [52.0] | cores [] | load [10.8 8.3 8.7 43.9 37.0 14.7] | limited []
+   2 s idle       clock MHz [3970.8 - 3967.2 4111.2 4172.4 3348.0] | VID V [1.325 1.325 1.325 1.325 1.325 1.325] | power W [2.0 1.5 1.6 6.2 5.2 2.3] | SVI2 core 1.312 V soc 1.094 V
+   3 s idle   57.1 | ccd [47.5] | cores [] | load [0.0 0.0 0.9 11.2 41.3 0.0] | limited []
+   3 s idle       clock MHz [3697.2 3657.6 3733.2 3934.8 4014.0 3434.4] | VID V [1.194 1.194 1.194 1.194 1.194 1.194] | power W [0.1 0.0 0.1 1.6 5.1 0.2] | SVI2 core 1.188 V soc 1.094 V
+   4 s idle   55.5 | ccd [47.2] | cores [] | load [0.8 0.0 0.8 37.7 17.0 0.8] | limited []
+   4 s idle       clock MHz [3747.6 3646.8 3729.6 3992.4 3978.0 3448.8] | VID V [1.200 1.194 1.194 1.194 1.194 1.194] | power W [0.1 0.0 0.0 4.2 2.2 0.1] | SVI2 core 1.206 V soc 1.094 V
+   5 s idle   54.0 | ccd [50.5] | cores [] | load [0.0 0.0 0.0 21.8 31.3 0.0] | limited []
+   5 s idle       clock MHz [3639.6 3585.6 3780.0 3981.6 3988.8 3765.6] | VID V [1.206 1.206 1.206 1.206 1.206 1.206] | power W [0.0 0.0 0.1 3.0 3.9 0.6] | SVI2 core 1.212 V soc 1.094 V
+   6 s idle   52.4 | ccd [48.8] | cores [] | load [4.8 1.6 2.4 29.4 34.2 7.1] | limited []
+   6 s idle       clock MHz [3956.4 3960.0 3967.2 3985.2 3988.8 3970.8] | VID V [1.219 1.219 1.219 1.219 1.219 1.219] | power W [0.8 0.6 0.6 3.3 4.2 1.3] | SVI2 core 1.206 V soc 1.094 V
+   7 s idle   50.9 | ccd [49.2] | cores [] | load [0.9 1.0 0.0 35.0 20.4 1.6] | limited []
+   7 s idle       clock MHz [3704.4 3880.8 3700.8 3988.8 3978.0 3772.8] | VID V [1.200 1.200 1.200 1.194 1.194 1.194] | power W [0.1 0.1 0.1 4.2 2.3 0.6] | SVI2 core 1.194 V soc 1.094 V
+   8 s idle   49.9 | ccd [50.5] | cores [] | load [0.8 2.8 13.0 43.9 12.5 0.0] | limited []
+   8 s idle       clock MHz [3906.0 3826.8 3974.4 4057.2 3463.2 3495.6] | VID V [1.325 1.325 1.325 1.325 1.294 1.294] | power W [0.5 0.3 1.7 5.5 1.8 0.9] | SVI2 core 1.294 V soc 1.094 V
+   9 s idle   58.8 | ccd [52.5] | cores [] | load [14.1 9.4 24.3 52.4 36.0 21.1] | limited []
+   9 s idle       clock MHz [3985.2 3981.6 3985.2 4186.8 3351.6 3351.6] | VID V [1.325 1.325 1.325 1.325 1.319 1.319] | power W [2.4 1.7 3.3 6.8 4.5 2.8] | SVI2 core 1.312 V soc 1.094 V
+  10 s idle   57.1 | ccd [52.0] | cores [] | load [16.5 13.3 25.0 43.8 51.6 22.7] | limited []
+  10 s idle       clock MHz [3981.6 3988.8 3985.2 4172.4 3675.6 3351.6] | VID V [1.325 1.325 1.325 1.325 1.325 1.312] | power W [2.8 2.1 3.4 6.0 6.0 3.2] | SVI2 core 1.312 V soc 1.094 V
+  11 s idle   56.2 | ccd [53.2] | cores [] | load [10.8 6.2 20.8 31.6 44.7 17.0] | limited []
+  11 s idle       clock MHz [3970.8 3978.0 3981.6 3949.2 4168.8 3351.6] | VID V [1.356 1.356 1.356 1.356 1.356 1.356] | power W [2.1 1.7 3.3 4.4 7.0 2.6] | SVI2 core 1.350 V soc 1.094 V
+  12 s idle   55.4 | ccd [52.8] | cores [] | load [8.6 0.8 13.4 42.2 35.2 14.9] | limited []
+  12 s idle       clock MHz [3952.8 3974.4 3988.8 3333.6 4161.6 3326.4] | VID V [1.350 1.350 1.350 1.350 1.350 1.350] | power W [1.9 1.4 2.3 5.5 5.5 2.8] | SVI2 core 1.350 V soc 1.094 V
+  13 s idle   54.2 | ccd [52.8] | cores [] | load [15.1 5.6 14.2 39.7 31.8 19.9] | limited []
+  13 s idle       clock MHz [3988.8 3992.4 3992.4 4161.6 3672.0 3351.6] | VID V [1.362 1.356 1.356 1.356 1.356 1.356] | power W [2.5 1.7 2.5 6.1 4.5 2.7] | SVI2 core 1.350 V soc 1.094 V
+  14 s idle   53.9 | ccd [50.5] | cores [] | load [7.7 7.7 25.4 43.9 32.4 11.6] | limited []
+  14 s idle       clock MHz [3963.6 3974.4 3988.8 4179.6 3916.8 3351.6] | VID V [1.344 1.344 1.344 1.356 1.356 1.356] | power W [2.4 1.8 3.6 6.2 5.2 2.6] | SVI2 core 1.350 V soc 1.094 V
+  15 s idle   53.6 | ccd [54.2] | cores [] | load [19.9 7.2 12.0 38.9 46.9 19.1] | limited []
+  15 s idle       clock MHz [3988.8 3988.8 3985.2 4186.8 4122.0 3351.6] | VID V [1.350 1.350 1.350 1.350 1.350 1.350] | power W [3.1 2.3 2.4 6.2 6.5 3.4] | SVI2 core 1.350 V soc 1.100 V
+  16 s idle   53.8 | ccd [51.5] | cores [] | load [17.2 12.5 13.3 36.8 46.9 31.3] | limited []
+  16 s idle       clock MHz [3981.6 3985.2 3988.8 4186.8 4179.6 3351.6] | VID V [1.337 1.337 1.337 1.337 1.337 1.337] | power W [3.2 2.6 2.9 6.7 7.1 4.0] | SVI2 core 1.344 V soc 1.094 V
+  17 s idle   52.2 | ccd [48.8] | cores [] | load [3.1 0.0 0.8 37.7 11.6 5.4] | limited []
+  17 s idle       clock MHz [3852.0 3873.6 3906.0 4179.6 3520.8 3340.8] | VID V [1.300 1.300 1.300 1.300 1.300 1.300] | power W [1.0 0.7 0.7 6.4 2.3 1.7] | SVI2 core 1.294 V soc 1.094 V
+  18 s idle   51.0 | ccd [50.2] | cores [] | load [0.0 0.0 0.0 47.7 10.4 0.0] | limited []
+  18 s idle       clock MHz [3765.6 3675.6 3700.8 4190.4 3351.6 3348.0] | VID V [1.306 1.306 1.306 1.319 1.306 1.306] | power W [0.5 0.1 0.0 7.9 2.3 1.7] | SVI2 core 1.300 V soc 1.100 V
+  19 s idle   50.5 | ccd [49.8] | cores [] | load [0.0 0.0 0.0 40.0 14.7 1.6] | limited []
+  19 s idle       clock MHz [3733.2 3398.4 3312.0 4186.8 3430.8 3348.0] | VID V [1.319 1.319 1.319 1.319 1.319 1.319] | power W [0.5 0.0 0.0 6.8 2.3 1.3] | SVI2 core 1.312 V soc 1.094 V
+  20 s idle   59.8 | ccd [53.2] | cores [] | load [2.4 1.4 0.0 44.5 26.2 12.0] | limited []
+  20 s idle       clock MHz [3945.6 3920.4 3826.8 4190.4 3355.2 3351.6] | VID V [1.325 1.331 1.331 1.331 1.331 1.331] | power W [1.1 0.8 0.7 7.0 3.8 2.3] | SVI2 core 1.331 V soc 1.094 V
+  21 s idle   58.2 | ccd [50.8] | cores [] | load [3.2 0.0 1.2 43.8 10.2 7.1] | limited []
+  21 s idle       clock MHz [3909.6 3931.2 3952.8 4190.4 3355.2 3351.6] | VID V [1.325 1.325 1.325 1.325 1.325 1.325] | power W [0.7 0.5 0.4 7.2 2.5 1.7] | SVI2 core 1.325 V soc 1.094 V
+  22 s idle   56.6 | ccd [50.0] | cores [] | load [0.0 0.0 0.0 45.4 7.0 0.8] | limited []
+  22 s idle       clock MHz [3672.0 3531.6 3661.2 4190.4 3355.2 3348.0] | VID V [1.319 1.319 1.319 1.319 1.319 1.319] | power W [0.1 0.0 0.0 7.4 2.0 1.5] | SVI2 core 1.306 V soc 1.094 V
+  23 s idle   55.1 | ccd [51.5] | cores [] | load [0.0 0.0 0.0 46.9 10.4 1.6] | limited []
+  23 s idle       clock MHz [3780.0 3549.6 3841.2 4190.4 3355.2 3348.0] | VID V [1.306 1.306 1.306 1.306 1.306 1.306] | power W [0.5 0.0 0.0 7.3 2.0 1.5] | SVI2 core 1.319 V soc 1.094 V
+  24 s idle   53.5 | ccd [50.0] | cores [] | load [0.0 0.0 0.0 45.4 5.4 1.6] | limited []
+  24 s idle       clock MHz [3690.0 3736.8 3632.4 4190.4 3351.6 3348.0] | VID V [1.319 1.319 1.319 1.319 1.319 1.319] | power W [0.1 0.0 0.0 7.2 2.2 1.5] | SVI2 core 1.319 V soc 1.094 V
+  25 s idle   52.0 | ccd [50.5] | cores [] | load [0.0 0.0 0.0 42.9 12.0 0.8] | limited []
+  25 s idle       clock MHz [3736.8 3391.2 3715.2 4190.4 3358.8 3340.8] | VID V [1.325 1.325 1.325 1.325 1.325 1.325] | power W [0.1 0.0 0.0 6.9 2.4 1.5] | SVI2 core 1.312 V soc 1.094 V
+  26 s idle   50.5 | ccd [39.5] | cores [] | load [0.8 1.3 0.0 22.9 4.7 0.8] | limited []
+  26 s idle       clock MHz [3801.6 3394.8 3556.8 4190.4 3369.6 3384.0] | VID V [1.006 1.006 1.006 1.006 1.006 1.006] | power W [0.1 0.0 0.0 3.8 1.1 0.8] | SVI2 core 1.188 V soc 1.094 V
+  27 s idle   49.0 | ccd [38.8] | cores [] | load [0.0 0.0 0.0 1.6 2.4 0.0] | limited []
+  27 s idle       clock MHz [3672.0 3578.4 3780.0 3661.2 3870.0 3654.0] | VID V [1.006 1.006 1.006 1.006 1.006 1.006] | power W [0.0 0.0 0.0 0.0 0.1 0.0] | SVI2 core 1.206 V soc 1.094 V
+  28 s idle   47.4 | ccd [38.8] | cores [] | load [1.0 0.0 0.0 0.8 0.0 0.0] | limited []
+  28 s idle       clock MHz [3639.6 3700.8 3589.2 3585.6 3564.0 3668.4] | VID V [1.006 1.006 1.006 1.006 1.006 1.006] | power W [0.0 0.0 0.0 0.0 0.0 0.0] | SVI2 core 1.188 V soc 1.094 V
+  29 s idle   45.9 | ccd [38.0] | cores [] | load [0.7 0.0 1.6 0.0 0.8 0.0] | limited []
+  29 s idle       clock MHz [3697.2 3495.6 3895.2 3801.6 3628.8 3682.8] | VID V [1.006 1.006 1.006 1.006 1.006 1.194] | power W [0.0 0.0 0.0 0.1 0.0 0.0] | SVI2 core 1.206 V soc 1.094 V
+  30 s idle   44.2 | ccd [38.5] | cores [] | load [0.0 0.0 0.0 1.6 0.0 0.0] | limited []
+  30 s idle       clock MHz [3675.6 3585.6 3596.4 3603.6 3546.0 3610.8] | VID V [1.006 1.006 1.006 1.006 1.006 1.006] | power W [0.0 0.0 0.0 0.1 0.0 0.0] | SVI2 core 1.169 V soc 1.094 V
+  31 s idle   42.8 | ccd [38.0] | cores [] | load [0.0 0.0 0.0 1.6 1.6 0.0] | limited []
+  31 s idle       clock MHz [3632.4 3693.6 3765.6 3693.6 3690.0 3488.4] | VID V [0.200 0.200 0.200 1.006 1.006 1.006] | power W [0.0 0.0 0.0 0.1 0.1 0.0] | SVI2 core 1.206 V soc 1.094 V
+  32 s idle   41.2 | ccd [38.2] | cores [] | load [0.0 0.0 0.0 0.8 1.6 0.0] | limited []
+  32 s idle       clock MHz [3672.0 3600.0 3625.2 3603.6 3524.4 3686.4] | VID V [1.006 1.006 1.006 1.006 1.006 1.006] | power W [0.0 0.0 0.0 0.1 0.0 0.0] | SVI2 core 1.000 V soc 1.094 V
+  33 s idle   39.8 | ccd [38.2] | cores [] | load [0.0 0.0 0.8 0.8 0.0 0.0] | limited []
+  33 s idle       clock MHz [3639.6 3625.2 3747.6 3762.0 3870.0 3398.4] | VID V [1.006 1.006 1.006 1.006 1.006 1.006] | power W [0.0 0.0 0.0 0.1 0.1 0.0] | SVI2 core 1.206 V soc 1.094 V
+  34 s idle   38.5 | ccd [38.2] | cores [] | load [0.0 0.0 0.0 0.8 0.8 0.8] | limited []
+  34 s idle       clock MHz [3646.8 3603.6 3607.2 3733.2 3600.0 3686.4] | VID V [1.006 1.006 1.006 1.006 1.006 1.006] | power W [0.0 0.0 0.0 0.1 0.0 0.0] | SVI2 core 1.000 V soc 1.094 V
+  35 s idle   38.4 | ccd [38.0] | cores [] | load [0.0 0.0 0.8 2.4 0.8 0.0] | limited []
+  35 s idle       clock MHz [3823.2 3697.2 3855.6 3700.8 3938.4 3780.0] | VID V [1.006 1.006 1.006 1.006 1.006 1.006] | power W [0.1 0.0 0.0 0.2 0.3 0.1] | SVI2 core 1.212 V soc 1.094 V
+  36 s idle   38.2 | ccd [37.5] | cores [] | load [0.0 0.0 0.0 0.0 1.6 0.0] | limited []
+  36 s idle       clock MHz [3744.0 3614.4 3549.6 3920.4 3657.6 3600.0] | VID V [1.006 1.006 1.006 1.169 1.169 1.169] | power W [0.0 0.0 0.0 0.1 0.1 0.0] | SVI2 core 1.169 V soc 1.094 V
+  37 s idle   38.1 | ccd [38.2] | cores [] | load [1.6 0.0 0.8 0.8 0.8 0.0] | limited []
+  37 s idle       clock MHz [3664.8 3603.6 3740.4 3866.4 3902.4 3574.8] | VID V [1.006 1.006 1.006 1.169 1.169 1.169] | power W [0.0 0.0 0.0 0.1 0.1 0.0] | SVI2 core 1.169 V soc 1.094 V
+  38 s idle   38.0 | ccd [37.8] | cores [] | load [1.6 0.0 0.0 0.0 0.8 0.8] | limited []
+  38 s idle       clock MHz [3690.0 3654.0 3600.0 3898.8 3553.2 3528.0] | VID V [1.006 1.006 1.006 1.169 1.169 1.169] | power W [0.0 0.0 0.0 0.0 0.0 0.0] | SVI2 core 1.162 V soc 1.100 V
+  39 s idle   38.0 | ccd [38.0] | cores [] | load [0.8 0.0 0.0 0.8 0.8 0.8] | limited []
+  39 s idle       clock MHz [3690.0 3596.4 3808.8 3715.2 3654.0 3517.2] | VID V [1.006 1.006 1.006 1.006 1.006 1.006] | power W [0.0 0.0 0.0 0.0 0.1 0.0] | SVI2 core 1.206 V soc 1.094 V
+  40 s idle   37.9 | ccd [38.0] | cores [] | load [0.8 0.0 0.0 0.0 0.8 0.0] | limited []
+  40 s idle       clock MHz [3690.0 3470.4 3618.0 3672.0 3729.6 3812.4] | VID V [1.006 1.006 1.006 1.006 1.006 1.006] | power W [0.0 0.0 0.0 0.0 0.1 0.0] | SVI2 core 1.206 V soc 1.094 V
+  41 s idle   38.0 | ccd [38.0] | cores [] | load [0.0 0.0 1.7 2.4 1.6 0.0] | limited []
+  41 s idle       clock MHz [3693.6 3528.0 3801.6 3718.8 3898.8 3560.4] | VID V [1.006 1.006 1.006 1.006 1.006 1.006] | power W [0.0 0.0 0.0 0.1 0.2 0.0] | SVI2 core 1.206 V soc 1.094 V
+  42 s idle   37.8 | ccd [37.5] | cores [] | load [0.8 0.0 0.9 3.1 3.9 1.6] | limited []
+  42 s idle       clock MHz [3657.6 3686.4 3646.8 3610.8 3567.6 3528.0] | VID V [1.006 1.006 1.006 1.006 1.006 1.006] | power W [0.0 0.0 0.0 0.0 0.1 0.0] | SVI2 core 1.212 V soc 1.094 V
+  43 s idle   37.8 | ccd [37.2] | cores [] | load [1.6 0.0 0.7 0.0 1.6 0.0] | limited []
+  43 s idle       clock MHz [3675.6 3560.4 3787.2 3812.4 3636.0 3574.8] | VID V [1.006 1.006 1.006 1.006 1.006 1.006] | power W [0.0 0.0 0.0 0.1 0.0 0.0] | SVI2 core 1.175 V soc 1.094 V
+  44 s idle   37.5 | ccd [37.5] | cores [] | load [0.0 0.0 0.0 1.6 1.6 0.0] | limited []
+  44 s idle       clock MHz [3639.6 3654.0 3610.8 3589.2 3596.4 3538.8] | VID V [1.006 1.006 1.006 1.006 1.006 1.006] | power W [0.0 0.0 0.0 0.0 0.0 0.0] | SVI2 core 1.206 V soc 1.094 V
+  45 s idle   37.5 | ccd [37.5] | cores [] | load [0.0 0.0 0.0 1.6 0.0 0.8] | limited []
+  45 s idle       clock MHz [3636.0 3607.2 3780.0 3916.8 3686.4 3520.8] | VID V [1.006 1.006 1.006 1.006 1.006 1.006] | power W [0.0 0.0 0.0 0.1 0.0 0.0] | SVI2 core 1.212 V soc 1.094 V
+  46 s idle   37.5 | ccd [37.8] | cores [] | load [0.0 0.0 0.8 0.0 1.6 0.0] | limited []
+  46 s idle       clock MHz [3675.6 3564.0 3603.6 3632.4 3646.8 3654.0] | VID V [1.006 1.006 1.006 1.006 1.006 1.006] | power W [0.0 0.0 0.0 0.0 0.1 0.0] | SVI2 core 1.206 V soc 1.094 V
+  47 s idle   37.5 | ccd [37.5] | cores [] | load [0.9 0.0 1.6 0.8 1.6 0.0] | limited []
+  47 s idle       clock MHz [3661.2 3542.4 3873.6 3592.8 3772.8 3643.2] | VID V [1.006 1.006 1.006 1.006 1.006 1.006] | power W [0.0 0.0 0.0 0.0 0.1 0.0] | SVI2 core 1.000 V soc 1.094 V
+  48 s idle   37.5 | ccd [37.5] | cores [] | load [0.0 0.0 0.0 0.8 2.4 0.0] | limited []
+  48 s idle       clock MHz [3690.0 3610.8 3549.6 3585.6 3657.6 3614.4] | VID V [1.006 1.006 1.006 1.006 1.006 1.006] | power W [0.0 0.0 0.0 0.0 0.1 0.0] | SVI2 core 1.206 V soc 1.094 V
+  49 s idle   37.5 | ccd [37.5] | cores [] | load [0.0 0.0 0.8 0.8 0.0 0.0] | limited []
+  49 s idle       clock MHz [3600.0 3632.4 3772.8 3646.8 3675.6 3528.0] | VID V [1.006 1.006 1.006 1.006 1.006 1.006] | power W [0.0 0.0 0.0 0.0 0.1 0.0] | SVI2 core 1.206 V soc 1.094 V
+  50 s idle   37.5 | ccd [37.2] | cores [] | load [0.7 0.8 0.8 0.8 1.6 0.0] | limited []
+  50 s idle       clock MHz [3682.8 3722.4 3607.2 3758.4 3700.8 3668.4] | VID V [1.006 1.006 1.006 1.006 1.006 1.006] | power W [0.0 0.0 0.0 0.1 0.1 0.0] | SVI2 core 1.212 V soc 1.094 V
+  51 s idle   37.5 | ccd [37.2] | cores [] | load [0.0 0.0 0.8 0.0 0.8 0.0] | limited []
+  51 s idle       clock MHz [3643.2 3610.8 3646.8 3639.6 3830.4 3664.8] | VID V [1.006 1.006 1.006 1.006 1.006 1.006] | power W [0.0 0.0 0.0 0.0 0.1 0.0] | SVI2 core 1.194 V soc 1.094 V
+  52 s idle   37.4 | ccd [37.2] | cores [] | load [0.8 0.0 0.8 1.6 1.6 1.6] | limited []
+  52 s idle       clock MHz [3661.2 3600.0 3596.4 3679.2 3585.6 3589.2] | VID V [1.006 1.006 1.006 1.006 1.006 1.006] | power W [0.0 0.0 0.0 0.0 0.0 0.0] | SVI2 core 1.194 V soc 1.094 V
+  53 s idle   37.2 | ccd [37.0] | cores [] | load [0.0 0.0 0.0 1.6 0.0 1.6] | limited []
+  53 s idle       clock MHz [3679.2 3697.2 3880.8 3740.4 3618.0 3780.0] | VID V [1.006 1.006 1.006 1.006 1.006 1.006] | power W [0.0 0.0 0.0 0.1 0.0 0.0] | SVI2 core 1.194 V soc 1.094 V
+  54 s idle   37.2 | ccd [37.0] | cores [] | load [0.0 0.0 0.0 0.8 0.0 0.0] | limited []
+  54 s idle       clock MHz [3661.2 3610.8 3607.2 3596.4 3690.0 3628.8] | VID V [1.006 1.006 1.006 1.006 1.006 1.006] | power W [0.0 0.0 0.0 0.0 0.0 0.0] | SVI2 core 1.194 V soc 1.094 V
+  55 s idle   37.2 | ccd [37.0] | cores [] | load [0.0 0.8 0.0 1.6 2.4 0.0] | limited []
+  55 s idle       clock MHz [3675.6 3564.0 3826.8 3675.6 3906.0 3628.8] | VID V [0.200 0.200 1.006 1.006 1.006 1.006] | power W [0.0 0.0 0.0 0.0 0.1 0.0] | SVI2 core 1.194 V soc 1.094 V
+  56 s idle   37.2 | ccd [37.2] | cores [] | load [0.0 0.0 0.0 0.8 0.8 0.0] | limited []
+  56 s idle       clock MHz [3675.6 3722.4 3664.8 3873.6 3740.4 3643.2] | VID V [1.006 1.006 1.006 1.169 1.169 1.169] | power W [0.0 0.0 0.0 0.1 0.1 0.0] | SVI2 core 1.169 V soc 1.094 V
+  57 s idle   37.2 | ccd [37.5] | cores [] | load [0.0 - 0.0 0.0 0.8 0.0] | limited []
+  57 s idle       clock MHz [3657.6 3463.2 3772.8 3758.4 3697.2 3582.0] | VID V [1.006 1.006 1.006 1.006 1.006 1.006] | power W [0.0 0.0 0.0 0.0 0.1 0.0] | SVI2 core 1.188 V soc 1.094 V
+  58 s idle   37.2 | ccd [37.0] | cores [] | load [0.0 0.5 0.0 1.6 0.8 0.0] | limited []
+  58 s idle       clock MHz [3610.8 3492.0 3528.0 3614.4 3693.6 3661.2] | VID V [1.006 1.006 1.006 1.006 1.006 1.006] | power W [0.0 0.0 0.0 0.0 0.0 0.0] | SVI2 core 1.212 V soc 1.094 V
+  59 s idle   37.2 | ccd [37.0] | cores [] | load [0.0 0.0 0.0 0.8 0.8 0.0] | limited []
+  59 s idle       clock MHz [3632.4 3589.2 3834.0 3718.8 3880.8 3639.6] | VID V [1.006 1.006 1.006 1.006 1.006 1.006] | power W [0.0 0.0 0.0 0.1 0.1 0.0] | SVI2 core 1.000 V soc 1.094 V
+  60 s idle   37.1 | ccd [37.2] | cores [] | load [0.0 0.0 0.8 2.4 1.6 0.0] | limited []
+  60 s idle       clock MHz [3639.6 3675.6 3610.8 3592.8 3643.2 3798.0] | VID V [1.006 1.006 1.006 1.006 1.006 1.006] | power W [0.0 0.0 0.0 0.1 0.0 0.0] | SVI2 core 1.212 V soc 1.094 V
+
+Detailed: energy - the processor's energy counters, once a second
+-----------------------------------------------------------------
+processor: AMD Ryzen 5 3600 6-Core Processor (Amd, family 0x17, model 0x71)
+package   opened: the register answers and has counted
+cores     not offered: no register for it on this processor, a unit that reads as nothing, or a counter that reads nought
+graphics  not offered: no register for it on this processor, a unit that reads as nothing, or a counter that reads nought
+memory    not offered: no register for it on this processor, a unit that reads as nothing, or a counter that reads nought
+platform  not offered: no register for it on this processor, a unit that reads as nothing, or a counter that reads nought
+
+watts, once a second for 60 s:
+  package
+   1 s idle       46.48
+   2 s idle       42.89
+   3 s idle       30.71
+   4 s idle       30.09
+   5 s idle       31.77
+   6 s idle       34.46
+   7 s idle       31.65
+   8 s idle       34.85
+   9 s idle       45.99
+  10 s idle       47.56
+  11 s idle       45.93
+  12 s idle       44.06
+  13 s idle       44.58
+  14 s idle       46.45
+  15 s idle       47.81
+  16 s idle       50.43
+  17 s idle       37.76
+  18 s idle       36.13
+  19 s idle       35.38
+  20 s idle       39.97
+  21 s idle       37.36
+  22 s idle       35.16
+  23 s idle       35.71
+  24 s idle       35.04
+  25 s idle       34.82
+  26 s idle       26.95
+  27 s idle       15.62
+  28 s idle       15.13
+  29 s idle       15.45
+  30 s idle       15.42
+  31 s idle       15.56
+  32 s idle       14.45
+  33 s idle       15.17
+  34 s idle       14.51
+  35 s idle       17.60
+  36 s idle       16.72
+  37 s idle       15.50
+  38 s idle       14.65
+  39 s idle       15.63
+  40 s idle       15.73
+  41 s idle       16.44
+  42 s idle       15.80
+  43 s idle       14.89
+  44 s idle       13.93
+  45 s idle       16.04
+  46 s idle       15.06
+  47 s idle       15.38
+  48 s idle       15.10
+  49 s idle       14.94
+  50 s idle       15.16
+  51 s idle       15.03
+  52 s idle       14.89
+  53 s idle       14.66
+  54 s idle       15.81
+  55 s idle       15.45
+  56 s idle       15.03
+  57 s idle       15.52
+  58 s idle       13.86
+  59 s idle       15.81
+  60 s idle       14.75
+
+Detailed: board - the mainboard chip, once a second
+---------------------------------------------------
+ITE IT8688E in slot 0, watching for 60 s
+
+   1 s idle   °C [41.0 38.0 60.0 20.0 36.0 39.0]  rpm [897 969 0 - - -]
+   2 s idle   °C [41.0 38.0 58.0 20.0 36.0 39.0]  rpm [898 969 0 - - -]
+   3 s idle   °C [41.0 38.0 57.0 20.0 36.0 39.0]  rpm [898 967 0 - - -]
+   4 s idle   °C [41.0 38.0 55.0 20.0 36.0 39.0]  rpm [900 971 0 - - -]
+   5 s idle   °C [41.0 38.0 54.0 20.0 36.0 39.0]  rpm [898 969 0 - - -]
+   6 s idle   °C [41.0 38.0 52.0 20.0 36.0 39.0]  rpm [900 965 0 - - -]
+   7 s idle   °C [41.0 38.0 51.0 20.0 36.0 39.0]  rpm [897 968 0 - - -]
+   8 s idle   °C [41.0 38.0 49.0 20.0 36.0 39.0]  rpm [898 969 0 - - -]
+   9 s idle   °C [41.0 38.0 59.0 20.0 36.0 39.0]  rpm [898 968 0 - - -]
+  10 s idle   °C [41.0 38.0 57.0 20.0 36.0 39.0]  rpm [897 967 0 - - -]
+  11 s idle   °C [41.0 38.0 56.0 20.0 36.0 40.0]  rpm [898 965 0 - - -]
+  12 s idle   °C [41.0 38.0 55.0 20.0 36.0 39.0]  rpm [897 965 0 - - -]
+  13 s idle   °C [41.0 38.0 54.0 20.0 36.0 40.0]  rpm [897 969 0 - - -]
+  14 s idle   °C [41.0 38.0 53.0 20.0 36.0 40.0]  rpm [898 967 0 - - -]
+  15 s idle   °C [41.0 38.0 53.0 20.0 36.0 40.0]  rpm [897 965 0 - - -]
+  16 s idle   °C [41.0 38.0 53.0 20.0 36.0 40.0]  rpm [897 968 0 - - -]
+  17 s idle   °C [41.0 38.0 52.0 20.0 37.0 40.0]  rpm [898 965 0 - - -]
+  18 s idle   °C [41.0 38.0 51.0 20.0 36.0 40.0]  rpm [900 969 0 - - -]
+  19 s idle   °C [41.0 38.0 50.0 20.0 36.0 40.0]  rpm [897 968 0 - - -]
+  20 s idle   °C [41.0 38.0 59.0 20.0 37.0 40.0]  rpm [900 968 0 - - -]
+  21 s idle   °C [41.0 38.0 58.0 20.0 36.0 40.0]  rpm [898 967 0 - - -]
+  22 s idle   °C [41.0 38.0 56.0 20.0 36.0 40.0]  rpm [898 964 0 - - -]
+  23 s idle   °C [41.0 38.0 55.0 20.0 36.0 40.0]  rpm [898 964 0 - - -]
+  24 s idle   °C [41.0 38.0 53.0 20.0 37.0 40.0]  rpm [898 969 0 - - -]
+  25 s idle   °C [41.0 38.0 52.0 20.0 36.0 40.0]  rpm [897 965 0 - - -]
+  26 s idle   °C [41.0 38.0 50.0 20.0 37.0 40.0]  rpm [900 965 0 - - -]
+  27 s idle   °C [41.0 38.0 49.0 20.0 36.0 40.0]  rpm [900 965 0 - - -]
+  28 s idle   °C [41.0 38.0 47.0 20.0 36.0 40.0]  rpm [900 968 0 - - -]
+  29 s idle   °C [41.0 38.0 46.0 20.0 36.0 40.0]  rpm [900 965 0 - - -]
+  30 s idle   °C [41.0 38.0 44.0 20.0 36.0 40.0]  rpm [900 967 0 - - -]
+  31 s idle   °C [41.0 38.0 42.0 20.0 36.0 40.0]  rpm [903 971 0 - - -]
+  32 s idle   °C [41.0 38.0 41.0 20.0 36.0 40.0]  rpm [901 969 0 - - -]
+  33 s idle   °C [41.0 38.0 40.0 20.0 36.0 40.0]  rpm [898 971 0 - - -]
+  34 s idle   °C [41.0 38.0 38.0 20.0 36.0 40.0]  rpm [897 969 0 - - -]
+  35 s idle   °C [41.0 38.0 38.0 20.0 36.0 40.0]  rpm [897 971 0 - - -]
+  36 s idle   °C [41.0 38.0 38.0 20.0 36.0 40.0]  rpm [898 969 0 - - -]
+  37 s idle   °C [41.0 38.0 38.0 20.0 36.0 40.0]  rpm [900 969 0 - - -]
+  38 s idle   °C [41.0 38.0 38.0 20.0 36.0 40.0]  rpm [898 968 0 - - -]
+  39 s idle   °C [41.0 38.0 38.0 20.0 36.0 40.0]  rpm [900 968 0 - - -]
+  40 s idle   °C [41.0 38.0 38.0 20.0 36.0 40.0]  rpm [900 971 0 - - -]
+  41 s idle   °C [41.0 38.0 38.0 20.0 36.0 40.0]  rpm [898 971 0 - - -]
+  42 s idle   °C [41.0 38.0 37.0 20.0 36.0 40.0]  rpm [900 971 0 - - -]
+  43 s idle   °C [41.0 38.0 37.0 20.0 36.0 40.0]  rpm [898 971 0 - - -]
+  44 s idle   °C [42.0 38.0 37.0 20.0 36.0 40.0]  rpm [900 971 0 - - -]
+  45 s idle   °C [41.0 38.0 37.0 20.0 36.0 40.0]  rpm [900 969 0 - - -]
+  46 s idle   °C [42.0 38.0 37.0 20.0 36.0 40.0]  rpm [901 965 0 - - -]
+  47 s idle   °C [42.0 38.0 37.0 20.0 36.0 40.0]  rpm [901 969 0 - - -]
+  48 s idle   °C [42.0 38.0 37.0 20.0 36.0 40.0]  rpm [901 972 0 - - -]
+  49 s idle   °C [42.0 38.0 37.0 20.0 36.0 40.0]  rpm [901 968 0 - - -]
+  50 s idle   °C [42.0 38.0 37.0 20.0 36.0 40.0]  rpm [900 967 0 - - -]
+  51 s idle   °C [42.0 38.0 37.0 20.0 36.0 40.0]  rpm [900 968 0 - - -]
+  52 s idle   °C [42.0 38.0 37.0 20.0 36.0 40.0]  rpm [900 971 0 - - -]
+  53 s idle   °C [42.0 38.0 37.0 20.0 36.0 40.0]  rpm [898 969 0 - - -]
+  54 s idle   °C [42.0 38.0 37.0 20.0 36.0 40.0]  rpm [900 969 0 - - -]
+  55 s idle   °C [42.0 38.0 37.0 20.0 36.0 40.0]  rpm [900 967 0 - - -]
+  56 s idle   °C [42.0 38.0 37.0 20.0 36.0 40.0]  rpm [898 971 0 - - -]
+  57 s idle   °C [42.0 38.0 37.0 20.0 36.0 40.0]  rpm [898 967 0 - - -]
+  58 s idle   °C [42.0 38.0 37.0 20.0 36.0 40.0]  rpm [901 967 0 - - -]
+  59 s idle   °C [42.0 38.0 37.0 20.0 36.0 40.0]  rpm [898 967 0 - - -]
+  60 s idle   °C [42.0 38.0 37.0 20.0 36.0 40.0]  rpm [898 968 0 - - -]
+
+CONFIRMED: every cycle was read, and no input that answered in the first went quiet for good.
+
+Detailed: modules - the memory modules on the SMBus
+---------------------------------------------------
+the firmware names: ["DDR4", "DDR4"]
+looking for: [Ddr4]
+controller: piix4 (SmbusPIIX4, Embedded)
+the SMBus lock is taken
+calls:
+  CurrentPort: 0x0000
+  read 0x50 register 0x00 Byte: no answer
+  read 0x51 register 0x00 Byte: no answer
+  read 0x52 register 0x00 Byte: 0x0023
+  read 0x1A register 0x00 Word: no answer
+  read 0x1A register 0x01 Word: no answer
+  read 0x1A register 0x06 Word: no answer
+  read 0x1A register 0x07 Word: no answer
+  read 0x53 register 0x00 Byte: 0x0023
+  read 0x1B register 0x00 Word: no answer
+  read 0x1B register 0x01 Word: no answer
+  read 0x1B register 0x06 Word: no answer
+  read 0x1B register 0x07 Word: no answer
+  read 0x54 register 0x00 Byte: no answer
+  read 0x55 register 0x00 Byte: no answer
+  read 0x56 register 0x00 Byte: no answer
+  read 0x57 register 0x00 Byte: no answer
+SPD write disable: None, port: Some(0)
+place 2: not readable, no_sensor
+place 3: not readable, no_sensor
+
+Detailed: smu - the SMU's power table (--firmware)
+--------------------------------------------------
+brand string:   "AMD Ryzen 5 3600 6-Core Processor"
+identification: Amd, family 0x17, model 0x71, package type 2
+code name:      matisse (the module's number 3)
+module:         Embedded
+table version:  0x00240903
+table address:  0xbca6a000
+table size:     0x518 bytes, as the template knows it
+layout:         known (6 quantities)
+try 1:          the SMU's module failed at ioctl_update_pm_table: pawnio_execute failed: Interner Fehler. (0x8007054F)
+read at try:    2
+cells read:     163
+
+  index  offset  bits        float          word of
+     13  0x0034  0x4239fd19  46.497166      
+     14  0x0038  0x00000000  0              
+     15  0x003c  0x4194f03a  18.617298      current/tdc in 0x00240903
+     16  0x0040  0x00000000  0              
+     17  0x0044  0x425642a0  53.565063      
+     19  0x004c  0x43813608  258.42212      
+     20  0x0050  0x00000000  0              
+     21  0x0054  0x4292c718  73.388855      current/edc in 0x00240903
+     22  0x0058  0x00000000  0              
+     23  0x005c  0x3fae915c  1.363811       
+     46  0x00b8  0x4127316e  10.449568      
+     47  0x00bc  0x4136fb99  11.436425      
+     48  0x00c0  0x44c80000  1600           clock/fabric in 0x00240903
+     49  0x00c4  0x44c8007f  1600.0155      
+     50  0x00c8  0x44c80000  1600           
+     51  0x00cc  0x44c80000  1600           
+     52  0x00d0  0x00000000  0              
+     53  0x00d4  0x3f82dab9  1.0222999      
+    113  0x01c4  0x00000000  0              
+    114  0x01c8  0x00000000  0              
+    115  0x01cc  0x4217ae83  37.92042       temp/soc in 0x00240903
+    116  0x01d0  0x40c020ab  6.003988       
+    117  0x01d4  0x00000000  0              
+
+CPU TDC         18.617298
+CPU EDC         73.388855
+Fabric          1600
+Uncore          1600
+Memory          1600
+SoC             37.92042
+
+module DIMM 1           Some("DDR4"), configured Some(3200) MT/s, rated Some(3200) MT/s
+module DIMM 1           Some("DDR4"), configured Some(3200) MT/s, rated Some(3200) MT/s
+memory clock:   Some(1600.0) MHz in the table, 1600 MHz expected - the check passes
+(opening took 1.0 s; the seconds before it were not asked)
+   1 s idle   current/tdc 18.010 | current/edc 75.848 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 38.125
+   2 s idle   current/tdc 15.621 | current/edc 65.673 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 38.003
+   3 s idle   current/tdc 6.671 | current/edc 43.116 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 37.621
+   4 s idle   current/tdc 6.482 | current/edc 41.847 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 37.447
+   5 s idle   current/tdc 7.458 | current/edc 43.087 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 37.418
+   6 s idle   current/tdc 10.243 | current/edc 55.350 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 37.587
+   7 s idle   current/tdc 7.386 | current/edc 45.337 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 37.391
+   8 s idle   current/tdc 9.941 | current/edc 51.287 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 37.405
+   9 s idle   current/tdc 18.313 | current/edc 69.721 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 37.826
+  10 s idle   current/tdc 19.917 | current/edc 70.626 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 38.107
+  11 s idle   current/tdc 17.425 | current/edc 72.418 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 38.038
+  12 s idle   current/tdc 16.414 | current/edc 69.040 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 38.072
+  13 s idle   current/tdc 16.864 | current/edc 71.412 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 38.173
+  14 s idle   current/tdc 18.317 | current/edc 72.164 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 38.262
+  15 s idle   current/tdc 20.115 | current/edc 74.052 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 38.358
+  16 s idle   current/tdc 22.075 | current/edc 74.907 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 38.554
+  17 s idle   current/tdc 11.258 | current/edc 63.908 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 38.374
+  18 s idle   current/tdc 11.105 | current/edc 49.739 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 38.156
+  19 s idle   current/tdc 9.886 | current/edc 49.059 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 38.121
+  20 s idle   current/tdc 13.599 | current/edc 64.167 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 38.226
+  21 s idle   current/tdc 11.557 | current/edc 58.982 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 38.276
+  22 s idle   current/tdc 10.055 | current/edc 49.116 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 38.155
+  23 s idle   current/tdc 10.293 | current/edc 49.369 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 38.084
+  24 s idle   current/tdc 9.947 | current/edc 48.909 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 38.072
+  25 s idle   current/tdc 10.068 | current/edc 48.824 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 38.050
+  26 s idle   current/tdc 5.585 | current/edc 42.788 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 37.772
+  27 s idle   current/tdc 0.413 | current/edc 43.180 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 36.514
+  28 s idle   current/tdc 0.289 | current/edc 44.257 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 36.085
+  29 s idle   current/tdc 0.372 | current/edc 43.669 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 35.959
+  30 s idle   current/tdc 0.323 | current/edc 43.500 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 35.861
+  31 s idle   current/tdc 0.400 | current/edc 43.033 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 35.825
+  32 s idle   current/tdc 0.300 | current/edc 43.632 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 35.692
+  33 s idle   current/tdc 0.340 | current/edc 43.870 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 35.561
+  34 s idle   current/tdc 0.301 | current/edc 44.215 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 35.425
+  35 s idle   current/tdc 1.029 | current/edc 41.314 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 35.683
+  36 s idle   current/tdc 0.403 | current/edc 43.610 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 35.351
+  37 s idle   current/tdc 0.415 | current/edc 42.982 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 35.367
+  38 s idle   current/tdc 0.255 | current/edc 43.975 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 35.187
+  39 s idle   current/tdc 0.409 | current/edc 43.704 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 35.240
+  40 s idle   current/tdc 0.409 | current/edc 42.697 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 35.351
+  41 s idle   current/tdc 0.541 | current/edc 42.506 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 35.240
+  42 s idle   current/tdc 0.379 | current/edc 42.582 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 35.190
+  43 s idle   current/tdc 0.352 | current/edc 43.759 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 35.016
+  44 s idle   current/tdc 0.261 | current/edc 44.247 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 34.903
+  45 s idle   current/tdc 0.370 | current/edc 43.559 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 34.929
+  46 s idle   current/tdc 0.262 | current/edc 44.149 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 34.821
+  47 s idle   current/tdc 0.380 | current/edc 43.204 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 34.906
+  48 s idle   current/tdc 0.286 | current/edc 43.492 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 34.865
+  49 s idle   current/tdc 0.375 | current/edc 43.035 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 34.791
+  50 s idle   current/tdc 0.372 | current/edc 44.218 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 34.797
+  51 s idle   current/tdc 0.384 | current/edc 43.487 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 34.787
+  52 s idle   current/tdc 0.258 | current/edc 44.051 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 34.742
+  53 s idle   current/tdc 0.377 | current/edc 43.631 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 34.745
+  54 s idle   current/tdc 0.233 | current/edc 43.973 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 34.674
+  55 s idle   current/tdc 0.414 | current/edc 42.934 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 34.718
+  56 s idle   current/tdc 0.331 | current/edc 44.301 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 34.678
+  57 s idle   current/tdc 0.376 | current/edc 43.307 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 34.694
+  58 s idle   current/tdc 0.270 | current/edc 44.111 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 34.576
+  59 s idle   current/tdc 0.394 | current/edc 43.421 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 34.594
+  60 s idle   current/tdc 0.302 | current/edc 44.104 | clock/fabric 1600.000 | clock/uncore 1600.000 | clock/memory 1600.000 | temp/soc 34.517
+ticks: 60 read, 0 failed; nothing was set
+
+Detailed: battery - the batteries, once a second
+------------------------------------------------
+No battery interface - no battery.
+Never asked: the serial number, the unique ID, the manufacture date (ADR-0186).
+
+Detailed: graphics - the graphics, once a second
+------------------------------------------------
+NVAPI NVidia Complete Version 1.10: 1 cards
+ nvidia[0] NVIDIA GeForce GTX 1650
+No AMD display library on this machine (atiadlxx.dll absent).
+ kernel[0] VEN_10DE DEV_1F82, integrated false, dedicated true, engines 3d overlay video-decode copy copy-2 copy-3 security video-encode vr copy-4 copy-5 copy-6 copy-7 security-1
+   1 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 2), (1, 6), (2, 0), (3, 0)]) | usages % Ok([(0, 2), (1, 6), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9160, 11704, 9176, 11632, 9144, 11704, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+   1 s idle   kernel[0] load 0.6 engines 0.6 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387883008 | shared used 35520512
+   2 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 1), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 1), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9176, 11720, 9192, 11648, 9160, 11720, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+   2 s idle   kernel[0] load 0.1 engines 0.1 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387883008 | shared used 35520512
+   3 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9160, 11688, 9192, 11648, 9128, 11688, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+   3 s idle   kernel[0] load 0.0 engines 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387883008 | shared used 35520512
+   4 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9120, 11640, 9160, 11616, 9080, 11640, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+   4 s idle   kernel[0] load 0.0 engines 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387883008 | shared used 35520512
+   5 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9160, 11688, 9192, 11648, 9128, 11688, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+   5 s idle   kernel[0] load 0.0 engines 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387883008 | shared used 35520512
+   6 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9136, 11664, 9176, 11632, 9104, 11664, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+   6 s idle   kernel[0] load 0.0 engines 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387883008 | shared used 35520512
+   7 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9160, 11704, 9176, 11632, 9144, 11704, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+   7 s idle   kernel[0] load 0.0 engines 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387883008 | shared used 35520512
+   8 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9136, 11664, 9176, 11632, 9104, 11664, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+   8 s idle   kernel[0] load 0.0 engines 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387883008 | shared used 35520512
+   9 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9168, 11696, 9240, 11696, 9104, 11664, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+   9 s idle   kernel[0] load 0.0 engines 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387883008 | shared used 35278848
+  10 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9128, 11656, 9160, 11616, 9096, 11656, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  10 s idle   kernel[0] load 0.0 engines 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387883008 | shared used 35278848
+  11 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9152, 11672, 9192, 11648, 9112, 11672, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  11 s idle   kernel[0] load 0.0 engines 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387883008 | shared used 35278848
+  12 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9144, 11696, 9160, 11616, 9136, 11696, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  12 s idle   kernel[0] load 0.0 engines 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387883008 | shared used 35278848
+  13 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9088, 11656, 9088, 11544, 9096, 11656, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  13 s idle   kernel[0] load 0.0 engines 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387883008 | shared used 35278848
+  14 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9128, 11672, 9152, 11608, 9112, 11672, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  14 s idle   kernel[0] load 0.0 engines 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387883008 | shared used 35278848
+  15 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9160, 11728, 9152, 11608, 9168, 11728, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  15 s idle   kernel[0] load 0.0 engines 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387883008 | shared used 35278848
+  16 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9120, 11656, 9152, 11608, 9096, 11656, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  16 s idle   kernel[0] load 0.0 engines 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387883008 | shared used 35278848
+  17 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9136, 11664, 9176, 11632, 9104, 11664, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  17 s idle   kernel[0] load 0.0 engines 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387883008 | shared used 35278848
+  18 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9136, 11688, 9152, 11608, 9128, 11688, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  18 s idle   kernel[0] load 0.0 engines 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387883008 | shared used 35278848
+  19 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9144, 11664, 9192, 11648, 9104, 11664, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  19 s idle   kernel[0] load 0.0 engines 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387883008 | shared used 35278848
+  20 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9160, 11704, 9184, 11640, 9144, 11704, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  20 s idle   kernel[0] load 0.0 engines 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387883008 | shared used 35278848
+  21 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 2), (1, 6), (2, 0), (3, 0)]) | usages % Ok([(0, 2), (1, 6), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9136, 11664, 9176, 11632, 9104, 11664, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  21 s idle   kernel[0] load 1.3 engines 1.3 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387883008 | shared used 35278848
+  22 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9120, 11688, 9120, 11576, 9128, 11688, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  22 s idle   kernel[0] load 0.1 engines 0.1 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387883008 | shared used 35278848
+  23 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9120, 11640, 9160, 11616, 9080, 11640, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  23 s idle   kernel[0] load 0.0 engines 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387883008 | shared used 35278848
+  24 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9128, 11672, 9144, 11600, 9112, 11672, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  24 s idle   kernel[0] load 0.0 engines 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387883008 | shared used 35278848
+  25 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9112, 11664, 9128, 11584, 9104, 11664, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  25 s idle   kernel[0] load 0.0 engines 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387883008 | shared used 35278848
+  26 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9120, 11656, 9144, 11600, 9096, 11656, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  26 s idle   kernel[0] load 0.0 engines 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387883008 | shared used 35278848
+  27 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9144, 11696, 9152, 11608, 9136, 11696, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  27 s idle   kernel[0] load 0.0 engines 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387883008 | shared used 35278848
+  28 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9112, 11656, 9128, 11584, 9096, 11656, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  28 s idle   kernel[0] load 0.1 engines 0.1 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387883008 | shared used 35278848
+  29 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9144, 11696, 9160, 11616, 9136, 11696, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  29 s idle   kernel[0] load 0.0 engines 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387883008 | shared used 35278848
+  30 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9112, 11640, 9144, 11600, 9080, 11640, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  30 s idle   kernel[0] load 0.1 engines 0.1 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387883008 | shared used 35278848
+  31 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9128, 11672, 9152, 11608, 9112, 11672, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  31 s idle   kernel[0] load 0.0 engines 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387883008 | shared used 35278848
+  32 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9112, 11672, 9120, 11576, 9112, 11672, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  32 s idle   kernel[0] load 0.0 engines 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387883008 | shared used 35278848
+  33 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9136, 11688, 9152, 11608, 9128, 11688, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  33 s idle   kernel[0] load 0.0 engines 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387883008 | shared used 35278848
+  34 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9136, 11688, 9152, 11608, 9128, 11688, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  34 s idle   kernel[0] load 0.1 engines 0.1 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387883008 | shared used 35278848
+  35 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 1), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 1), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9152, 11752, 9112, 11568, 9192, 11752, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  35 s idle   kernel[0] load 0.1 engines 0.1 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.1 0.0 0.0 0.0 0.0 | dedicated used 387878912 | shared used 34062336
+  36 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9136, 11688, 9144, 11600, 9128, 11688, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  36 s idle   kernel[0] load 0.0 engines 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387878912 | shared used 34062336
+  37 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9160, 11704, 9176, 11632, 9144, 11704, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  37 s idle   kernel[0] load 0.1 engines 0.1 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387878912 | shared used 34062336
+  38 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9136, 11688, 9152, 11608, 9128, 11688, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  38 s idle   kernel[0] load 0.1 engines 0.1 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387878912 | shared used 34062336
+  39 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9128, 11664, 9152, 11608, 9104, 11664, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  39 s idle   kernel[0] load 0.0 engines 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387878912 | shared used 34062336
+  40 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9128, 11672, 9152, 11608, 9112, 11672, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  40 s idle   kernel[0] load 0.0 engines 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387878912 | shared used 34062336
+  41 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9136, 11688, 9144, 11600, 9128, 11688, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  41 s idle   kernel[0] load 0.0 engines 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387878912 | shared used 34062336
+  42 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9128, 11688, 9128, 11584, 9128, 11688, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  42 s idle   kernel[0] load 0.0 engines 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387878912 | shared used 34062336
+  43 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9128, 11688, 9128, 11584, 9128, 11688, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  43 s idle   kernel[0] load 0.0 engines 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387878912 | shared used 34062336
+  44 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9136, 11688, 9144, 11600, 9128, 11688, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  44 s idle   kernel[0] load 0.0 engines 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387878912 | shared used 34062336
+  45 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9136, 11672, 9160, 11616, 9112, 11672, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  45 s idle   kernel[0] load 0.0 engines 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387878912 | shared used 34062336
+  46 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9128, 11664, 9152, 11608, 9104, 11664, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  46 s idle   kernel[0] load 0.1 engines 0.1 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387878912 | shared used 34062336
+  47 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9160, 11696, 9192, 11648, 9136, 11696, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  47 s idle   kernel[0] load 0.0 engines 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387878912 | shared used 34062336
+  48 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9144, 11664, 9184, 11640, 9104, 11664, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  48 s idle   kernel[0] load 0.0 engines 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387878912 | shared used 34062336
+  49 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9128, 11672, 9152, 11608, 9112, 11672, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  49 s idle   kernel[0] load 0.0 engines 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387878912 | shared used 34062336
+  50 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9120, 11656, 9152, 11608, 9096, 11656, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  50 s idle   kernel[0] load 0.1 engines 0.1 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387878912 | shared used 34304000
+  51 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 1), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 1), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9160, 11704, 9184, 11640, 9144, 11704, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  51 s idle   kernel[0] load 0.1 engines 0.1 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387878912 | shared used 34304000
+  52 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9128, 11656, 9160, 11616, 9096, 11656, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  52 s idle   kernel[0] load 0.1 engines 0.1 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387878912 | shared used 34304000
+  53 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9104, 11664, 9112, 11568, 9104, 11664, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  53 s idle   kernel[0] load 0.0 engines 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387878912 | shared used 34304000
+  54 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9128, 11672, 9152, 11608, 9112, 11672, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  54 s idle   kernel[0] load 0.0 engines 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387878912 | shared used 34304000
+  55 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9136, 11656, 9176, 11632, 9096, 11656, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  55 s idle   kernel[0] load 0.0 engines 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387878912 | shared used 34304000
+  56 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9160, 11704, 9176, 11632, 9144, 11704, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  56 s idle   kernel[0] load 0.0 engines 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387878912 | shared used 34304000
+  57 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9152, 11728, 9144, 11600, 9168, 11728, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  57 s idle   kernel[0] load 0.1 engines 0.1 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387878912 | shared used 34304000
+  58 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9136, 11664, 9176, 11632, 9104, 11664, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  58 s idle   kernel[0] load 0.0 engines 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387878912 | shared used 34304000
+  59 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9128, 11640, 9184, 11640, 9080, 11640, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  59 s idle   kernel[0] load 0.1 engines 0.1 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387878912 | shared used 34304000
+  60 s idle   nvidia[0] temp °C [1:35] | clocks kHz Ok([(0, 300000), (4, 405000)]) | pstates % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | usages % Ok([(0, 0), (1, 5), (2, 0), (3, 0)]) | core uV Ok(656250) | sensors Ok([9160, 11672, 9208, 11664, 9112, 11672, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0])
+  60 s idle   kernel[0] load 0.1 engines 0.1 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used 387878912 | shared used 34304000
+
+Detailed: drives - the drives, at the start and at the end
+----------------------------------------------------------
+ PhysicalDrive0  Nvme  Samsung SSD 970 EVO Plus 250GB
+ PhysicalDrive1  Usb  USB SanDisk 3.2Gen1
+ PhysicalDrive0 at the start: 45 °C
+ PhysicalDrive1 at the start: - (the storage stack said nothing)
+ PhysicalDrive0 at the end: 45 °C
+ PhysicalDrive1 at the end: - (the storage stack said nothing)
+
+Detailed: smbios - the firmware's board and memory structures
+-------------------------------------------------------------
+# SMBIOS board and memory structures (types 2, 16 and 17), Gigabyte Technology Co., Ltd. B550I AORUS PRO AX
+#
+# Origin:    GetSystemFirmwareTable('RSMB', 0) without elevation, as RawSMBIOSData:
+#            an 8-byte header (calling method, major, minor, DMI revision,
+#            length of the table) and the structures. SMBIOS 3.2.
+# Recorded:  2026-10-21 (UTC)
+#
+# Only the Baseboard (type 2), the Physical Memory Array (type 16) and the
+# Memory Devices (type 17) are kept, followed by an end-of-table structure
+# (type 127); the rest of the table - the system's serial number and UUID
+# among it - is left out. Serial numbers are replaced by "00000000", asset
+# tags by "AssetTag" (README.md in this directory); the header's length is
+# that of what is kept. Otherwise the bytes are as read.
+#
+# Hex bytes, sixteen to a line, from the header on.
+00 03 02 00 c7 02 00 00 02 0f 02 00 01 02 03 04
+05 09 06 03 00 0a 00 47 69 67 61 62 79 74 65 20
+54 65 63 68 6e 6f 6c 6f 67 79 20 43 6f 2e 2c 20
+4c 74 64 2e 00 42 35 35 30 49 20 41 4f 52 55 53
+20 50 52 4f 20 41 58 00 78 2e 78 00 30 30 30 30
+30 30 30 30 00 41 73 73 65 74 54 61 67 00 44 65
+66 61 75 6c 74 20 73 74 72 69 6e 67 00 00 10 17
+09 00 03 03 03 00 00 00 08 08 00 04 00 00 00 00
+00 00 00 00 00 00 00 11 54 11 00 09 00 10 00 ff
+ff ff ff 00 00 02 00 01 02 02 04 00 00 00 03 04
+00 05 00 00 00 00 00 00 00 00 00 00 00 00 00 02
+04 00 06 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 44 49 4d 4d 20
+30 00 50 30 20 43 48 41 4e 4e 45 4c 20 41 00 55
+6e 6b 6e 6f 77 6e 00 30 30 30 30 30 30 30 30 00
+55 6e 6b 6e 6f 77 6e 00 55 6e 6b 6e 6f 77 6e 00
+00 11 54 13 00 09 00 12 00 40 00 40 00 00 20 09
+00 01 02 1a 80 40 80 0c 03 04 00 05 01 00 00 00
+00 80 0c b0 04 b0 04 b0 04 03 08 00 06 02 9e 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 02 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 44 49 4d 4d 20 31 00 50 30 20 43
+48 41 4e 4e 45 4c 20 41 00 55 6e 6b 6e 6f 77 6e
+00 30 30 30 30 30 30 30 30 00 43 4d 4b 31 36 47
+58 34 4d 32 42 33 32 30 30 43 31 36 20 20 00 55
+6e 6b 6e 6f 77 6e 00 00 11 54 16 00 09 00 15 00
+ff ff ff ff 00 00 02 00 01 02 02 04 00 00 00 03
+04 00 05 00 00 00 00 00 00 00 00 00 00 00 00 00
+02 04 00 06 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 44 49 4d 4d
+20 30 00 50 30 20 43 48 41 4e 4e 45 4c 20 42 00
+55 6e 6b 6e 6f 77 6e 00 30 30 30 30 30 30 30 30
+00 55 6e 6b 6e 6f 77 6e 00 55 6e 6b 6e 6f 77 6e
+00 00 11 54 18 00 09 00 17 00 40 00 40 00 00 20
+09 00 01 02 1a 80 40 80 0c 03 04 00 05 01 00 00
+00 00 80 0c b0 04 b0 04 b0 04 03 08 00 06 02 9e
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 02 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 44 49 4d 4d 20 31 00 50 30 20
+43 48 41 4e 4e 45 4c 20 42 00 55 6e 6b 6e 6f 77
+6e 00 30 30 30 30 30 30 30 30 00 43 4d 4b 31 36
+47 58 34 4d 32 42 33 32 30 30 43 31 36 20 20 00
+55 6e 6b 6e 6f 77 6e 00 00 7f 04 ff ff 00 00
+
+-- end of detailed report --

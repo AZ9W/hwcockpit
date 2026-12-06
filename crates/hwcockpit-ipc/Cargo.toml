@@ -1,0 +1,41 @@
+[package]
+name = "hwcockpit-ipc"
+version = "0.1.0"
+description = "Protocol between service, UI and CLI"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+
+[dependencies]
+# `config.get` and `config.put` carry the stored model itself, so the protocol
+# names its types rather than passing an untyped document (components.md,
+# section 1: ipc -> config).
+hwcockpit-config = { path = "../hwcockpit-config" }
+# Optional: only the test that writes `openrpc.json` needs the derive
+# (ADR-0232, `src/schema.rs`), and no build of the service, the window or
+# the command line has any use for it.
+schemars = { workspace = true, optional = true }
+serde = { workspace = true }
+serde_json = { workspace = true }
+thiserror = { workspace = true }
+
+[features]
+# For the service, the command line and the window, which build the
+# protocol's types by their fields. Without it every public type is
+# `#[non_exhaustive]`, which is what a program of anybody else's sees: a
+# field or a variant added later does not break it (ADR-0204). Not part of
+# the interface - a plugin that switches it on gives that up.
+internal = []
+# The protocol's OpenRPC document with the JSON schemas of every message,
+# derived from these types and the table of methods (ADR-0232), written to
+# `openrpc.json` by a test that `scripts/test.ps1` runs with this feature.
+schema = ["dep:schemars", "hwcockpit-config/schema"]
+
+[dev-dependencies]
+# The same inputs as the fuzz targets in `fuzz/`, but on the pinned toolchain
+# (`docs/06-quality/fuzzing.md`).
+proptest = { workspace = true }
+
+[lints]
+workspace = true

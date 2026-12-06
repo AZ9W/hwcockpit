@@ -1,0 +1,806 @@
+<!doctype html>
+<html lang="de" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>HardwareCockpit – Token overview</title>
+<style>
+/* ── Tokens – copy from tokens.css (as of 2026-09-20) ─────────────────
+   This page shows exactly this block. The values are not typed out,
+   but read at runtime from the custom properties – so what stands here
+   is always what the page actually uses. */
+:root, :root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg:           #0B0E13;
+  --surface-1:    #0F1319;
+  --surface-2:    #151A21;
+  --surface-3:    #1B212A;
+  --line:         #232B36;
+  --line-strong:  #2E3846;
+  --text-1: #E6EDF3;
+  --text-2: #97A4B4;
+  --text-3: #7B8A9E;
+  --accent:      #22C9E0;
+  --accent-dim:  #103A44;
+  --accent-text: #CFF7FD;
+  --ok:   #3ECF8E;  --ok-bg:   #10281F;
+  --warn: #E8A33D;  --warn-bg: #2A2013;
+  --crit: #F2555A;  --crit-bg: #2A1417;
+  --idle: #6B7A8C;
+  --s-cpu:  #3987e5;
+  --s-gpu:  #d95926;
+  --s-cool: #199e70;
+  --s-disk: #c98500;
+  --s-ram:  #d55181;
+  --grid:        #1B222C;
+  --grid-strong: #28323E;
+  --hatch:       #253040;
+  --shadow: 0 1px 2px rgba(0,0,0,.5), 0 18px 40px -22px rgba(0,0,0,.9);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg:          #F4F6F8;
+  --surface-1:   #FFFFFF;
+  --surface-2:   #FFFFFF;
+  --surface-3:   #EEF1F5;
+  --line:        #DDE3EA;
+  --line-strong: #C6D0DA;
+  --text-1: #12181F;
+  --text-2: #4A5764;
+  --text-3: #65717E;
+  --accent:      #0A7688;
+  --accent-dim:  #D7F2F7;
+  --accent-text: #05505E;
+  --ok:   #157A4E;  --ok-bg:   #E4F5EC;
+  --warn: #8A5B00;  --warn-bg: #FBF0DC;
+  --crit: #B3242C;  --crit-bg: #FBE7E8;
+  --idle: #7E8C9B;
+  --s-cpu:  #2a78d6;
+  --s-gpu:  #eb6834;
+  --s-cool: #1baf7a;
+  --s-disk: #eda100;
+  --s-ram:  #e87ba4;
+  --grid:        #E7ECF1;
+  --grid-strong: #D3DBE4;
+  --hatch:       #DCE3EB;
+  --shadow: 0 1px 2px rgba(16,24,32,.08), 0 14px 32px -20px rgba(16,24,32,.35);
+}
+:root {
+  --font-ui:   "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+  --fs-micro: 10px;
+  --fs-small: 11.5px;
+  --fs-body:  13px;
+  --fs-lead:  15px;
+  --fs-title: 22px;
+  --fs-value: 30px;
+  --fs-hero:  40px;
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px;
+  --r-sm: 4px; --r-md: 6px; --r-lg: 10px; --r-xl: 12px; --r-pill: 999px;
+  --dur-fast: 120ms;
+  --dur:      240ms;
+  --dur-slow: 400ms;
+  --ease: cubic-bezier(.2,.7,.3,1);
+  --z-nav: 10; --z-sticky: 20; --z-popover: 30; --z-modal: 40; --z-toast: 50;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 1ms; --dur: 1ms; --dur-slow: 1ms; }
+}
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.unit { color: var(--text-3); font-size: .78em; margin-inline-start: 2px; font-family: var(--font-ui); }
+
+/* ── Basics (from dashboard-a-control-room.html and curve-editor.html) ── */
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--text-1);
+  font-family: var(--font-ui); font-size: var(--fs-body); line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+/* Trap: [hidden] loses against display:flex/grid – hence !important. */
+[hidden] { display: none !important; }
+.lbl, .k { font-size: var(--fs-micro); letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--r-sm); }
+button { font: inherit; }
+h1, h2, h3 { font-weight: 600; }
+code { font-family: var(--font-mono); font-size: .95em; }
+
+.titlebar {
+  height: 40px; display: flex; align-items: center; gap: var(--sp-3);
+  padding-inline-start: var(--sp-4); background: var(--surface-1);
+  border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: var(--sp-2); font-weight: 600; }
+.titlebar .sep { width: 1px; height: 16px; background: var(--line-strong); }
+.tb-state { display: flex; align-items: center; gap: var(--sp-4); color: var(--text-2); font-size: 12px; }
+.caption { margin-inline-start: auto; display: flex; height: 100%; }
+.caption button { width: 46px; border: 0; background: transparent; color: var(--text-2); cursor: pointer; display: grid; place-items: center; }
+.caption button:hover { background: var(--surface-3); color: var(--text-1); }
+.caption button.close:hover { background: #C42B1C; color: #fff; }
+.chip { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.dot.ok { background: var(--ok); box-shadow: 0 0 0 3px color-mix(in oklab, var(--ok) 18%, transparent); }
+.dot.warn { background: var(--warn); }
+.dot.crit { background: var(--crit); }
+.dot.idle { background: var(--idle); }
+
+.shell { display: grid; grid-template-columns: 216px minmax(0,1fr); height: calc(100% - 40px); }
+@media (max-width: 1180px) { .shell { grid-template-columns: 172px minmax(0,1fr); } }
+nav {
+  background: var(--surface-1); border-inline-end: 1px solid var(--line);
+  padding: var(--sp-3) var(--sp-2); display: flex; flex-direction: column; gap: 2px; overflow: auto;
+}
+.nav-section { padding: var(--sp-4) var(--sp-3) var(--sp-1); }
+.nav-item {
+  display: flex; align-items: center; gap: 10px; padding: 7px var(--sp-3);
+  border-radius: var(--r-md); color: var(--text-2); cursor: pointer; border: 0; background: none;
+  font: inherit; width: 100%; text-align: start; position: relative;
+}
+.nav-item:hover { background: var(--surface-2); color: var(--text-1); }
+.nav-item[aria-current="page"] { background: var(--accent-dim); color: var(--text-1); }
+.nav-item[aria-current="page"]::before {
+  content: ""; position: absolute; inset-inline-start: 0; top: 8px; bottom: 8px;
+  width: 2px; background: var(--accent); border-radius: 2px;
+}
+main { overflow: auto; padding: var(--sp-4) var(--sp-5) 96px; }
+
+.workbar { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; margin-bottom: var(--sp-4); }
+h1 { font-size: var(--fs-title); margin: 0; }
+.spacer { margin-inline-start: auto; }
+.seg { display: inline-flex; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-md); padding: 2px; }
+.seg button {
+  border: 0; background: none; color: var(--text-2); font: inherit; font-size: 12px;
+  padding: 4px 11px; border-radius: var(--r-sm); cursor: pointer; white-space: nowrap;
+}
+.seg button[aria-pressed="true"] { background: var(--surface-3); color: var(--text-1); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.btn {
+  border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--text-1);
+  font: inherit; font-size: 12px; padding: 5px 11px; border-radius: var(--r-md); cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px;
+}
+.btn:hover { background: var(--surface-3); }
+.tag {
+  font-size: var(--fs-micro); padding: 1px 6px; border-radius: var(--r-pill);
+  border: 1px solid var(--line-strong); color: var(--text-2); white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.banner { display: flex; gap: 10px; align-items: flex-start; padding: 9px var(--sp-3); border-radius: 7px; border: 1px solid var(--line-strong); background: var(--surface-2); font-size: 12.5px; }
+.banner .ico { flex: none; margin-top: 1px; }
+.banner b { font-weight: 600; }
+.legend { display: flex; gap: var(--sp-3); flex-wrap: wrap; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-small); color: var(--text-2); }
+.legend i { width: 12px; height: 2px; border-radius: 1px; display: block; flex: none; }
+svg text { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+th { text-align: start; font-weight: 500; font-size: var(--fs-micro); letter-spacing: .07em; text-transform: uppercase; color: var(--text-3); padding: 0 var(--sp-3) 6px 0; }
+td { padding: 5px var(--sp-3) 5px 0; border-top: 1px solid var(--line); }
+tbody tr:first-child td { border-top: 0; }
+td.r, th.r { text-align: end; padding-inline-end: 0; }
+
+/* ── Sheet structure ──────────────────────────────────────────────── */
+.sheet { margin-bottom: var(--sp-6); scroll-margin-top: var(--sp-3); }
+.sheet > h2 { font-size: var(--fs-lead); margin: 0 0 var(--sp-1); }
+.sheet > .lead { margin: 0 0 var(--sp-3); color: var(--text-2); max-width: 96ch; }
+.sub-h { font-size: var(--fs-small); letter-spacing: .07em; text-transform: uppercase; color: var(--text-3); font-weight: 600; margin: var(--sp-4) 0 var(--sp-2); }
+.hint { font-size: var(--fs-small); color: var(--text-3); line-height: 1.4; }
+.box { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-lg); padding: var(--sp-3); }
+.row { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; }
+
+/* Colour tiles */
+.toks { display: grid; grid-template-columns: repeat(auto-fill, minmax(330px, 1fr)); gap: var(--sp-3); }
+.tok { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-lg); overflow: hidden; }
+.tok-head { padding: var(--sp-3); border-bottom: 1px solid var(--line); }
+.tok-head code { font-size: 12.5px; color: var(--text-1); font-weight: 600; }
+.tok-head .zweck { display: block; font-size: var(--fs-small); color: var(--text-3); margin-top: 3px; line-height: 1.4; }
+.tok-themes { display: grid; grid-template-columns: 1fr 1fr; }
+.tok-theme { padding: var(--sp-3); min-width: 0; }
+.tok-theme + .tok-theme { border-inline-start: 1px solid var(--line); }
+.prev { height: 46px; border-radius: var(--r-sm); border: 1px solid; display: grid; place-items: center; margin: 5px 0 7px; overflow: hidden; }
+.hex { font-family: var(--font-mono); font-size: 12px; color: var(--text-1); }
+.cr { display: flex; align-items: flex-start; gap: 6px; font-size: var(--fs-small); margin-top: 6px; color: var(--text-2); }
+.cr .dot { margin-top: 4px; }
+.cr b { font-family: var(--font-mono); font-variant-numeric: tabular-nums; font-weight: 500; color: var(--text-1); }
+.cr .why { display: block; color: var(--text-3); font-size: var(--fs-micro); line-height: 1.45; }
+.note-fail { border-top: 1px dashed var(--line-strong); margin-top: var(--sp-2); padding-top: var(--sp-2); font-size: var(--fs-micro); color: var(--text-3); line-height: 1.45; }
+
+/* Type */
+.type-row { display: grid; grid-template-columns: 116px 84px minmax(0,1fr); gap: var(--sp-3); align-items: baseline; padding: var(--sp-3) 0; border-top: 1px solid var(--line); }
+.type-row:first-child { border-top: 0; }
+.type-row code { color: var(--text-2); }
+.type-row .px { font-family: var(--font-mono); font-variant-numeric: tabular-nums; color: var(--text-3); font-size: 12px; }
+.type-row .ex { color: var(--text-1); min-width: 0; overflow-wrap: anywhere; }
+
+/* Grid */
+.sp-row { display: grid; grid-template-columns: 72px 64px minmax(0,1fr); gap: var(--sp-3); align-items: center; padding: 6px 0; }
+.sp-bar { height: 14px; background: var(--accent-dim); border-inline-start: 2px solid var(--accent); border-radius: 0 var(--r-sm) var(--r-sm) 0; }
+.rad { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+.rad i { width: 72px; height: 56px; background: var(--surface-3); border: 1px solid var(--line-strong); display: block; }
+.shadow-demo { background: var(--bg); border: 1px solid var(--line); border-radius: var(--r-lg); padding: var(--sp-5); display: flex; gap: var(--sp-5); flex-wrap: wrap; }
+.shadow-demo .card-x { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-lg); padding: var(--sp-3) var(--sp-4); min-width: 160px; }
+.shadow-demo .card-x.on { box-shadow: var(--shadow); }
+
+/* Motion */
+.track { position: relative; height: 26px; background: var(--surface-1); border: 1px solid var(--line); border-radius: var(--r-pill); overflow: hidden; }
+.track > i {
+  position: absolute; inset-block: 4px; inset-inline-start: 4px; inline-size: 16px;
+  border-radius: 50%; background: var(--accent); display: block;
+  transition-property: inset-inline-start; transition-timing-function: var(--ease);
+}
+.track.f > i { transition-duration: var(--dur-fast); }
+.track.n > i { transition-duration: var(--dur); }
+.track.s > i { transition-duration: var(--dur-slow); }
+.track.go > i { inset-inline-start: calc(100% - 20px); }
+.mo-row { display: grid; grid-template-columns: 116px 72px minmax(0,1fr); gap: var(--sp-3); align-items: center; padding: 7px 0; }
+
+/* Layers */
+.layers { position: relative; height: 170px; }
+.layers > div {
+  position: absolute; width: 190px; padding: 7px var(--sp-3); border-radius: var(--r-md);
+  border: 1px solid var(--line-strong); background: var(--surface-2); box-shadow: var(--shadow);
+  font-size: 12px; display: flex; align-items: center; gap: var(--sp-2);
+}
+.layers .n { margin-inline-start: auto; font-family: var(--font-mono); color: var(--text-3); }
+</style>
+</head>
+<body>
+
+<div class="titlebar">
+  <div class="brand">
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+      <circle cx="8" cy="8" r="6.5" fill="none" stroke="var(--accent)" stroke-width="1.3"/>
+      <path d="M8 1.5v4M8 10.5v4M1.5 8h4M10.5 8h4" stroke="var(--accent)" stroke-width="1.3" opacity=".55"/>
+      <circle cx="8" cy="8" r="2" fill="var(--accent)"/>
+    </svg>
+    HardwareCockpit
+  </div>
+  <div class="sep"></div>
+  <div class="tb-state">
+    <span class="chip"><span class="dot ok"></span>Dienst verbunden</span>
+    <span class="chip"><span class="dot ok"></span>Failsafe aktiv</span>
+  </div>
+  <div class="caption">
+    <button aria-label="Minimieren"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 5h10" stroke="currentColor"/></svg></button>
+    <button aria-label="Maximieren"><svg width="10" height="10" viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9" fill="none" stroke="currentColor"/></svg></button>
+    <button class="close" aria-label="Schließen"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 0l10 10M10 0L0 10" stroke="currentColor"/></svg></button>
+  </div>
+</div>
+
+<div class="shell">
+  <nav aria-label="Sections of the token overview">
+    <div class="nav-section lbl">Colour</div>
+    <button class="nav-item" data-goto="flaechen" aria-current="page">Surfaces and lines</button>
+    <button class="nav-item" data-goto="schrift">Text</button>
+    <button class="nav-item" data-goto="akzent">Accent</button>
+    <button class="nav-item" data-goto="statusfarben">Status</button>
+    <button class="nav-item" data-goto="diagrammfarben">Charts</button>
+    <button class="nav-item" data-goto="serien">Data series</button>
+    <div class="nav-section lbl">Form</div>
+    <button class="nav-item" data-goto="typo">Typography</button>
+    <button class="nav-item" data-goto="ziffern">Figures</button>
+    <button class="nav-item" data-goto="raster">Spacing</button>
+    <button class="nav-item" data-goto="radien">Radii</button>
+    <button class="nav-item" data-goto="schatten">Shadow</button>
+    <button class="nav-item" data-goto="bewegung">Motion</button>
+    <button class="nav-item" data-goto="ebenen">Layers</button>
+  </nav>
+
+  <main id="main">
+    <div class="workbar">
+      <h1>Token overview</h1>
+      <span class="tag">Status: Draft</span>
+      <span class="tag">Updated: 2026-09-20</span>
+      <span class="tag">Source: tokens.css</span>
+      <div class="spacer"></div>
+      <span class="lbl">Page theme</span>
+      <div class="seg" role="group" aria-label="Appearance of the page">
+        <button id="tDark" aria-pressed="true">Dark</button><button id="tLight" aria-pressed="false">Light</button>
+      </div>
+    </div>
+
+    <div class="banner" id="summary" style="margin-bottom:var(--sp-5)">
+      <svg class="ico" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="var(--accent)" stroke-width="1.3"/><path d="M8 7.2v4M8 4.6h.01" stroke="var(--accent)" stroke-width="1.4" stroke-linecap="round"/></svg>
+      <span id="summaryText">Calculating contrasts …</span>
+    </div>
+
+    <p class="hint" style="max-width:96ch; margin:0 0 var(--sp-5)">
+      Every tile shows both themes side by side – dark on the left, light on the right – so that a token is not judged only in the theme that happens to be set. The page reads and calculates the hex values and all contrast ratios at runtime from the custom properties; none of it is typed out. The switch at the top right also changes the page itself, so that each theme can be seen once in its real surroundings. Contrast according to WCAG 2.1: relative luminance, ratio <code>(L1 + 0.05) / (L2 + 0.05)</code>.
+    </p>
+
+    <section class="sheet" id="flaechen">
+      <h2>Surfaces and lines</h2>
+      <p class="lead">The depth layering is deliberately flat: four levels, no blur, no gradient. Surfaces carry no information, they only order – which is why no contrast threshold applies to them. What is checked instead is whether neighbouring levels can be told apart at all.</p>
+      <div class="toks" data-group="flaechen"></div>
+    </section>
+
+    <section class="sheet" id="schrift">
+      <h2>Text</h2>
+      <p class="lead">Three levels, each with a clear task. Checked against both surfaces on which they occur: <code>--surface-1</code> (navigation, title bar, toolbar) and <code>--surface-2</code> (card). The target is AA for body text, that is 4.5 : 1.</p>
+      <div class="toks" data-group="schrift"></div>
+    </section>
+
+    <section class="sheet" id="akzent">
+      <h2>Accent</h2>
+      <p class="lead">The accent colour belongs exclusively to operation: focus ring, active chip, slider, active navigation entry. It never becomes a data series and never a status sign. Because it marks controls, the target is 3 : 1 according to WCAG 1.4.11.</p>
+      <div class="toks" data-group="akzent"></div>
+    </section>
+
+    <section class="sheet" id="statusfarben">
+      <h2>Status</h2>
+      <p class="lead">Reserved colours, never usable as a series colour. They appear as a dot (graphical object, target 3 : 1) and as text on the matching muted surface (target 4.5 : 1). Because status is never conveyed by colour alone, there is always a text next to every dot – the contrast is the second safeguard, not the only one.</p>
+      <div class="toks" data-group="status"></div>
+    </section>
+
+    <section class="sheet" id="diagrammfarben">
+      <h2>Chart surfaces</h2>
+      <p class="lead">Grid and hatching are orientation, not a statement. They may be quiet: no threshold, but visible enough to read values off.</p>
+      <div class="toks" data-group="diagramm"></div>
+    </section>
+
+    <section class="sheet" id="serien">
+      <h2>Data series</h2>
+      <p class="lead">
+        <b>At most three series at a time in one chart.</b> More rows are combined into groups ("Gehäuse Ø 4" – "Case Ø 4") or get a field of their own. The <b>assignment follows the entity, not the order</b>: the CPU is always blue, the GPU always orange – even when the GPU stands alone in the chart. That way a colour means the same thing across all screens. The ramp is validated against the dark surface; in the light theme several colours stay measurably below 3 : 1 against white. That is recorded in <code>tokens.css</code> as a known exception and tied to a condition – direct labelling and a table view. The measurement is on every tile.
+      </p>
+      <div class="toks" data-group="serien"></div>
+      <div class="sub-h">Three series in use</div>
+      <div class="box">
+        <div class="row" style="margin-bottom:var(--sp-2)">
+          <span class="lbl">Temperaturen · letzte 5 Minuten</span>
+          <div class="legend spacer">
+            <span><i style="background:var(--s-cpu)"></i>CPU</span>
+            <span><i style="background:var(--s-gpu)"></i>GPU</span>
+            <span><i style="background:var(--s-cool)"></i>VRM</span>
+          </div>
+        </div>
+        <figure><svg id="chartTemp" viewBox="0 0 720 180" preserveAspectRatio="none" style="width:100%;height:180px;display:block" role="img" aria-label="Temperaturverlauf von CPU, GPU und VRM über fünf Minuten"></svg></figure>
+        <p class="hint" style="margin:var(--sp-2) 0 0">The fourth and fifth series colours (<code>--s-disk</code>, <code>--s-ram</code>) exist for drives and memory, which stand in cards of their own – not to extend a chart to five lines.</p>
+      </div>
+    </section>
+
+    <section class="sheet" id="typo">
+      <h2>Typographic scale</h2>
+      <p class="lead">Two typefaces: <code>--font-ui</code> for everything that is read, <code>--font-mono</code> for everything that is measured. The scale is kept short – seven levels, each with one task. The page reads pixel values from the tokens.</p>
+      <div class="box" id="typeScale"></div>
+    </section>
+
+    <section class="sheet" id="ziffern">
+      <h2>Figures: tabular against proportional figures</h2>
+      <p class="lead">Readings update every second. With proportional figures the width of the number changes as they do, the column fidgets and the eye loses its place. That is why all readings carry <code>.num</code> – monospace plus <code>font-variant-numeric: tabular-nums</code>.</p>
+      <div class="box">
+        <table>
+          <thead><tr><th>Reading</th><th class="r">.num · monospace, tabular figures</th><th class="r">UI font, proportional figures</th></tr></thead>
+          <tbody id="figRows"></tbody>
+        </table>
+        <p class="hint" style="margin:var(--sp-3) 0 0">The top two rows update at 1 Hz as in operation. On the right the number wanders, on the left it stands still. <code>tabular-nums</code> is also set on the monospace font, because otherwise it would depend on the choice of font alone: if the application falls back to a substitute font, the declaration still keeps the column calm. <span id="figNote"></span></p>
+      </div>
+    </section>
+
+    <section class="sheet" id="raster">
+      <h2>Spacing</h2>
+      <p class="lead">A 4/8 grid, six levels. Anything in between is a mistake. The bars show the real width of the token.</p>
+      <div class="box" id="spaceScale"></div>
+      <div class="sub-h">In use</div>
+      <div class="box" style="display:flex; gap:var(--sp-5); flex-wrap:wrap; align-items:flex-start">
+        <div style="background:var(--surface-1); border:1px solid var(--line); border-radius:var(--r-lg); padding:var(--sp-3); display:flex; flex-direction:column; gap:var(--sp-3); min-width:200px">
+          <div style="background:var(--accent-dim); border-radius:var(--r-sm); height:22px"></div>
+          <div style="background:var(--accent-dim); border-radius:var(--r-sm); height:22px"></div>
+          <div style="background:var(--accent-dim); border-radius:var(--r-sm); height:22px"></div>
+        </div>
+        <div class="hint" style="max-width:46ch">Inside the card: <code>--sp-3</code> padding, <code>--sp-3</code> spacing between the blocks. Between cards in the grid also <code>--sp-3</code>, towards the work area <code>--sp-4</code> at the top and <code>--sp-5</code> at the sides. <code>--sp-1</code> and <code>--sp-2</code> only separate within a line: dot and text, value and unit, icon and label. <code>--sp-6</code> separates sections.</div>
+      </div>
+    </section>
+
+    <section class="sheet" id="radien">
+      <h2>Radii</h2>
+      <p class="lead">The larger the surface, the larger the radius. A measuring-instrument feel means: tight rather than round.</p>
+      <div class="box row" style="gap:var(--sp-5)" id="radScale"></div>
+    </section>
+
+    <section class="sheet" id="schatten">
+      <h2>Shadow</h2>
+      <p class="lead">Exactly one shadow token, and it only applies to things that really float above the surface: dialog, toast, popover. Cards get no shadow but a line – otherwise the dense view frays.</p>
+      <div class="shadow-demo">
+        <div class="card-x on"><b style="font-size:12px">With --shadow</b><div class="hint" style="margin-top:4px">Dialog, toast, popover</div></div>
+        <div class="card-x"><b style="font-size:12px">Without shadow</b><div class="hint" style="margin-top:4px">Card, panel, bar</div></div>
+        <div class="hint" style="max-width:40ch; align-self:center">The value differs per theme: dark has two hard, very dark layers, light one soft, cool one. The surface behind the two boxes is <code>--bg</code>.</div>
+      </div>
+      <div class="box" style="margin-top:var(--sp-2)"><code class="hint" id="shadowVal"></code></div>
+    </section>
+
+    <section class="sheet" id="bewegung">
+      <h2>Motion</h2>
+      <p class="lead">Values glide, nothing blinks. Three durations, one curve. With <code>prefers-reduced-motion: reduce</code> all three durations drop to 1 ms – the application then becomes static, not broken.</p>
+      <div class="box">
+        <div class="row" style="margin-bottom:var(--sp-2)"><button class="btn" id="playMo">Play</button><span class="hint" id="moState"></span></div>
+        <div id="moScale"></div>
+      </div>
+      <div class="sub-h">Easing <code>--ease</code></div>
+      <div class="box row" style="gap:var(--sp-5); align-items:flex-start">
+        <svg width="132" height="132" viewBox="0 0 120 120" role="img" aria-label="Shape of the easing curve cubic-bezier 0.2, 0.7, 0.3, 1">
+          <rect x="10" y="10" width="100" height="100" fill="var(--surface-1)" stroke="var(--line)"/>
+          <line x1="10" y1="110" x2="110" y2="110" stroke="var(--line-strong)"/>
+          <line x1="10" y1="10" x2="10" y2="110" stroke="var(--line-strong)"/>
+          <path d="M10 110 C 30 40, 40 10, 110 10" fill="none" stroke="var(--accent)" stroke-width="2"/>
+          <circle cx="10" cy="110" r="2.5" fill="var(--accent)"/><circle cx="110" cy="10" r="2.5" fill="var(--accent)"/>
+          <text x="10" y="119" font-size="9" fill="var(--text-3)">Start</text>
+          <text x="110" y="119" font-size="9" fill="var(--text-3)" text-anchor="end">End</text>
+        </svg>
+        <div class="hint" style="max-width:52ch"><code>cubic-bezier(.2, .7, .3, 1)</code> – fast start, long soft run-out. This makes a change of value feel answered at once, without the end jerking. For recurring updates (readings, bars, chart lines) only <code>--dur</code> is used; <code>--dur-fast</code> belongs to the controls, <code>--dur-slow</code> to the things that expand and collapse.</div>
+      </div>
+    </section>
+
+    <section class="sheet" id="ebenen">
+      <h2>Layers</h2>
+      <p class="lead">Five fixed levels. Every new layer needs a token, not an invented z-index.</p>
+      <div class="box">
+        <div class="layers">
+          <div style="top:0;   inset-inline-start:0">Navigation<span class="n">10</span></div>
+          <div style="top:28px; inset-inline-start:34px">Sticky header<span class="n">20</span></div>
+          <div style="top:56px; inset-inline-start:68px">Popover, menu<span class="n">30</span></div>
+          <div style="top:84px; inset-inline-start:102px">Dialog<span class="n">40</span></div>
+          <div style="top:112px; inset-inline-start:136px">Toast<span class="n">50</span></div>
+        </div>
+        <p class="hint" style="margin:0">The toast lies above the dialog, because an error message from the service must be visible even while a confirmation is open.</p>
+      </div>
+    </section>
+  </main>
+</div>
+
+<script>
+/* ══ Contrast according to WCAG 2.1 ═════════════════════════════════
+   Relative luminance and ratio (L1 + 0.05) / (L2 + 0.05). */
+const toRGB = v => {
+  v = String(v).trim();
+  let m = v.match(/^#([0-9a-f]{3}|[0-9a-f]{6})$/i);
+  if (m) {
+    let h = m[1];
+    if (h.length === 3) h = h[0] + h[0] + h[1] + h[1] + h[2] + h[2];
+    return [parseInt(h.slice(0, 2), 16), parseInt(h.slice(2, 4), 16), parseInt(h.slice(4, 6), 16)];
+  }
+  m = v.match(/rgba?\(([^)]+)\)/i);
+  if (m) return m[1].split(/[,\s/]+/).slice(0, 3).map(Number);
+  return null;
+};
+const lum = rgb => {
+  const f = c => { c /= 255; return c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4); };
+  return 0.2126 * f(rgb[0]) + 0.7152 * f(rgb[1]) + 0.0722 * f(rgb[2]);
+};
+const ratio = (a, b) => {
+  const la = lum(toRGB(a)), lb = lum(toRGB(b));
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+};
+const de = (n, d = 2) => n.toLocaleString("de-DE", { minimumFractionDigits: d, maximumFractionDigits: d });
+
+/* ══ Read token values of both themes ═══════════════════════════════
+   The theme is switched briefly, the computed values are read
+   and the theme is reset again – all synchronously, so without
+   a frame being drawn in between. */
+const NAMES = [
+  "--bg", "--surface-1", "--surface-2", "--surface-3", "--line", "--line-strong",
+  "--text-1", "--text-2", "--text-3",
+  "--accent", "--accent-dim", "--accent-text",
+  "--ok", "--ok-bg", "--warn", "--warn-bg", "--crit", "--crit-bg", "--idle",
+  "--s-cpu", "--s-gpu", "--s-cool", "--s-disk", "--s-ram",
+  "--grid", "--grid-strong", "--hatch", "--shadow"
+];
+function readTheme(theme) {
+  const root = document.documentElement, prev = root.dataset.theme;
+  root.dataset.theme = theme;
+  const cs = getComputedStyle(root);
+  const out = {};
+  for (const n of NAMES) out[n] = cs.getPropertyValue(n).trim();
+  root.dataset.theme = prev;
+  return out;
+}
+const VALS = { dark: readTheme("dark"), light: readTheme("light") };
+
+/* ══ Catalogue ══════════════════════════════════════════════════════
+   ziel: 4.5 = AA body text, 3 = AA control/graphic (1.4.11),
+   null = no threshold (surface, grid, hatching). */
+const T = (ref, ziel, warum) => ({ ref, ziel, warum });
+/* Known, documented exception – wording and condition are in the
+   comment of the light block in tokens.css. Here is the measurement for it. */
+const SERIE_HINWEIS = "The ramp is validated against the dark surface. In the light theme, orange, aqua, yellow and magenta stay below 3 : 1 against white – the measured value is on the right. According to tokens.css this is known and acceptable as long as the series are also labelled directly and a table view exists; both are the case everywhere. Without labels, the colour must not carry the series alone in the light theme.";
+const TOKENS = [
+  { g: "flaechen", n: "--bg", zweck: "Window background behind the work area and bars", typ: "flaeche",
+    refs: [T("--surface-1", null, "Separation from the work area")] },
+  { g: "flaechen", n: "--surface-1", zweck: "Work area, navigation, title bar", typ: "flaeche",
+    refs: [T("--bg", null, "Separation from the window"), T("--surface-2", null, "Separation from the card")] },
+  { g: "flaechen", n: "--surface-2", zweck: "Card, panel – the ground on which almost all values stand", typ: "flaeche",
+    refs: [T("--surface-1", null, "Separation from the work area")] },
+  { g: "flaechen", n: "--surface-3", zweck: "raised: pointer over it, active segment, bar track", typ: "flaeche",
+    refs: [T("--surface-2", null, "Feedback on hover")] },
+  { g: "flaechen", n: "--line", zweck: "Dividers, card borders, chart grid", typ: "linie",
+    refs: [T("--surface-2", null, "Ordering line, carries no information")] },
+  { g: "flaechen", n: "--line-strong", zweck: "Borders of controls, axes", typ: "linie",
+    refs: [T("--surface-2", 3, "Edge of a control (1.4.11)")],
+    hinweis: "The border alone does not carry recognisability: controls can also be recognised by their surface, their label and – as soon as they are reached by keyboard – by the focus ring in --accent. This level therefore stays deliberately quiet." },
+  { g: "schrift", n: "--text-1", zweck: "Readings, headings, names", typ: "text",
+    refs: [T("--surface-2", 4.5, "Body text on the card"), T("--surface-1", 4.5, "Body text on bar and navigation")] },
+  { g: "schrift", n: "--text-2", zweck: "Body text, labels, inactive entries", typ: "text",
+    refs: [T("--surface-2", 4.5, "Body text on the card"), T("--surface-1", 4.5, "Body text on bar and navigation")] },
+  { g: "schrift", n: "--text-3", zweck: "Units, help texts, axis labels", typ: "text",
+    refs: [T("--surface-2", 4.5, "Help text on the card"), T("--surface-1", 4.5, "Help text on bar and navigation")] },
+  { g: "akzent", n: "--accent", zweck: "Focus ring, active chip, slider, curve point – never a data series", typ: "ui",
+    refs: [T("--surface-1", 3, "Control and focus ring (1.4.11)"), T("--surface-2", 3, "Control on the card")] },
+  { g: "akzent", n: "--accent-dim", zweck: "Surface of active controls: segment, navigation entry", typ: "flaeche",
+    refs: [T("--surface-1", 3, "The \"active\" state must be recognisable (1.4.11)")],
+    hinweis: "The surface always comes with a second feature: a 2 px bar at the start of the line, the segment's outline, plus aria-current or aria-pressed respectively." },
+  { g: "akzent", n: "--accent-text", zweck: "Text on --accent-dim", typ: "text",
+    refs: [T("--accent-dim", 4.5, "Text on the active surface")] },
+  { g: "status", n: "--ok", zweck: "within limits, controlling, connected", typ: "ui",
+    refs: [T("--surface-2", 3, "Status dot, graphical object"), T("--ok-bg", 4.5, "Text in the badge")] },
+  { g: "status", n: "--ok-bg", zweck: "muted surface for success toast and badge", typ: "flaeche",
+    refs: [T("--surface-2", null, "Muted surface, carries no statement itself")] },
+  { g: "status", n: "--warn", zweck: "threshold reached, not yet critical", typ: "ui",
+    refs: [T("--surface-2", 3, "Status dot, graphical object"), T("--warn-bg", 4.5, "Text in the warning band")] },
+  { g: "status", n: "--warn-bg", zweck: "muted surface for warning band and toast", typ: "flaeche",
+    refs: [T("--surface-2", null, "Muted surface, carries no statement itself")] },
+  { g: "status", n: "--crit", zweck: "intervention needed, failsafe engages, value invalid", typ: "ui",
+    refs: [T("--surface-2", 3, "Status dot, graphical object"), T("--crit-bg", 4.5, "Text in the error band")] },
+  { g: "status", n: "--crit-bg", zweck: "muted surface for error band and toast", typ: "flaeche",
+    refs: [T("--surface-2", null, "Muted surface, carries no statement itself")] },
+  { g: "status", n: "--idle", zweck: "stands still, fixed setting, read only", typ: "ui",
+    refs: [T("--surface-2", 3, "Status dot, graphical object")] },
+  { g: "diagramm", n: "--grid", zweck: "Grid lines in the chart", typ: "linie",
+    refs: [T("--surface-2", null, "Orientation, no threshold")] },
+  { g: "diagramm", n: "--grid-strong", zweck: "emphasised grid line, zero line", typ: "linie",
+    refs: [T("--surface-2", null, "Orientation, no threshold")] },
+  { g: "diagramm", n: "--hatch", zweck: "Hatching of unreachable ranges", typ: "flaeche",
+    refs: [T("--surface-2", 3, "Marks a limitation of the hardware")],
+    hinweis: "The hatching never stands alone: the surface always carries the explanation in plain words, such as \"unter 30 % dreht der Lüfter nicht\" (\"below 30 % the fan does not spin\")." },
+  { g: "serien", n: "--s-cpu", zweck: "CPU – temperature, clock, speed of the CPU cooler", typ: "serie",
+    refs: [T("--surface-1", 3, "Data line on the work area"), T("--surface-2", 3, "Data line in the card")], hinweis: SERIE_HINWEIS },
+  { g: "serien", n: "--s-gpu", zweck: "GPU – core, hotspot, GPU fan", typ: "serie",
+    refs: [T("--surface-1", 3, "Data line on the work area"), T("--surface-2", 3, "Data line in the card")], hinweis: SERIE_HINWEIS },
+  { g: "serien", n: "--s-cool", zweck: "Cooling – VRM, water, case fans", typ: "serie",
+    refs: [T("--surface-1", 3, "Data line on the work area"), T("--surface-2", 3, "Data line in the card")], hinweis: SERIE_HINWEIS },
+  { g: "serien", n: "--s-disk", zweck: "Drives – temperature, usage, radiator group", typ: "serie",
+    refs: [T("--surface-1", 3, "Data line on the work area"), T("--surface-2", 3, "Data line in the card")], hinweis: SERIE_HINWEIS },
+  { g: "serien", n: "--s-ram", zweck: "Memory – usage, DIMM temperature", typ: "serie",
+    refs: [T("--surface-1", 3, "Data line on the work area"), T("--surface-2", 3, "Data line in the card")], hinweis: SERIE_HINWEIS }
+];
+
+/* ══ Build tiles ════════════════════════════════════════════════════ */
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+const THEMES = [["dark", "Dark"], ["light", "Light"]];
+let stat = { total: 0, pass: 0, tight: 0, fail: 0 };
+
+function preview(tok, v, refHex) {
+  const c = v[tok.n], line = v["--line"];
+  const frame = `background:${refHex}; border-color:${line}`;
+  if (tok.typ === "text")
+    return `<div class="prev" style="${frame}"><span style="color:${c}; font-family:var(--font-mono); font-size:15px">47,2 °C</span></div>`;
+  if (tok.typ === "ui")
+    return `<div class="prev" style="${frame}"><span style="display:inline-flex; align-items:center; gap:7px; color:${c}; font-size:12px">
+      <i style="width:9px; height:9px; border-radius:50%; background:${c}; display:block"></i>Aa</span></div>`;
+  if (tok.typ === "linie")
+    return `<div class="prev" style="${frame}">
+      <span style="display:block; width:78%; border-top:1px solid ${c}; border-bottom:1px solid ${c}; height:13px"></span></div>`;
+  if (tok.typ === "serie")
+    return `<div class="prev" style="${frame}"><svg width="90" height="26" viewBox="0 0 90 26" aria-hidden="true">
+      <path d="M2 20 L18 14 L34 17 L50 8 L66 11 L88 4" fill="none" stroke="${c}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+      <circle cx="88" cy="4" r="2.6" fill="${c}"/></svg></div>`;
+  /* flaeche (surface) */
+  return `<div class="prev" style="${frame}">
+    <span style="display:block; width:64%; height:24px; background:${c}; border:1px solid ${line}; border-radius:var(--r-sm)"></span></div>`;
+}
+
+function verdict(r, ziel) {
+  if (ziel === null) return { cls: "idle", txt: "no threshold", ok: null };
+  if (r >= ziel * 1.1) return { cls: "ok", txt: "AA met", ok: "pass" };
+  if (r >= ziel) return { cls: "warn", txt: "AA just met", ok: "tight" };
+  return { cls: "crit", txt: "below target", ok: "fail" };
+}
+
+function tile(tok) {
+  let html = `<article class="tok"><div class="tok-head"><code>${esc(tok.n)}</code><span class="zweck">${esc(tok.zweck)}</span></div><div class="tok-themes">`;
+  for (const [key, label] of THEMES) {
+    const v = VALS[key], hex = v[tok.n];
+    const refHex = v[tok.refs[0].ref];
+    html += `<div class="tok-theme"><span class="k">${label}</span>
+      ${preview(tok, v, refHex)}
+      <span class="hex">${esc(hex.toUpperCase())}</span>`;
+    for (const r of tok.refs) {
+      const val = ratio(hex, v[r.ref]);
+      const vd = verdict(val, r.ziel);
+      if (vd.ok) { stat.total++; stat[vd.ok]++; }
+      html += `<div class="cr"><span class="dot ${vd.cls}"></span><span>
+        <b>${de(val)} : 1</b> against <code>${esc(r.ref)}</code>
+        <span class="why">${vd.txt}${r.ziel !== null ? " · target " + de(r.ziel, 1) + " : 1" : ""} · ${esc(r.warum)}</span>
+      </span></div>`;
+    }
+    html += `</div>`;
+  }
+  html += `</div>`;
+  if (tok.hinweis) html += `<div class="note-fail" style="padding:var(--sp-3); margin:0; border-top:1px dashed var(--line-strong)">${esc(tok.hinweis)}</div>`;
+  return html + `</article>`;
+}
+
+document.querySelectorAll(".toks[data-group]").forEach(box => {
+  box.innerHTML = TOKENS.filter(t => t.g === box.dataset.group).map(tile).join("");
+});
+document.getElementById("summaryText").innerHTML =
+  `<b>${stat.total} pairs with a threshold measured</b>, both themes together. ${stat.pass} meet their target with margin, ${stat.tight} just ` +
+  `(less than 10 % margin), ${stat.fail} stay below it – each of them with an assessment on the tile. Pairs without a threshold (surfaces, grid, ` +
+  `hatching ground) are not counted here; their ratio is still on the tile, so that it stays visible whether two levels can be told apart at all.`;
+
+/* ══ Typographic scale ══════════════════════════════════════════════ */
+const cs = getComputedStyle(document.documentElement);
+const TYPE = [
+  ["--fs-micro", "Abbreviations in capitals, axis labels", "AKTOR · RPM · BELEGT", "lbl"],
+  ["--fs-small", "Help texts, legends, explanations below a field", "Hardware-Minimum der RTX 5080: 30 %.", ""],
+  ["--fs-body", "Default – body text, tables, labels", "Die Kurve „GPU leise“ gilt für zwei Aktoren.", ""],
+  ["--fs-lead", "Section heading, card title in direction B", "Temperaturen", "b"],
+  ["--fs-title", "Page title in the toolbar", "Kurveneditor", "b"],
+  ["--fs-value", "Large reading – main value of a card", "47 °C", "num"],
+  ["--fs-hero", "Reading in direction B \"Studio\", one value per screen", "47 °C", "num"]
+];
+document.getElementById("typeScale").innerHTML = TYPE.map(([n, zweck, ex, mod]) => {
+  const px = cs.getPropertyValue(n).trim();
+  const style = `font-size:${px};` +
+    (mod === "num" ? "font-family:var(--font-mono); font-variant-numeric:tabular-nums;" : "") +
+    (mod === "lbl" ? "letter-spacing:.08em; text-transform:uppercase; color:var(--text-3);" : "") +
+    (mod === "b" ? "font-weight:600;" : "");
+  return `<div class="type-row"><code>${n}</code><span class="px">${px.replace(".", ",")}</span>
+    <span class="ex" style="${style}">${ex}</span></div>
+    <div class="type-row" style="border-top:0; padding-top:0; padding-bottom:var(--sp-2)"><span></span><span></span><span class="hint">${zweck}</span></div>`;
+}).join("");
+
+/* ══ Figures: tabular against proportional figures ══════════════════ */
+const PROP = "font-family:var(--font-ui); font-variant-numeric:proportional-nums;";
+const FIG = [
+  { k: "CPU-Lüfter", live: () => (740 + Math.round(Math.random() * 120)).toLocaleString("de-DE"), u: "rpm" },
+  { k: "CPU Tctl", live: () => (44 + Math.random() * 6).toLocaleString("de-DE", { minimumFractionDigits: 1, maximumFractionDigits: 1 }), u: "°C" },
+  { k: "Pumpe", live: null, v: "2.400", u: "rpm" },
+  { k: "+12 V", live: null, v: "12,06", u: "V" },
+  { k: "Vcore", live: null, v: "1,18", u: "V" },
+  { k: "Radiator 2", live: null, v: "845", u: "rpm" }
+];
+function figRow(f, i) {
+  const v = f.live ? f.live() : f.v;
+  return `<tr><td>${f.k}</td>
+    <td class="r"><span class="num" data-fig-t="${i}">${v}<span class="unit">${f.u}</span></span></td>
+    <td class="r"><span style="${PROP}" data-fig-p="${i}">${v}<span class="unit">${f.u}</span></span></td></tr>`;
+}
+const figBody = document.getElementById("figRows");
+figBody.innerHTML = FIG.map(figRow).join("");
+const reduced = matchMedia("(prefers-reduced-motion: reduce)").matches;
+document.getElementById("figNote").textContent = reduced
+  ? "Updating is switched off because the system asks for reduced motion."
+  : "";
+if (!reduced) {
+  setInterval(() => {
+    FIG.forEach((f, i) => {
+      if (!f.live) return;
+      const v = f.live();
+      const t = figBody.querySelector(`[data-fig-t="${i}"]`), p = figBody.querySelector(`[data-fig-p="${i}"]`);
+      if (t) t.innerHTML = `${v}<span class="unit">${f.u}</span>`;
+      if (p) p.innerHTML = `${v}<span class="unit">${f.u}</span>`;
+    });
+  }, 1000);
+}
+
+/* ══ Spacing ════════════════════════════════════════════════════════ */
+document.getElementById("spaceScale").innerHTML = ["--sp-1", "--sp-2", "--sp-3", "--sp-4", "--sp-5", "--sp-6"].map(n => {
+  const px = cs.getPropertyValue(n).trim();
+  return `<div class="sp-row"><code>${n}</code><span class="num" style="font-size:12px; color:var(--text-3)">${px}</span>
+    <span class="sp-bar" style="width:${px}"></span></div>`;
+}).join("");
+
+/* ══ Radii ══════════════════════════════════════════════════════════ */
+document.getElementById("radScale").innerHTML = [
+  ["--r-sm", "Focus ring, small chips"],
+  ["--r-md", "Button, segment, input field"],
+  ["--r-lg", "Card, panel, chart frame"],
+  ["--r-xl", "Dialog"],
+  ["--r-pill", "Badge, switch, progress"]
+].map(([n, zweck]) => {
+  const px = cs.getPropertyValue(n).trim();
+  return `<div class="rad"><i style="border-radius:${px}"></i>
+    <code style="font-size:11.5px">${n}</code>
+    <span class="num" style="font-size:11px; color:var(--text-3)">${px}</span>
+    <span class="hint" style="max-width:15ch; text-align:center">${zweck}</span></div>`;
+}).join("");
+
+/* ══ Shadow ═════════════════════════════════════════════════════════ */
+const shadowOut = () => {
+  const cur = document.documentElement.dataset.theme === "light" ? "light" : "dark";
+  document.getElementById("shadowVal").textContent = `--shadow (${cur === "light" ? "light" : "dark"}): ${VALS[cur]["--shadow"]}`;
+};
+
+/* ══ Motion ═════════════════════════════════════════════════════════ */
+document.getElementById("moScale").innerHTML = [
+  ["--dur-fast", "f", "Controls: pointer over it, pressed, focus"],
+  ["--dur", "n", "Values, bars, chart lines – the normal case"],
+  ["--dur-slow", "s", "Expanding and collapsing, page changes"]
+].map(([n, cls, zweck]) => {
+  const ms = cs.getPropertyValue(n).trim();
+  return `<div class="mo-row"><code>${n}</code><span class="num" style="font-size:12px; color:var(--text-3)">${ms}</span>
+    <div><div class="track ${cls}"><i></i></div><span class="hint">${zweck}</span></div></div>`;
+}).join("");
+document.getElementById("moState").textContent = reduced
+  ? "The system asks for reduced motion – all durations are set to 1 ms."
+  : "The system allows motion – the durations apply as stated.";
+document.getElementById("playMo").addEventListener("click", () => {
+  const tracks = document.querySelectorAll(".track");
+  tracks.forEach(t => t.classList.toggle("go"));
+});
+
+/* ══ Sample chart with three series ═════════════════════════════════ */
+let seed = 7;
+const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+const walk = (n, start, drift, noise, min, max) => {
+  const out = []; let v = start;
+  for (let i = 0; i < n; i++) {
+    v += (rnd() - 0.5) * noise + Math.sin(i / 11) * drift;
+    v = Math.max(min, Math.min(max, v));
+    out.push(v);
+  }
+  return out;
+};
+const series = { cpu: walk(150, 46, .22, 1.6, 41, 58), gpu: walk(150, 38, .1, .7, 35, 44), vrm: walk(150, 51, .12, .9, 47, 56) };
+function lineChart(el, cfg) {
+  const w = 720, h = el.viewBox.baseVal.height, padL = 40, padR = 62, padB = 18, padT = 8;
+  const iw = w - padL - padR, ih = h - padT - padB;
+  const { lo, hi, ticks, unit, lines } = cfg;
+  const y = v => padT + ih - ((v - lo) / (hi - lo)) * ih;
+  let g = "";
+  ticks.forEach(t => {
+    g += `<line x1="${padL}" x2="${w - padR}" y1="${y(t)}" y2="${y(t)}" stroke="var(--grid)" stroke-width="1"/>
+          <text x="${padL - 8}" y="${y(t) + 3.5}" fill="var(--text-3)" font-size="10" text-anchor="end">${t}</text>`;
+  });
+  ["-5 min", "-4", "-3", "-2", "-1", "jetzt"].forEach((lab, i, a) => {
+    const x = padL + (iw / (a.length - 1)) * i;
+    g += `<text x="${x}" y="${h - 4}" fill="var(--text-3)" font-size="10" text-anchor="${i === 0 ? "start" : i === a.length - 1 ? "end" : "middle"}">${lab}</text>`;
+  });
+  lines.forEach(l => {
+    const vals = series[l.key], sx = iw / (vals.length - 1);
+    const d = vals.map((v, i) => `${i ? "L" : "M"}${(padL + i * sx).toFixed(1)} ${y(v).toFixed(1)}`).join(" ");
+    const last = vals[vals.length - 1];
+    g += `<path d="${d}" fill="none" stroke="${l.color}" stroke-width="1.8" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+          <circle cx="${w - padR}" cy="${y(last)}" r="2.6" fill="${l.color}"/>
+          <text x="${w - padR + 8}" y="${y(last) + 3.5}" fill="var(--text-2)" font-size="11">${l.label} ${l.fmt(last)}</text>`;
+  });
+  g += `<text x="${padL - 8}" y="${padT + 3}" fill="var(--text-3)" font-size="9" text-anchor="end">${unit}</text>`;
+  el.innerHTML = g;
+}
+lineChart(document.getElementById("chartTemp"), {
+  lo: 30, hi: 65, ticks: [30, 40, 50, 60], unit: "°C",
+  lines: [
+    { key: "cpu", color: "var(--s-cpu)", label: "CPU", fmt: v => v.toFixed(0) },
+    { key: "gpu", color: "var(--s-gpu)", label: "GPU", fmt: v => v.toFixed(0) },
+    { key: "vrm", color: "var(--s-cool)", label: "VRM", fmt: v => v.toFixed(0) }
+  ]
+});
+
+/* ══ Navigation and theme of the page ═══════════════════════════════ */
+const navItems = [...document.querySelectorAll("nav .nav-item[data-goto]")];
+const mainEl = document.getElementById("main");
+navItems.forEach(b => b.addEventListener("click", () => {
+  document.getElementById(b.dataset.goto)?.scrollIntoView({ behavior: "smooth", block: "start" });
+}));
+const markActive = () => {
+  const base = mainEl.getBoundingClientRect().top;
+  let best = navItems[0];
+  for (const b of navItems) {
+    const el = document.getElementById(b.dataset.goto);
+    if (el && el.getBoundingClientRect().top - base <= 24) best = b;
+  }
+  navItems.forEach(b => b.removeAttribute("aria-current"));
+  best.setAttribute("aria-current", "page");
+};
+mainEl.addEventListener("scroll", markActive, { passive: true });
+const setTheme = t => {
+  document.documentElement.dataset.theme = t;
+  document.getElementById("tDark").setAttribute("aria-pressed", String(t === "dark"));
+  document.getElementById("tLight").setAttribute("aria-pressed", String(t === "light"));
+  shadowOut();
+};
+document.getElementById("tDark").addEventListener("click", () => setTheme("dark"));
+document.getElementById("tLight").addEventListener("click", () => setTheme("light"));
+
+shadowOut();
+markActive();
+</script>
+</body>
+</html>

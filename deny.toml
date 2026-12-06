@@ -1,0 +1,43 @@
+# Checks licences, security advisories and sources of all dependencies.
+# Run with: cargo deny check
+
+[graph]
+targets = [{ triple = "x86_64-pc-windows-msvc" }]
+
+[advisories]
+version = 2
+# An advisory without a safe upgrade stays red until the dependency that
+# brings it in is fixed; it is not silenced here.
+
+[licenses]
+version = 2
+# HardwareCockpit's own crates are MPL-2.0 since ADR-0010 and all `publish = false`. `LICENSE`
+# in the root covers every one of them, so the only thing checking them again
+# would establish is whether each crate directory repeats that text. Third-party
+# crates are still checked in full.
+private = { ignore = true }
+# Allow list: anything not named here fails the check. This is how AGENTS.md
+# rule 6 (no GPL dependencies) is verified instead of merely stated.
+allow = [
+    "Apache-2.0",
+    "Apache-2.0 WITH LLVM-exception",
+    "BSD-2-Clause",
+    "BSD-3-Clause",
+    "BSL-1.0",
+    "CC0-1.0",
+    "ISC",
+    "MIT",
+    "MIT-0",
+    "MPL-2.0",     # code ported from LibreHardwareMonitor (ADR-0003)
+    "Unicode-3.0",
+    "Zlib",
+]
+confidence-threshold = 0.9
+
+[bans]
+multiple-versions = "warn"
+
+[sources]
+unknown-registry = "deny"
+unknown-git = "deny"
+allow-registry = ["https://github.com/rust-lang/crates.io-index"]

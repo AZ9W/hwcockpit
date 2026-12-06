@@ -1,0 +1,43 @@
+# The Microsoft C runtime is linked into HardwareCockpit's programs, not required
+# beside them. Without this, every binary imports VCRUNTIME140.dll, which lives in
+# the Visual C++ redistributable - present on a machine with build tools,
+# absent on a fresh Windows. There the loader refuses before `main` with
+# STATUS_DLL_NOT_FOUND (0xC0000135), and an installer can only report a
+# number, because nothing of HardwareCockpit's ever ran.
+#
+# The universal CRT (api-ms-win-crt-*) is a part of Windows since 10 and
+# stays a normal import.
+#
+# Observed on 2026-09-25: a package built without this failed to install on
+# a machine that had never had Visual Studio on it.
+#
+# Control Flow Guard and the CET shadow stack. The service runs as LocalSystem
+# and calls into vendor libraries through function pointers; the window is
+# started elevated at times. `control-flow-guard` checks every indirect call of
+# HardwareCockpit's own code against the image's table of call targets - code
+# built without it, the prebuilt standard library among it, counts every function
+# of its own as a target, so nothing breaks, it is only unchecked. `/CETCOMPAT`
+# marks the programs as fit for the hardware shadow stack, which Windows then
+# keeps for them on a processor that has one: a return address overwritten on the
+# stack ends the process instead of running somebody's code. Vendor libraries
+# that are not marked themselves are let in, in the shadow stack's compatibility
+# mode. Before this, the three programs' headers carried neither (`dumpbin
+# /headers`, `/loadconfig` on the release build of 2026-11-13).
+[target.x86_64-pc-windows-msvc]
+rustflags = [
+    "-C", "target-feature=+crt-static",
+    "-C", "control-flow-guard",
+    "-C", "link-arg=/CETCOMPAT",
+]
+
+[alias]
+# What CI checks, available locally in one word
+# (docs/05-development/rust-guidelines.md).
+#
+# `--locked` lives here and not on the command line: everything appended to an
+# alias lands after its `--`, so `cargo lint --locked` handed `--locked` to
+# clippy-driver, which refused it - the CI step could not pass.
+lint = "clippy --workspace --all-targets --all-features --locked -- -D warnings"
+# Proof that engine, configuration and protocol stay platform neutral
+# (ADR-0002, ADR-0012). Fails as soon as Windows code creeps in.
+neutral = "check -p hwcockpit-engine -p hwcockpit-config -p hwcockpit-ipc --target x86_64-unknown-linux-gnu"

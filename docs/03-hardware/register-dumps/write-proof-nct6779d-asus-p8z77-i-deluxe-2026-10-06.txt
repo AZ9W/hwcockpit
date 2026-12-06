@@ -1,0 +1,92 @@
+# Write proof Nuvoton NCT6779D (family NCT6775-Banked)
+#
+# Purpose:  The proof ADR-0014 requires before a register family
+#           may be written: takeover and restore on
+#           real hardware, with a measurable change in speed as evidence.
+# Board:    ASUS P8Z77-I DELUXE, Intel Core i7-3770K
+# Chip:     Nuvoton NCT6779D, Id 0xC562, base 0x0290, access banked
+# Output:   P1 (index 1) - the weaker of the two CPU cooler fans.
+#           The second stayed with the firmware throughout, so the processor
+#           was never without a regulated fan.
+# Recorded: 2026-10-06
+# Run:      taking_an_output_over_moves_the_fan_and_giving_it_back_brings_it_home
+#           (crates/hwcockpit-hw/src/motherboard/superio.rs, feature hw-tests)
+# Plan:     docs/03-hardware/first-write-enable.md
+#
+# The service was stopped; it is the only hardware writer (ADR-0005).
+
+
+## Stage 1 - save and write back unchanged
+
+chip:   Nuvoton NCT6779D (layout 0xC560)
+output: 1
+saved:  0x0202 = 0x40
+saved:  0x0209 = 0x65
+after:  untouched - every saved byte is back where it was
+test result: ok. 1 passed
+
+
+## Stage 2 - first attempt, FAILED
+
+before: 1092 rpm, wobbling by 19 over 15 reads
+panicked: taking the output over:
+          NotAccepted { register: 521, written: 255, found: 90 }
+guard:  the run did not hand it back - doing it here
+guard:  handed back
+test result: FAILED
+
+Register 521 = 0x0209, the duty. Written 255, read back 90.
+Cause: `apply` wrote the duty before the mode. As long as the chip's
+automatic control is in charge, this register belongs to it, and it replaced
+the written value with its own within milliseconds.
+
+Fixed by writing the mode first - the way the template does it
+(LHM `Nct677X.cs:1134-1137`). The handback keeps the order
+duty-before-mode from ADR-0014; that is the reverse case and
+correct there.
+
+The watchdog held: the output was taken over when the assertion
+failed, and was handed back.
+
+
+## Stage 2 - second attempt, PASSED
+
+chip:   Nuvoton NCT6779D
+output: 1
+saved:  0x0202 = 0x40
+saved:  0x0209 = 0x5D
+before: 1089 rpm, wobbling by 62 over 15 reads
+drove:  to 255 of 255; it displaced None
+driven: 2428 rpm
+after:  1095 rpm
+result: moved, handed back, every byte home, fan back under the firmware
+test result: ok. 1 passed; finished in 51.30s
+
+
+## The three criteria from ADR-0014
+
+1. Change in speed well above the fan's own noise
+   Threshold: more than three times its own spread (3 x 62 = 186)
+   and more than a tenth of the starting value (108).
+   Measured: +1339 min-1 (1089 -> 2428). Met, sevenfold.
+
+2. Every state register holds the saved byte after the handback
+   `look_at_output_again` answered `Afterwards::Untouched`. Met.
+
+3. The speed returns
+   1095 against 1089 at the start and 2428 while driven - six
+   revolutions off. Met.
+
+`displaced: None` means that nothing outside HardwareCockpit wrote to the output
+(finding B-21); on the first write of a takeover
+that is how it must be.
+
+
+## What follows from this
+
+The family NCT6775-Banked is thereby at `WriteVerified`
+(`ChipModel::verification`). Under ADR-0014 B2 the register family is the
+unit of enablement, not the individual model: the chips grouped here
+share one register map.
+
+All other families remain unconfirmed and are not written.

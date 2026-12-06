@@ -1,0 +1,392 @@
+<!doctype html>
+<html lang="de" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>HardwareCockpit – Info page with tabs (proposals)</title>
+<style>
+/* ── Tokens (Dark/Light) ──────────────────────────────
+   Copy from tokens.css. Every mockup file carries the block inline, so
+   that it works without a network and without file context. */
+:root, :root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0B0E13; --surface-1: #0F1319; --surface-2: #151A21; --surface-3: #1B212A;
+  --line: #232B36; --line-strong: #2E3846;
+  --text-1: #E6EDF3; --text-2: #97A4B4; --text-3: #7B8A9E;
+  --accent: #22C9E0; --accent-dim: #103A44; --accent-text: #CFF7FD;
+  --ok: #3ECF8E; --warn: #E8A33D; --crit: #F2555A; --idle: #6B7A8C;
+  --shadow: 0 1px 2px rgba(0,0,0,.5), 0 18px 40px -22px rgba(0,0,0,.9);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F4F6F8; --surface-1: #FFFFFF; --surface-2: #FFFFFF; --surface-3: #EEF1F5;
+  --line: #DDE3EA; --line-strong: #C6D0DA;
+  --text-1: #12181F; --text-2: #4A5764; --text-3: #65717E;
+  --accent: #0A7688; --accent-dim: #D7F2F7; --accent-text: #05505E;
+  --ok: #157A4E; --warn: #8A5B00; --crit: #B3242C; --idle: #7E8C9B;
+  --shadow: 0 1px 2px rgba(16,24,32,.08), 0 14px 32px -20px rgba(16,24,32,.35);
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 24px;
+  background: var(--bg); color: var(--text-1);
+  font: 13px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+h1 { font-size: 22px; margin: 0 0 4px; }
+.lede { color: var(--text-2); margin: 0 0 28px; }
+
+.note {
+  max-width: 980px; margin: 0 0 20px;
+  padding: 12px 14px; border-inline-start: 3px solid var(--accent);
+  background: var(--surface-1); color: var(--text-2); border-radius: 0 6px 6px 0;
+}
+.note b { color: var(--text-1); }
+
+.variant { max-width: 980px; margin: 0 0 40px; }
+.variant > h2 {
+  font-size: 15px; margin: 0 0 2px; color: var(--text-1);
+}
+.variant > .why { margin: 0 0 12px; color: var(--text-3); font-size: 12px; }
+
+/* The window the page sits in. */
+.frame {
+  border: 1px solid var(--line); border-radius: 10px;
+  background: var(--surface-1); overflow: hidden;
+}
+.page { padding: 18px 20px 22px; }
+
+.title { margin: 0 0 2px; font-size: 18px; }
+.title-why { margin: 0 0 16px; color: var(--text-2); font-size: 12px; }
+
+/* ── Tab bar ──────────────────────────────────────────
+   The hairline hangs on the tab and not on the bar, and that is a
+   correction from 2026-10-05. It used to be drawn on the bar, with
+   `margin-bottom: -1px` on the tab, so that the 2 px mark sits *on* it. That
+   only works out for a single row: at 380 CSS px – a window at its
+   minimum width of 760 px at 200 % zoom, reachable since the window zooms – the bar
+   wraps, and the mark of a tab in the first row stood 37 px above
+   the line it was meant to sit on. The implementation had taken these rules
+   over character for character, so the draft carried the error on.
+
+   As a pseudo-element and not as a border, so that the change from 1 px to
+   2 px does not touch the geometry. No gap between the tabs, because
+   the hairlines would otherwise have holes and be read as a dashed line;
+   the price is that the line ends at the last name instead of running
+   across the full width. */
+.tabs {
+  display: flex; flex-wrap: wrap;
+  margin-bottom: 16px;
+}
+.tabs button {
+  appearance: none; border: 0; background: none; cursor: pointer;
+  position: relative; padding: 8px 12px;
+  color: var(--text-2); font: inherit;
+}
+.tabs button::after {
+  content: ""; position: absolute; inset-inline: 0; bottom: 0;
+  height: 1px; background: var(--line);
+}
+.tabs button:hover { color: var(--text-1); }
+.tabs button[aria-selected="true"] { color: var(--text-1); }
+.tabs button[aria-selected="true"]::after {
+  height: 2px; background: var(--accent);
+}
+.tabs button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.tabs .count {
+  margin-inline-start: 6px; padding: 0 5px; border-radius: 999px;
+  background: var(--surface-3); color: var(--text-3); font-size: 11px;
+}
+
+/* ── Cards ────────────────────────────────────────── */
+.card {
+  border: 1px solid var(--line); border-radius: 8px;
+  background: var(--surface-2); padding: 14px 16px; margin-bottom: 12px;
+}
+.card h3 { margin: 0 0 10px; font-size: 13px; }
+.rows { margin: 0; display: grid; grid-template-columns: max-content 1fr; gap: 6px 16px; }
+.rows dt { color: var(--text-2); }
+.rows dd { margin: 0; font-family: "Cascadia Mono", Consolas, ui-monospace, monospace; font-size: 12px; }
+.says { color: var(--text-3); font-size: 12px; margin: 10px 0 0; }
+.path { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; }
+.minor {
+  appearance: none; cursor: pointer; font: inherit; font-size: 12px;
+  padding: 2px 8px; border: 1px solid var(--line-strong); border-radius: 5px;
+  background: var(--surface-3); color: var(--text-2);
+}
+.tag {
+  padding: 1px 6px; border-radius: 999px; font-size: 11px;
+  background: var(--surface-3); color: var(--text-3);
+}
+.notice { border-top: 1px solid var(--line); padding: 8px 0; }
+.notice:first-of-type { border-top: 0; }
+.notice b { font-weight: 600; }
+.notice .what { color: var(--text-3); font-size: 12px; }
+
+/* ── Variant C: jump links instead of tabs ────────── */
+.jump { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 14px; }
+.jump a {
+  padding: 4px 10px; border: 1px solid var(--line); border-radius: 999px;
+  color: var(--text-2); text-decoration: none; font-size: 12px;
+  background: var(--surface-2);
+}
+.jump a:hover { color: var(--text-1); border-color: var(--line-strong); }
+
+.scroller { max-height: 320px; overflow-y: auto; scroll-behavior: smooth; }
+
+.themeswitch {
+  position: fixed; inset-block-start: 12px; inset-inline-end: 12px;
+  display: flex; gap: 4px;
+}
+</style>
+</head>
+<body>
+
+<div class="themeswitch">
+  <button class="minor" onclick="document.documentElement.dataset.theme='dark'">Dark</button>
+  <button class="minor" onclick="document.documentElement.dataset.theme='light'">Light</button>
+</div>
+
+<h1>Info page with tabs – three proposals</h1>
+<p class="lede">Design space, binds nothing (ADR-0077). Both themes switchable, top right.</p>
+
+<div class="note">
+  <b>One objection comes first.</b> This project has had a tab once
+  before – the log as the second tab of <i>Ereignisse</i> ("Events") – and removed
+  it. ADR-0094 gives as the reason that the tab hid the log from users.
+  <br><br>
+  Against that stands the fact that the info page is a different kind of page: nobody
+  <b>works</b> there, people <b>look things up</b> there – which version,
+  which modules, where the configuration lives, what applies legally. For a
+  reference page, a tab bar is a table of contents and not a
+  hiding place, as long as all names are visible. That is the difference on which
+  the decision hangs – which is why variant C shows what the same navigation
+  looks like without hiding anything.
+</div>
+
+<!-- ══════════════ A ══════════════ -->
+<section class="variant">
+  <h2>A – Five tabs, one per unit</h2>
+  <p class="why">One to one with today's structure. Shortest way to every unit; two of the five are thin, though (the build is one row and one sentence).</p>
+  <div class="frame"><div class="page">
+    <h2 class="title">HardwareCockpit</h2>
+    <p class="title-why">Lüftersteuerung und Hardwareüberwachung für Windows</p>
+
+    <div class="tabs" role="tablist" data-group="a">
+      <button role="tab" aria-selected="true" data-panel="a1">Fassungen</button>
+      <button role="tab" aria-selected="false" data-panel="a2">Dieser Bau</button>
+      <button role="tab" aria-selected="false" data-panel="a3">Treiber <span class="count">2</span></button>
+      <button role="tab" aria-selected="false" data-panel="a4">Dateien <span class="count">3</span></button>
+      <button role="tab" aria-selected="false" data-panel="a5">Lizenzen <span class="count">6</span></button>
+    </div>
+
+    <div id="a1" data-group="a">
+      <div class="card">
+        <h3>Fassungen</h3>
+        <dl class="rows">
+          <dt>Fenster</dt><dd>0.1.0</dd>
+          <dt>Dienst</dt><dd>0.1.0</dd>
+          <dt>Protokoll</dt><dd>1</dd>
+        </dl>
+      </div>
+    </div>
+
+    <div id="a2" data-group="a" hidden>
+      <div class="card">
+        <h3>Dieser Bau</h3>
+        <dl class="rows"><dt>Commit</dt><dd>abc1234</dd></dl>
+      </div>
+    </div>
+
+    <div id="a3" data-group="a" hidden>
+      <div class="card">
+        <h3>Treiber</h3>
+        <p class="says">HardwareCockpit bringt keinen eigenen Kerneltreiber mit. Geladen werden nur PawnIO-Module aus offiziellen Veröffentlichungen.</p>
+        <dl class="rows" style="margin-top:10px">
+          <dt>IntelMSR</dt><dd>PawnIO.Modules 1.4.0 <span class="tag">eingebettet</span></dd>
+          <dt>LpcIO</dt><dd>PawnIO.Modules 1.4.0 <span class="tag">eingebettet</span></dd>
+        </dl>
+      </div>
+    </div>
+
+    <div id="a4" data-group="a" hidden>
+      <div class="card">
+        <h3>Wo die Dateien liegen</h3>
+        <dl class="rows">
+          <dt>Konfiguration</dt><dd class="path"><span>%ProgramData%\HardwareCockpit\config.json</span><button class="minor">Pfad kopieren</button></dd>
+          <dt>Protokolldateien</dt><dd class="path"><span>%ProgramData%\HardwareCockpit\logs</span><button class="minor">Pfad kopieren</button></dd>
+          <dt>Fenstereinstellungen</dt><dd class="path"><span>%AppData%\HardwareCockpit\ui.json</span><button class="minor">Pfad kopieren</button></dd>
+        </dl>
+        <p class="says">Dieses Fenster hat keinen Weg zum Dateisystem (ADR-0094). Es zeigt den Pfad und kopiert ihn.</p>
+      </div>
+    </div>
+
+    <div id="a5" data-group="a" hidden>
+      <div class="card">
+        <h3>Lizenzen</h3>
+        <p class="says">HardwareCockpit steht unter der Mozilla Public License 2.0. Der vollständige Text liegt als LICENSE neben dem Programm.</p>
+        <div class="scroller" style="margin-top:10px">
+          <div class="notice"><b>PawnIO-Module</b> · LGPL-2.1 <span class="what">— mit HardwareCockpit ausgeliefert</span></div>
+          <div class="notice"><b>PawnIOLib</b> · siehe Hersteller <span class="what">— zur Laufzeit nötig, nicht ausgeliefert</span></div>
+          <div class="notice"><b>PawnIO-Treiber und -Installationsprogramm</b> · siehe Hersteller <span class="what">— nicht ausgeliefert</span></div>
+          <div class="notice"><b>LibreHardwareMonitor</b> · MPL-2.0 <span class="what">— teilweise portiert</span></div>
+          <div class="notice"><b>DiskInfoToolkit</b> · MIT <span class="what">— teilweise portiert</span></div>
+        </div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ══════════════ B ══════════════ -->
+<section class="variant">
+  <h2>B – Three tabs, cut along the question</h2>
+  <p class="why">"What is this" (versions, build, files – everything about <i>this</i> installation), "What does it read through" (drivers and modules), "What applies" (licences). No thin tabs; in return the user has to know that the paths are under the first one.</p>
+  <div class="frame"><div class="page">
+    <h2 class="title">HardwareCockpit</h2>
+    <p class="title-why">Lüftersteuerung und Hardwareüberwachung für Windows</p>
+
+    <div class="tabs" role="tablist" data-group="b">
+      <button role="tab" aria-selected="true" data-panel="b1">Diese Installation</button>
+      <button role="tab" aria-selected="false" data-panel="b2">Woran es liest</button>
+      <button role="tab" aria-selected="false" data-panel="b3">Was gilt <span class="count">6</span></button>
+    </div>
+
+    <div id="b1" data-group="b">
+      <div class="card">
+        <h3>Fassungen</h3>
+        <dl class="rows">
+          <dt>Fenster</dt><dd>0.1.0</dd>
+          <dt>Dienst</dt><dd>0.1.0</dd>
+          <dt>Protokoll</dt><dd>1</dd>
+          <dt>Commit</dt><dd>abc1234</dd>
+        </dl>
+      </div>
+      <div class="card">
+        <h3>Wo die Dateien liegen</h3>
+        <dl class="rows">
+          <dt>Konfiguration</dt><dd class="path"><span>%ProgramData%\HardwareCockpit\config.json</span><button class="minor">Pfad kopieren</button></dd>
+          <dt>Protokolldateien</dt><dd class="path"><span>%ProgramData%\HardwareCockpit\logs</span><button class="minor">Pfad kopieren</button></dd>
+          <dt>Fenstereinstellungen</dt><dd class="path"><span>%AppData%\HardwareCockpit\ui.json</span><button class="minor">Pfad kopieren</button></dd>
+        </dl>
+        <p class="says">Dieses Fenster hat keinen Weg zum Dateisystem (ADR-0094). Es zeigt den Pfad und kopiert ihn.</p>
+      </div>
+    </div>
+
+    <div id="b2" data-group="b" hidden>
+      <div class="card">
+        <h3>Treiber</h3>
+        <p class="says">HardwareCockpit bringt keinen eigenen Kerneltreiber mit. Geladen werden nur PawnIO-Module aus offiziellen Veröffentlichungen.</p>
+        <dl class="rows" style="margin-top:10px">
+          <dt>IntelMSR</dt><dd>PawnIO.Modules 1.4.0 <span class="tag">eingebettet</span></dd>
+          <dt>LpcIO</dt><dd>PawnIO.Modules 1.4.0 <span class="tag">eingebettet</span></dd>
+        </dl>
+      </div>
+    </div>
+
+    <div id="b3" data-group="b" hidden>
+      <div class="card">
+        <h3>Lizenzen</h3>
+        <p class="says">HardwareCockpit steht unter der Mozilla Public License 2.0. Der vollständige Text liegt als LICENSE neben dem Programm.</p>
+        <div class="scroller" style="margin-top:10px">
+          <div class="notice"><b>PawnIO-Module</b> · LGPL-2.1 <span class="what">— mit HardwareCockpit ausgeliefert</span></div>
+          <div class="notice"><b>PawnIOLib</b> · siehe Hersteller <span class="what">— zur Laufzeit nötig, nicht ausgeliefert</span></div>
+          <div class="notice"><b>PawnIO-Treiber und -Installationsprogramm</b> · siehe Hersteller <span class="what">— nicht ausgeliefert</span></div>
+          <div class="notice"><b>LibreHardwareMonitor</b> · MPL-2.0 <span class="what">— teilweise portiert</span></div>
+          <div class="notice"><b>DiskInfoToolkit</b> · MIT <span class="what">— teilweise portiert</span></div>
+        </div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<!-- ══════════════ C ══════════════ -->
+<section class="variant">
+  <h2>C – Jump links instead of tabs</h2>
+  <p class="why">The same navigation, nothing hidden: the five names are at the top, the content stays one column. Answers the objection of ADR-0094 directly – whoever only scrolls still finds everything, and whoever searches jumps. Costs length.</p>
+  <div class="frame"><div class="page">
+    <h2 class="title">HardwareCockpit</h2>
+    <p class="title-why">Lüftersteuerung und Hardwareüberwachung für Windows</p>
+
+    <nav class="jump" aria-label="Auf dieser Seite">
+      <a href="#c-fassungen">Fassungen</a>
+      <a href="#c-bau">Dieser Bau</a>
+      <a href="#c-treiber">Treiber</a>
+      <a href="#c-dateien">Dateien</a>
+      <a href="#c-lizenzen">Lizenzen</a>
+    </nav>
+
+    <div class="scroller">
+      <div class="card" id="c-fassungen">
+        <h3>Fassungen</h3>
+        <dl class="rows">
+          <dt>Fenster</dt><dd>0.1.0</dd>
+          <dt>Dienst</dt><dd>0.1.0</dd>
+          <dt>Protokoll</dt><dd>1</dd>
+        </dl>
+      </div>
+      <div class="card" id="c-bau">
+        <h3>Dieser Bau</h3>
+        <dl class="rows"><dt>Commit</dt><dd>abc1234</dd></dl>
+      </div>
+      <div class="card" id="c-treiber">
+        <h3>Treiber</h3>
+        <p class="says">HardwareCockpit bringt keinen eigenen Kerneltreiber mit. Geladen werden nur PawnIO-Module aus offiziellen Veröffentlichungen.</p>
+        <dl class="rows" style="margin-top:10px">
+          <dt>IntelMSR</dt><dd>PawnIO.Modules 1.4.0 <span class="tag">eingebettet</span></dd>
+          <dt>LpcIO</dt><dd>PawnIO.Modules 1.4.0 <span class="tag">eingebettet</span></dd>
+        </dl>
+      </div>
+      <div class="card" id="c-dateien">
+        <h3>Wo die Dateien liegen</h3>
+        <dl class="rows">
+          <dt>Konfiguration</dt><dd class="path"><span>%ProgramData%\HardwareCockpit\config.json</span><button class="minor">Pfad kopieren</button></dd>
+          <dt>Protokolldateien</dt><dd class="path"><span>%ProgramData%\HardwareCockpit\logs</span><button class="minor">Pfad kopieren</button></dd>
+          <dt>Fenstereinstellungen</dt><dd class="path"><span>%AppData%\HardwareCockpit\ui.json</span><button class="minor">Pfad kopieren</button></dd>
+        </dl>
+      </div>
+      <div class="card" id="c-lizenzen">
+        <h3>Lizenzen</h3>
+        <p class="says">HardwareCockpit steht unter der Mozilla Public License 2.0.</p>
+        <div style="margin-top:10px">
+          <div class="notice"><b>PawnIO-Module</b> · LGPL-2.1 <span class="what">— mit HardwareCockpit ausgeliefert</span></div>
+          <div class="notice"><b>PawnIOLib</b> · siehe Hersteller <span class="what">— zur Laufzeit nötig, nicht ausgeliefert</span></div>
+          <div class="notice"><b>PawnIO-Treiber und -Installationsprogramm</b> · siehe Hersteller <span class="what">— nicht ausgeliefert</span></div>
+          <div class="notice"><b>LibreHardwareMonitor</b> · MPL-2.0 <span class="what">— teilweise portiert</span></div>
+          <div class="notice"><b>DiskInfoToolkit</b> · MIT <span class="what">— teilweise portiert</span></div>
+        </div>
+      </div>
+    </div>
+  </div></div>
+</section>
+
+<script>
+// Tabs: one group per variant, keyboard with arrows as in a
+// real `tablist`. Only as much as comparing needs.
+for (const bar of document.querySelectorAll('.tabs')) {
+  const group = bar.dataset.group;
+  const tabs = [...bar.querySelectorAll('button')];
+  const show = (panel) => {
+    for (const tab of tabs) {
+      tab.setAttribute('aria-selected', String(tab.dataset.panel === panel));
+    }
+    for (const box of document.querySelectorAll(`[data-group="${group}"][id]`)) {
+      box.hidden = box.id !== panel;
+    }
+  };
+  bar.addEventListener('click', (event) => {
+    const tab = event.target.closest('button');
+    if (tab) { show(tab.dataset.panel); }
+  });
+  bar.addEventListener('keydown', (event) => {
+    const at = tabs.indexOf(document.activeElement);
+    if (at < 0) { return; }
+    const step = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0;
+    if (step === 0) { return; }
+    event.preventDefault();
+    const next = tabs[(at + step + tabs.length) % tabs.length];
+    next.focus();
+    show(next.dataset.panel);
+  });
+}
+</script>
+</body>
+</html>

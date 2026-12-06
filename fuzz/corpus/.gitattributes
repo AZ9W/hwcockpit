@@ -1,0 +1,4 @@
+# The corpus is bytes the fuzz targets read as they are: a frame's length
+# prefix counts the bytes after it, and a line end turned into two would make
+# a seed a different input on another checkout.
+* binary

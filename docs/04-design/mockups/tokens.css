@@ -1,0 +1,146 @@
+/* HardwareCockpit – design tokens
+   Canonical version. The mockups carry a copy of this block inline,
+   so that every file works without a network and without a file context.
+   When implemented, these become the window's tokens. */
+
+:root, :root[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Surfaces and lines */
+  --bg:           #0B0E13;   /* window background */
+  --surface-1:    #0F1319;   /* work area, navigation, title bar */
+  --surface-2:    #151A21;   /* card, panel */
+  --surface-3:    #1B212A;   /* raised: hover, active segment */
+  --line:         #232B36;   /* dividers, chart grid */
+  --line-strong:  #2E3846;   /* borders of controls */
+
+  /* Text */
+  --text-1: #E6EDF3;   /* values, headings */
+  --text-2: #97A4B4;   /* body text, labels */
+  --text-3: #7B8A9E;   /* units, help texts, axes */
+
+  /* Accent – exclusively operation, never a data series */
+  --accent:      #22C9E0;
+  --accent-dim:  #103A44;
+  --accent-text: #CFF7FD;
+
+  /* Status – reserved, never use as a series colour */
+  --ok:   #3ECF8E;  --ok-bg:   #10281F;
+  --warn: #E8A33D;  --warn-bg: #2A2013;
+  --crit: #F2555A;  --crit-bg: #2A1417;
+  --idle: #6B7A8C;
+
+  /* Data series – colour follows the entity, not the order.
+     Validated against --surface-1; at most three at a time in one chart. */
+  --s-cpu:  #3987e5;
+  --s-gpu:  #d95926;
+  --s-cool: #199e70;
+  --s-disk: #c98500;
+  --s-ram:  #d55181;
+
+  /* Keys – they mean nothing: only "this shape is that row" (ADR-0281,
+     ADR-0282). The Wifi page's spectrum and table and nowhere else.
+     Held 11 Oklab units clear of every colour above that does mean
+     something, which is why there are six and not eight. A value per
+     theme, unlike the series, because six mid-tones do not fit the band
+     where both themes hold. */
+  --key-1: #347DD1;
+  --key-2: #5B5BF0;
+  --key-3: #8E40F5;
+  --key-4: #CF5CE0;
+  --key-5: #D979BC;
+  --key-6: #D62051;
+
+  /* Charts */
+  --grid:        #1B222C;
+  --grid-strong: #28323E;
+  --hatch:       #253040;   /* hatched, unreachable zones */
+
+  --shadow: 0 1px 2px rgba(0,0,0,.5), 0 18px 40px -22px rgba(0,0,0,.9);
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+
+  --bg:          #F4F6F8;
+  --surface-1:   #FFFFFF;
+  --surface-2:   #FFFFFF;
+  --surface-3:   #EEF1F5;
+  --line:        #DDE3EA;
+  --line-strong: #C6D0DA;
+
+  --text-1: #12181F;
+  --text-2: #4A5764;
+  --text-3: #65717E;
+
+  --accent:      #0A7688;
+  --accent-dim:  #D7F2F7;
+  --accent-text: #05505E;
+
+  --ok:   #157A4E;  --ok-bg:   #E4F5EC;
+  --warn: #8A5B00;  --warn-bg: #FBF0DC;
+  --crit: #B3242C;  --crit-bg: #FBE7E8;
+  --idle: #7E8C9B;
+
+  /* In the light theme, orange, aqua, yellow and magenta stay below 3:1 against
+     the white surface. That is known and acceptable as long as the series are also
+     labelled directly and a table view exists – both are the case everywhere.
+     Without labels, these colours must not carry the series alone in the
+     light theme. */
+  --s-cpu:  #2a78d6;
+  --s-gpu:  #eb6834;
+  --s-cool: #1baf7a;
+  --s-disk: #eda100;
+  --s-ram:  #e87ba4;
+
+  /* The keys in the light theme (ADR-0282). */
+  --key-1: #2E5078;
+  --key-2: #353594;
+  --key-3: #663D9C;
+  --key-4: #9327A3;
+  --key-5: #82316A;
+  --key-6: #6B293A;
+
+  --grid:        #E7ECF1;
+  --grid-strong: #D3DBE4;
+  --hatch:       #DCE3EB;
+
+  --shadow: 0 1px 2px rgba(16,24,32,.08), 0 14px 32px -20px rgba(16,24,32,.35);
+}
+
+:root {
+  /* Typography */
+  --font-ui:   "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+  --fs-micro: 10px;    /* abbreviations in capitals, axes */
+  --fs-small: 11.5px;  /* help texts */
+  --fs-body:  13px;    /* default */
+  --fs-lead:  15px;    /* section heading */
+  --fs-title: 22px;    /* page title */
+  --fs-value: 30px;    /* large reading */
+  --fs-hero:  40px;    /* reading in direction B */
+
+  /* Grid 4/8 */
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px;
+
+  /* Radii */
+  --r-sm: 4px; --r-md: 6px; --r-lg: 10px; --r-xl: 12px; --r-pill: 999px;
+
+  /* Motion – values glide, nothing blinks */
+  --dur-fast: 120ms;
+  --dur:      240ms;
+  --dur-slow: 400ms;
+  --ease: cubic-bezier(.2,.7,.3,1);
+
+  /* Layers */
+  --z-nav: 10; --z-sticky: 20; --z-popover: 30; --z-modal: 40; --z-toast: 50;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 1ms; --dur: 1ms; --dur-slow: 1ms; }
+}
+
+/* Always valid: readings with tabular figures, so that numbers do not
+   jump when updating. */
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.unit { color: var(--text-3); font-size: .78em; margin-inline-start: 2px; font-family: var(--font-ui); }

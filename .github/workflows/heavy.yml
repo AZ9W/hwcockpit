@@ -1,0 +1,218 @@
+# The heavy runs: coverage, Miri, mutation testing, the unsafe inventory and
+# the benchmarks.
+#
+# **Only by hand.** Each of these takes from a quarter of an hour to several
+# hours, and none of them answers a question a single commit raises - they
+# answer how the project as a whole stands. So they start from the Actions
+# page, not on push. `ci.yml` stays the gate.
+#
+# **Every job on its own.** A failed Miri run says nothing about the
+# coverage, so nothing here depends on anything else, and a job that fails
+# does not cancel the others.
+#
+# **What has not been run yet.** These commands were written on 2026-10-04
+# and none of them has run on the runner. (Assumption: that each tool
+# installs and runs under the pinned toolchain or nightly on the Windows
+# runner; the first run confirms or refutes it, job by job.) The same holds for the jobs
+# `mutants-service` and `fuzzing`, written on 2026-11-11.
+#
+# **Pinned.** `actions/checkout` by the commit of its tag, every tool by
+# `--version`: a tag can be moved and a tool republished, and a heavy run is
+# only comparable with the last one when both ran the same thing.
+
+name: Heavy runs
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+  CARGO_NET_RETRY: "3"
+
+jobs:
+  # Which lines no test reaches. Printed as a table in the log rather than
+  # uploaded: the number to look at is per file, and a report nobody opens
+  # is not worth an artifact store.
+  coverage:
+    name: Test coverage
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Install the tool
+        run: |
+          rustup component add llvm-tools-preview
+          cargo install cargo-llvm-cov --version 0.9.1 --locked
+      # The crates, through the same script that is run by hand. Two
+      # versions of the same measurement would be two numbers, and the
+      # question "where are tests missing" does not take two answers.
+      - name: Coverage
+        run: .\scripts\coverage.ps1
+        shell: pwsh
+
+  # Undefined behaviour in what Miri can execute: the three platform-neutral
+  # crates. `hwcockpit-hw` and `hwcockpit-platform` call into Windows and the
+  # driver, which Miri cannot follow; their fixture tests stay the means
+  # there (rust-guidelines.md, section 5) - with one exception: the buffer
+  # the pipe hands the kernel for an overlapped read, whose test plays
+  # the kernel itself and makes no Windows call.
+  miri:
+    name: Miri (neutral crates)
+    runs-on: windows-latest
+    timeout-minutes: 120
+    env:
+      # The configuration tests write files, and some engine tests read the
+      # clock.
+      MIRIFLAGS: -Zmiri-disable-isolation
+      # Miri runs a property test case by case, several hundred times slower
+      # than native; four cases are a check for undefined behaviour, not for
+      # the property, which `ci.yml` checks with the full count.
+      PROPTEST_CASES: "4"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Nightly with Miri
+        run: |
+          rustup toolchain install nightly --component miri
+          cargo +nightly miri setup
+      - name: Miri
+        run: cargo +nightly miri test --locked -p hwcockpit-engine -p hwcockpit-config -p hwcockpit-ipc
+      # One test of `hwcockpit-platform` and no more: the rest of the crate
+      # calls into Windows. Named exactly - a test renamed without this line
+      # runs nothing here, and the step still passes.
+      - name: Miri (the pipe's read buffer)
+        run: cargo +nightly miri test --locked -p hwcockpit-platform --lib pipe::tests::a_read_buffer_lent_to_the_kernel_stays_where_the_kernel_was_told -- --exact
+
+  # Whether the engine's tests notice when its code is changed. A mutant
+  # that survives is a line whose behaviour no test pins down.
+  mutants:
+    name: Mutation tests (engine)
+    runs-on: windows-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Install the tool
+        run: cargo install cargo-mutants --version 27.1.0 --locked
+      - name: Mutation tests
+        run: cargo mutants --package hwcockpit-engine --gitignore true -- --locked
+
+  # Whether the tests of what gives the fans back notice a change to it:
+  # the state file and its recovery, the stop and the
+  # hand-back of the machine, the watchdog, the loop that takes outputs on
+  # and lets them go, and the chip's own taking over and giving back. These
+  # are the paths a missed mutant costs a fan left driven. By hand they were
+  # run over three of these files on 2026-10-25
+  # (`docs/06-quality/test-strategy.md`, "Tools"), and the gaps they showed
+  # have tests since; this keeps the question
+  # askable without remembering the list. `--gitignore true`, because
+  # `cargo mutants` copies the tree and a runner's checkout may hold an
+  # ignored folder.
+  mutants-service:
+    name: Mutation tests (hand-back and takeover)
+    runs-on: windows-latest
+    timeout-minutes: 360
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Install the tool
+        run: cargo install cargo-mutants --version 27.1.0 --locked
+      - name: Mutation tests (service)
+        run: >-
+          cargo mutants --package hwcockpitd --gitignore true
+          --file crates/hwcockpitd/src/restore.rs
+          --file crates/hwcockpitd/src/recovery.rs
+          --file crates/hwcockpitd/src/machine.rs
+          --file crates/hwcockpitd/src/watchdog.rs
+          --file crates/hwcockpitd/src/control.rs
+          -- --locked
+      # Its tests run against registers kept in memory, not a chip, so the
+      # job needs no hardware. Run whatever the step before it found.
+      - name: Mutation tests (takeover at the chip)
+        if: ${{ !cancelled() }}
+        run: >-
+          cargo mutants --package hwcockpit-hw --gitignore true
+          --file crates/hwcockpit-hw/src/motherboard/takeover.rs
+          -- --locked
+
+  # The fuzz targets in `fuzz/`, each for five minutes
+  # from the corpus checked in under `fuzz/corpus/`, which a run extends in
+  # the runner's checkout. A find stops its step and lands in
+  # `fuzz/artifacts/<target>/`, and the log names the input; the first thing
+  # it gets is a test (`docs/06-quality/fuzzing.md`). One step per target and
+  # each one run whatever the one before it found, so that a find in the
+  # decoder does not hide the state of the others.
+  #
+  # Nightly, because `libfuzzer-sys` needs it, and the Visual Studio
+  # component "C++ AddressSanitizer" on the runner, because libFuzzer under
+  # MSVC links against its runtime: without it every step fails at linking
+  # (`docs/06-quality/fuzzing.md`, "On Windows a component is missing").
+  fuzzing:
+    name: Fuzzing (five minutes each)
+    runs-on: windows-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Nightly and cargo-fuzz
+        run: |
+          rustup toolchain install nightly --profile minimal
+          cargo install cargo-fuzz --version 0.13.2 --locked
+      - name: Frames (codec)
+        run: cargo +nightly fuzz run codec -- -max_total_time=300
+      - name: Requests (request)
+        if: ${{ !cancelled() }}
+        run: cargo +nightly fuzz run request -- -max_total_time=300
+      - name: Configuration (config_json)
+        if: ${{ !cancelled() }}
+        run: cargo +nightly fuzz run config_json -- -max_total_time=300
+      - name: Controller reports (hid_reports)
+        if: ${{ !cancelled() }}
+        run: cargo +nightly fuzz run hid_reports -- -max_total_time=300
+      - name: SMBIOS table (smbios)
+        if: ${{ !cancelled() }}
+        run: cargo +nightly fuzz run smbios -- -max_total_time=300
+
+  # Requests up to the frame's size through every method of the protocol,
+  # each answered within two seconds (ADR-0213): the property test that
+  # `test.ps1` runs with 256 cases, here with 20 000 in a release build -
+  # some fifteen seconds of cases after some minutes of building. Named
+  # exactly - a test renamed without this line runs nothing here, and the
+  # step still passes.
+  dispatcher:
+    name: Dispatcher (many cases)
+    runs-on: windows-latest
+    timeout-minutes: 60
+    env:
+      HWCOCKPIT_DISPATCH_CASES: "20000"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Dispatcher
+        run: cargo test --locked --release -p hwcockpitd ipc::tests::no_request_makes_the_dispatcher_panic -- --exact
+
+  # How much unsafe code the service carries, its dependencies included.
+  # The project's own is inventoried by `cargo lint` already (ADR-0012); this shows what
+  # comes in from outside.
+  unsafe-inventory:
+    name: Unsafe inventory
+    runs-on: windows-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Install the tool
+        run: cargo install cargo-geiger --version 0.14.0 --locked
+      - name: Inventory of the service
+        run: cargo geiger --package hwcockpitd --locked --output-format Ascii
+
+  # The planner, one regulation pass and decoding a real register block.
+  # Read against the figures in rust-guidelines.md, section 7; a runner is
+  # no quiet machine, so only a large step is a finding.
+  benchmarks:
+    name: Benchmarks
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Regulation
+        run: cargo bench --locked -p hwcockpit-engine --bench regulation
+      - name: Decoding
+        run: cargo bench --locked -p hwcockpit-hw --bench decode

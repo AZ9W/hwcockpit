@@ -1,0 +1,576 @@
+THIRD-PARTY NOTICES
+===================
+
+HardwareCockpit ships and uses third-party components. This file lists everything that
+is distributed with HardwareCockpit or required at runtime, together with its licence
+and origin. The list of Rust dependencies is generated separately into
+docs/08-legal/third-party.md.
+
+Where the licence texts are: in an installation, beside this file and beside
+the program. In the repository, LICENSE at the root and the LGPL text at
+crates/hwcockpit-hw/modules/LICENSE-LGPL-2.1.txt; the installer copies both,
+and with them the source of the PawnIO modules (section 1).
+File names in this document are written without a path for that reason - a
+path into a source tree would be an instruction nobody who installed HardwareCockpit
+can follow.
+
+
+1. PawnIO Modules - shipped with HardwareCockpit
+-----------------------------------------
+
+Source code of the modules: it lies beside the program, as
+    PawnIO.Modules-0.2.11-source.zip
+in the program folder of an installation, next to LICENSE-LGPL-2.1.txt, and
+in the diagnostic bundle. In the repository it lies beside the modules, in
+crates/hwcockpit-hw/modules/. It is the archive of the tag 0.2.11 of the
+modules' repository, https://github.com/namazso/PawnIO.Modules, fetched on
+2026-11-29 and passed on whole and unchanged: the source of every module of
+that release, the files they include, the workflow that builds them and the
+compiler, as a source package and a built one.
+SHA-256:    69fa0b311452cd68e64e622c8b7bf70977bbb3976e5efd0fc6859eb5b0f36d42
+
+Files:      crates/hwcockpit-hw/modules/LpcIO.bin
+Component:  PawnIO Modules, module "LpcIO"
+Release:    0.2.11 (2026-08-30)
+Source:     https://github.com/namazso/PawnIO.Modules
+Copyright:  (C) 2023 namazso <admin@namazso.eu>
+Licence:    GNU Lesser General Public License, version 2.1 or later
+            Full text: LICENSE-LGPL-2.1.txt
+SHA-256:    b3896a1cab0d808fca31fe2ebcae045d59dac690da87b17c858bb8da357eb45e
+
+The blob is embedded unmodified into the HardwareCockpit binary and executed inside the
+PawnIO kernel driver. HardwareCockpit contains no modified version of it.
+
+Replacing the module: HardwareCockpit loads
+    <program directory>/modules/LpcIO.bin
+in preference to the embedded copy when that file exists. A user may therefore
+run their own build of the module without rebuilding HardwareCockpit. The source of the
+module is in the archive named at the top of this section; the repository
+named above is where it came from.
+
+Files:      crates/hwcockpit-hw/modules/IntelMSR.bin
+Component:  PawnIO Modules, module "IntelMSR"
+Release:    0.2.11 (2026-08-30)
+Source:     https://github.com/namazso/PawnIO.Modules
+Copyright:  (C) 2025 namazso
+Licence:    GNU Lesser General Public License, version 2.1 or later
+            Full text: LICENSE-LGPL-2.1.txt
+SHA-256:    d6ed85d65ab17a22f813ef98207d6d537155ee2ded5976a21cb48413c9b92e5f
+
+Files:      crates/hwcockpit-hw/modules/AMDFamily17.bin
+Component:  PawnIO Modules, module "AMDFamily17"
+Release:    0.2.11 (2026-08-30)
+Source:     https://github.com/namazso/PawnIO.Modules
+Copyright:  (C) 2025 namazso
+Licence:    GNU Lesser General Public License, version 2.1 or later
+            Full text: LICENSE-LGPL-2.1.txt
+SHA-256:    dae74615761b78bdf064dfb3e136252ddcc6fc727d88f14738d0e5800d427a91
+
+Both are embedded unmodified, like LpcIO, taken from the same release archive
+(release_0_2_11.zip, SHA-256 43608cb89bc84247fef1368a139013f7d043e17db6d6c8dfc9b46bf0905a81f4),
+and can be replaced the same way: <program directory>/modules/IntelMSR.bin and
+<program directory>/modules/AMDFamily17.bin.
+
+Files:      crates/hwcockpit-hw/modules/SmbusI801.bin
+Component:  PawnIO Modules, module "SmbusI801"
+Release:    0.2.11 (2026-08-30)
+Source:     https://github.com/namazso/PawnIO.Modules
+Copyright:  (C) 2025 Steve-Tech <me@stevetech.au>
+Licence:    GNU Lesser General Public License, version 2.1 or later
+            Full text: LICENSE-LGPL-2.1.txt
+SHA-256:    a0f7d066e7efda28c0e754c1f52dbd8dc280d388ba8575b514a80cb67490530c
+
+Files:      crates/hwcockpit-hw/modules/SmbusPIIX4.bin
+Component:  PawnIO Modules, module "SmbusPIIX4"
+Release:    0.2.11 (2026-08-30)
+Source:     https://github.com/namazso/PawnIO.Modules
+Copyright:  (C) 2025 Steve-Tech <me@stevetech.au>
+Licence:    GNU Lesser General Public License, version 2.1 or later
+            Full text: LICENSE-LGPL-2.1.txt
+SHA-256:    91f9b4b1c39e3d399ce48477a89d8f6bd3e58a2241064a4daec3a1513dff56e5
+
+The two SMBus modules (ADR-0180) are embedded unmodified as well, taken from
+the same release archive, and can be replaced the same way:
+<program directory>/modules/SmbusI801.bin and
+<program directory>/modules/SmbusPIIX4.bin.
+
+Files:      crates/hwcockpit-hw/modules/LpcACPIEC.bin
+Component:  PawnIO Modules, module "LpcACPIEC"
+Release:    0.2.11 (2026-08-30)
+Source:     https://github.com/namazso/PawnIO.Modules
+Copyright:  (C) 2023 namazso <admin@namazso.eu>
+Licence:    GNU Lesser General Public License, version 2.1 or later
+            Full text: LICENSE-LGPL-2.1.txt
+SHA-256:    c38fd116e7aff4d1fdb0a494e296be0a6708e5a22fc72f14587442fb7f8f7906
+
+The embedded controller's module (ADR-0181) is embedded unmodified as well,
+taken from the same release archive, and can be replaced the same way:
+<program directory>/modules/LpcACPIEC.bin.
+
+Files:      crates/hwcockpit-hw/modules/RyzenSMU.bin
+Component:  PawnIO Modules, module "RyzenSMU"
+Release:    0.2.11 (2026-08-30)
+Source:     https://github.com/namazso/PawnIO.Modules
+Copyright:  (C) 2025 namazso <admin@namazso.eu>
+Licence:    GNU Lesser General Public License, version 2.1 or later
+            Full text: LICENSE-LGPL-2.1.txt
+SHA-256:    301d9ca397108e09f31bfbd5ac4c9bb4f352a5de68532c32db3ba7ddcde93450
+
+The module of the processor's system management unit (ADR-0183) is embedded
+unmodified as well, taken from the same release archive, and can be replaced
+the same way: <program directory>/modules/RyzenSMU.bin.
+
+Files:      crates/hwcockpit-hw/modules/IntelOOBMSM.bin
+Component:  PawnIO Modules, module "IntelOOBMSM"
+Release:    0.2.11 (2026-08-30)
+Source:     https://github.com/namazso/PawnIO.Modules
+Copyright:  (C) 2026 CapFrameX Contributors
+Licence:    GNU Lesser General Public License, version 2.1 or later
+            Full text: LICENSE-LGPL-2.1.txt
+SHA-256:    9ddf08249d4fb5bf5091cb2e2a8e4a369f49915d0279d1e33d2461ccf9222c09
+
+The module of the processor's telemetry (ADR-0184) is embedded unmodified as
+well, taken from the same release archive, and can be replaced the same way:
+<program directory>/modules/IntelOOBMSM.bin.
+
+Files:      crates/hwcockpit-hw/modules/IntelMCHBAR.bin
+Component:  PawnIO Modules, module "IntelMCHBAR"
+Release:    0.2.11 (2026-08-30)
+Source:     https://github.com/namazso/PawnIO.Modules
+Copyright:  (C) 2026 Gen Li
+Licence:    GNU Lesser General Public License, version 2.1 or later
+            Full text: LICENSE-LGPL-2.1.txt
+SHA-256:    3f82b832d99b4aac37d2a20fdb7c9baa2a3bc0488612c9019c9484eb0e8a6eae
+
+The module of the memory controller's registers (ADR-0187) is embedded
+unmodified as well, taken from the same release archive, and can be replaced
+the same way: <program directory>/modules/IntelMCHBAR.bin.
+
+
+2. PawnIOLib - required at runtime, not shipped
+-----------------------------------------------
+
+Component:  PawnIOLib
+Source:     https://github.com/namazso/PawnIO
+Copyright:  (C) namazso <admin@namazso.eu>
+Licence:    GNU Lesser General Public License, version 2.1 or later
+
+PawnIOLib arrives with the PawnIO installation and is loaded dynamically at
+runtime. HardwareCockpit never links it statically and does not redistribute it.
+
+
+3. PawnIO driver and installer
+------------------------------
+
+Files:      crates/hwcockpit-ui/vendor/PawnIO_setup.exe
+Component:  PawnIO (kernel driver, official signed build)
+Release:    2.2.0 (2026-03-15)
+Source:     https://pawnio.eu/ , https://github.com/namazso/PawnIO
+            https://github.com/namazso/PawnIO.Setup/releases/download/2.2.0/PawnIO_setup.exe
+Copyright:  (C) namazso <admin@namazso.eu>
+Licence:    Official signed build: "All rights reserved. This installer can be
+            redistributed unmodified."
+            Said by the installer itself, in the notice it shows beside its
+            copyright line; read from the file of release 2.2.0 on
+            2026-11-29. The driver's web page says "All rights reserved" and
+            nothing of redistribution.
+            Source form: GNU General Public License, version 2 or later, with an
+            exception for programs that communicate with the driver solely
+            through its device IO control interface. HardwareCockpit relies on that
+            exception.
+            The exception's wording is in the README of the driver's source
+            (https://github.com/namazso/PawnIO, commit
+            9d52965895588b0ffa3703b72eec75ba19f4ccc0, read on 2026-11-29). It
+            permits combining the driver with programs under the GNU LGPL and
+            with independent modules that speak to it through the device IO
+            control interface alone; it asks that the source code of that
+            other code be included where the GPL requires source code; and
+            it does not cover what is loaded into the driver over the Pawn
+            interface - the modules of section 1, for which it recommends
+            the GNU LGPL, version 2.1.
+SHA-256:    1f519a22e47187f70a1379a48ca604981c4fcf694f4e65b734aaa74a9fba3032
+Signature:  Authenticode, E=admin@namazso.eu, CN=namazso.eu, O=namazso,
+            L=Debrecen, C=HU - verified before the file was taken in.
+
+Per ADR-0013 the HardwareCockpit installer passes on the complete, unmodified PawnIO
+installer. The signed driver binary is never extracted or distributed on its
+own. The file above is byte for byte the published release; the digest is
+pinned in crates/hwcockpit-ui/vendor/pawnio.txt and checked by the build before
+the installer is packed.
+
+The HardwareCockpit installer runs it silently once, and only when the machine has no
+PawnIO or an older one. Removing HardwareCockpit leaves PawnIO installed, because
+other tools use the same driver; the uninstaller says so and names the way to
+remove it separately.
+
+
+4. LibreHardwareMonitor - reference, partly ported
+--------------------------------------------------
+
+Source:     https://github.com/LibreHardwareMonitor/LibreHardwareMonitor
+Licence:    Mozilla Public License 2.0
+
+Hardware knowledge (chip registers, board tables, vendor API structures) is
+ported from LibreHardwareMonitor. Every file whose logic derives from it carries
+an MPL-2.0 header and a reference to the source file and commit, and stays under
+MPL-2.0 (ADR-0003).
+
+Files derived from LibreHardwareMonitor:
+
+    crates/hwcockpit-hw/src/motherboard/superio.rs
+        Detection of Super I/O chips.
+        From: LibreHardwareMonitorLib/Hardware/Motherboard/Lpc/{LpcIO,LpcPort,
+              Chip}.cs and LibreHardwareMonitorLib/PawnIo/LpcIO.cs
+        Commit: 2236d44b1182882a21c51419dc33dfdd97d47d43
+
+    crates/hwcockpit-hw/src/motherboard/hwm.rs
+        Reading the hardware monitor register block: both addressing schemes
+        and the list of register rows worth dumping.
+        From: LibreHardwareMonitorLib/Hardware/Motherboard/Lpc/Nct677X.cs,
+              LibreHardwareMonitorLib/Hardware/Motherboard/Lpc/IT87XX.cs and
+              LibreHardwareMonitorLib/Hardware/Motherboard/Lpc/Chip.cs
+        Commit: 2236d44b1182882a21c51419dc33dfdd97d47d43
+
+    crates/hwcockpit-hw/src/motherboard/nct.rs
+        Turning NCT679x registers into sensor readings: register maps of the
+        NCT6791D group and the conversions.
+        From: LibreHardwareMonitorLib/Hardware/Motherboard/Lpc/Nct677X.cs
+        Commit: 2236d44b1182882a21c51419dc33dfdd97d47d43
+
+    crates/hwcockpit-hw/src/motherboard/ite.rs
+        Turning ITE IT86xx/IT87xx registers into sensor readings: register
+        maps, per chip counts and the conversions.
+        From: LibreHardwareMonitorLib/Hardware/Motherboard/Lpc/IT87XX.cs
+        Commit: 2236d44b1182882a21c51419dc33dfdd97d47d43
+
+    crates/hwcockpit-hw/src/cpu.rs
+        Processor temperatures for the emergency rule: how a model
+        specific register is read through either module, and the
+        effective clock.
+        From: LibreHardwareMonitorLib/PawnIo/IntelMsr.cs (commit
+              dc51e75bd97b15ce17ded0885e67bad47be0765b) and
+              LibreHardwareMonitorLib/Hardware/Cpu/Amd17Cpu.cs
+              (LibreHardwareMonitor 0.9.6)
+        Commit and version: as named beside each file.
+
+    crates/hwcockpit-hw/src/cpu/intel.rs
+        Intel's processors: TjMax, the package's and the cores'
+        temperatures, and how the module is called for them.
+        From: LibreHardwareMonitorLib/Hardware/Cpu/IntelCpu.cs,
+              LibreHardwareMonitorLib/Hardware/Gpu/IntelIntegratedGpu.cs and
+              LibreHardwareMonitorLib/PawnIo/IntelMsr.cs
+        Commit: dc51e75bd97b15ce17ded0885e67bad47be0765b
+
+    crates/hwcockpit-hw/src/cpu/amd.rs
+        AMD's processors: Tctl, the chiplets and the cores, and how
+        the module is called for them.
+        From: LibreHardwareMonitorLib/Hardware/Cpu/Amd17Cpu.cs (commit
+              dc51e75bd97b15ce17ded0885e67bad47be0765b and
+              LibreHardwareMonitor 0.9.6) and
+              LibreHardwareMonitorLib/PawnIo/AmdFamily17.cs
+        Commit: dc51e75bd97b15ce17ded0885e67bad47be0765b
+
+    crates/hwcockpit-hw/src/cpu/amd/limits.rs,
+    crates/hwcockpit-hw/src/cpu/amd/svi2.rs,
+    crates/hwcockpit-hw/src/cpu/amd/visit.rs
+        What AMD states as a part's limit, the voltages the regulator
+        reports, and what one visit to a core gives.
+        From: LibreHardwareMonitorLib/Hardware/Cpu/Amd17Cpu.cs
+        Version: LibreHardwareMonitor 0.9.6
+
+    crates/hwcockpit-hw/src/cpu/calls.rs
+        The calls made into the processors' modules, by name.
+        From: LibreHardwareMonitorLib/PawnIo/IntelMsr.cs
+        Commit: dc51e75bd97b15ce17ded0885e67bad47be0765b
+
+    crates/hwcockpit-hw/src/cpu/smu.rs
+        The power table of AMD's system management unit: its layouts,
+        its size per code name, and the module's four functions.
+        From: LibreHardwareMonitorLib/Hardware/RyzenSMU.cs,
+              LibreHardwareMonitorLib/PawnIo/RyzenSmu.cs and
+              LibreHardwareMonitorLib/Hardware/Cpu/Amd17Cpu.cs
+        Version: LibreHardwareMonitor 0.9.6
+
+    crates/hwcockpit-hw/src/rapl.rs
+        Power from the energy counters: the energy unit on Intel and on Zen,
+        and power as counted energy over the time between two readings.
+        From: LibreHardwareMonitorLib/Hardware/Cpu/IntelCpu.cs,
+              LibreHardwareMonitorLib/Hardware/Cpu/Amd17Cpu.cs and
+              LibreHardwareMonitorLib/Hardware/Gpu/IntelIntegratedGpu.cs
+        Commit: dc51e75bd97b15ce17ded0885e67bad47be0765b
+
+    crates/hwcockpit-hw/src/gpu/d3dkmt.rs
+        The display adapters, the running time of every engine, and memory
+        counted by whether a segment is an aperture.
+        From: LibreHardwareMonitorLib/Hardware/D3DDisplayDevice.cs
+        Commit: dc51e75bd97b15ce17ded0885e67bad47be0765b
+
+    crates/hwcockpit-hw/src/gpu/adapter.rs
+        One adapter as the graphics kernel counts it: its engines as
+        sensors, their load as running time over elapsed time, memory
+        resident - for the graphics in a processor and an NVIDIA card alike.
+        From: LibreHardwareMonitorLib/Hardware/Gpu/IntelIntegratedGpu.cs
+              (commit dc51e75bd97b15ce17ded0885e67bad47be0765b) and
+              LibreHardwareMonitorLib/Hardware/Gpu/NvidiaGpu.cs
+              (LibreHardwareMonitor 0.9.6)
+
+    crates/hwcockpit-hw/src/gpu/igcl.rs
+        The Intel Graphics Control Library: its constants, data types and
+        calls, and which telemetry is read from them.
+        From: LibreHardwareMonitorLib/Interop/IntelGcl.cs and
+              LibreHardwareMonitorLib/Hardware/Gpu/IntelIntegratedGpu.cs
+        Commit: dc51e75bd97b15ce17ded0885e67bad47be0765b
+
+    crates/hwcockpit-hw/src/gpu/intel.rs
+        Finding the integrated graphics and what it offers: which sensors
+        there are, memory, and power from the PP1 energy counter.
+        From: LibreHardwareMonitorLib/Hardware/Gpu/IntelGpuGroup.cs,
+              LibreHardwareMonitorLib/Hardware/Gpu/IntelIntegratedGpu.cs and
+              LibreHardwareMonitorLib/Hardware/Cpu/IntelCpu.cs
+        Commit: dc51e75bd97b15ce17ded0885e67bad47be0765b
+
+    crates/hwcockpit-hw/src/gpu/nvapi.rs
+        The NVIDIA API: its entry points, the version encoding, the thermal
+        and cooler structures, and which call answers which question.
+        From: LibreHardwareMonitorLib/Interop/NvApi.cs and
+              LibreHardwareMonitorLib/Hardware/Gpu/NvidiaGpu.cs
+        Version: LibreHardwareMonitor 0.9.6 (Directory.Build.props, <Version>);
+                 this one names a release rather than a commit, because that is
+                 what the file it was taken from names.
+
+    crates/hwcockpit-hw/src/gpu/amd.rs,
+    crates/hwcockpit-hw/src/gpu/amd/adl.rs,
+    crates/hwcockpit-hw/src/gpu/amd/library.rs
+        AMD's Display Library: its exports, constants and structures,
+        and which of them answers which question. Read only.
+        From: LibreHardwareMonitorLib/Interop/AtiAdlxx.cs,
+              LibreHardwareMonitorLib/Hardware/Gpu/AmdGpuGroup.cs and
+              LibreHardwareMonitorLib/Hardware/Gpu/AmdGpu.cs
+        Version: LibreHardwareMonitor 0.9.6
+
+    crates/hwcockpitd/src/nvidia/table.rs
+        Writing one cooler through the newer coolers' interface.
+        From: LibreHardwareMonitorLib/Hardware/Gpu/NvidiaGpu.cs
+        Version: LibreHardwareMonitor 0.9.6
+
+    crates/hwcockpit-hw/src/pnp.rs
+        The device interfaces Windows lists as present.
+        From: LibreHardwareMonitorLib/Hardware/D3DDisplayDevice.cs
+        Commit: dc51e75bd97b15ce17ded0885e67bad47be0765b
+
+    crates/hwcockpit-hw/src/motherboard/winbond.rs
+        Turning Winbond W836xx registers into sensor readings.
+        From: LibreHardwareMonitorLib/Hardware/Motherboard/Lpc/W836XX.cs
+        Commit: 2236d44b1182882a21c51419dc33dfdd97d47d43
+
+    crates/hwcockpit-hw/src/motherboard/fintek.rs
+        Turning Fintek F718xx registers into sensor readings.
+        From: LibreHardwareMonitorLib/Hardware/Motherboard/Lpc/F718XX.cs
+        Commit: 2236d44b1182882a21c51419dc33dfdd97d47d43
+
+    crates/hwcockpit-hw/src/motherboard/nuvoton_ec.rs
+        Turning the registers of a Nuvoton NCT6683D, NCT6686D or
+        NCT6687D into sensor readings.
+        From: LibreHardwareMonitorLib/Hardware/Motherboard/Lpc/Nct677X.cs
+        Commit: 2236d44b1182882a21c51419dc33dfdd97d47d43
+
+    crates/hwcockpit-hw/src/motherboard/nct/newer.rs
+        The newer Nuvoton chips, NCT6796D to NCT6799D: their maps.
+        From: LibreHardwareMonitorLib/Hardware/Motherboard/Lpc/Nct677X.cs and
+              LibreHardwareMonitorLib/Hardware/Motherboard/Lpc/LpcIO.cs
+        Version: LibreHardwareMonitor 0.9.6
+
+    crates/hwcockpit-hw/src/motherboard/board.rs,
+    crates/hwcockpit-hw/src/motherboard/boards.rs
+        What a board puts on its chip's inputs: names, dividers and
+        what is not connected, per chip family, maker and model. The
+        second file is generated from the template's table.
+        From: LibreHardwareMonitorLib/Hardware/Motherboard/SuperIOHardware.cs,
+              LibreHardwareMonitorLib/Hardware/Motherboard/Identification.cs,
+              LibreHardwareMonitorLib/Hardware/Motherboard/Voltage.cs and
+              LibreHardwareMonitorLib/Hardware/Motherboard/Lpc/Chip.cs
+        Commit: 2236d44b1182882a21c51419dc33dfdd97d47d43
+
+    crates/hwcockpit-hw/src/motherboard/asus_ec.rs
+        The sensors of the ASUS boards' embedded controller: the board
+        table, the families' maps and how a byte is read.
+        From: LibreHardwareMonitorLib/Hardware/Motherboard/Lpc/EC/:
+              EmbeddedController.cs, EmbeddedControllerSource.cs and
+              WindowsEmbeddedControllerIO.cs,
+              LibreHardwareMonitorLib/Hardware/ISensor.cs and
+              LibreHardwareMonitorLib/PawnIo/LpcACPIEC.cs
+        Version: LibreHardwareMonitor 0.9.6
+
+    crates/hwcockpit-hw/src/memory/spd.rs
+        The memory modules' temperatures over the SMBus.
+        From: LibreHardwareMonitorLib/Hardware/Memory/MemoryGroup.cs,
+              LibreHardwareMonitorLib/Hardware/Memory/DimmMemory.cs,
+              LibreHardwareMonitorLib/Hardware/Memory/Sensors/SpdThermalSensor.cs and
+              LibreHardwareMonitorLib/RAMSPDToolkitDriver.cs
+        Version: LibreHardwareMonitor 0.9.6
+
+    crates/hwcockpit-hw/src/battery.rs
+        The notebook's battery, read through Windows' battery class.
+        From: LibreHardwareMonitorLib/Hardware/Battery/BatteryGroup.cs,
+              LibreHardwareMonitorLib/Hardware/Battery/Battery.cs and
+              LibreHardwareMonitorLib/Hardware/Battery/BatteryChemistry.cs
+        Version: LibreHardwareMonitor 0.9.6
+
+    crates/hwcockpit-hw/src/controller/aquacomputer/devices.rs
+        The Aqua Computer devices other than the Aquaero.
+        From: LibreHardwareMonitorLib/Hardware/Controller/AquaComputer/: D5Next.cs,
+              Octo.cs, Quadro.cs, Farbwerk.cs, Farbwerk360.cs,
+              HighFlowNext.cs, AquastreamUltimate.cs, AquastreamXT.cs,
+              MPS.cs and AquaComputerGroup.cs
+        Version: LibreHardwareMonitor 0.9.6
+
+    crates/hwcockpit-hw/src/controller/nzxt.rs
+        NZXT's Kraken coolers.
+        From: LibreHardwareMonitorLib/Hardware/Controller/Nzxt/: NzxtGroup.cs,
+              KrakenV2.cs and KrakenV3.cs
+        Version: LibreHardwareMonitor 0.9.6
+
+    crates/hwcockpit-hw/src/controller/arctic.rs
+        The Arctic fan controller.
+        From: LibreHardwareMonitorLib/Hardware/Controller/Arctic/: ArcticGroup.cs,
+              ArcticFanController.cs and README.MD
+        Version: LibreHardwareMonitor 0.9.6
+
+    crates/hwcockpit-hw/src/controller/msi.rs
+        MSI's CoreLiquid coolers.
+        From: LibreHardwareMonitorLib/Hardware/Controller/MSI/: MsiConstants.cs,
+              MsiGroup.cs and MsiCoreLiquidController.cs
+        Version: LibreHardwareMonitor 0.9.6
+
+    crates/hwcockpit-hw/src/controller/razer.rs
+        Razer's PWM PC fan controller.
+        From: LibreHardwareMonitorLib/Hardware/Controller/Razer/: RazerGroup.cs and
+              RazerFanController.cs
+        Version: LibreHardwareMonitor 0.9.6
+
+    crates/hwcockpit-hw/src/controller/aerocool.rs
+        AeroCool's P7-H1 fan hub.
+        From: LibreHardwareMonitorLib/Hardware/Controller/AeroCool/: AeroCoolGroup.cs
+              and P7-H1.cs
+        Version: LibreHardwareMonitor 0.9.6
+
+    crates/hwcockpit-hw/src/controller/writing.rs
+        What each of the three written USB families is sent.
+        From: LibreHardwareMonitorLib/Hardware/Controller/:
+              Arctic/ArcticFanController.cs, Arctic/README.MD,
+              MSI/MsiCoreLiquidController.cs, MSI/MsiFan.cs and
+              Nzxt/KrakenV2.cs
+        Version: LibreHardwareMonitor 0.9.6
+
+    crates/hwcockpit-hw/src/controller/corsair_psu.rs
+        Corsair's HXi and RMi power supplies, read.
+        From: LibreHardwareMonitorLib/Hardware/Psu/Corsair/: CorsairPsu.cs and UsbApi.cs
+        Version: LibreHardwareMonitor 0.9.6
+
+    crates/hwcockpit-hw/src/controller/msi_psu.rs
+        MSI's MEG Ai1300P power supply, read.
+        From: LibreHardwareMonitorLib/Hardware/Psu/Msi/: MsiPsu.cs and UsbApi.cs
+        Version: LibreHardwareMonitor 0.9.6
+
+    crates/hwcockpit-hw/src/motherboard/takeover.rs
+        No logic of LibreHardwareMonitor's, and listed all the same: it
+        operates on the register map in `nct.rs`, which is ported, so it
+        carries the licence of the map it uses. What it decides - what to
+        save, in what order to put it back and how to check - is HardwareCockpit's
+        (ADR-0014).
+
+5. DiskInfoToolkit - reference, partly ported
+----------------------------------------------
+
+Source:     https://github.com/Blacktempel/DiskInfoToolkit
+            (the library LibreHardwareMonitor reads drives with)
+Licence:    Mozilla Public License 2.0
+Commit:     a6ea726b6118d4469d1228e19b5db0f3437864dc
+
+Reading a drive's health goes through interfaces whose shape is not documented
+anywhere a person can read. The files below are ported from that project
+and stay under MPL-2.0, each with its header and its reference (ADR-0033).
+
+Files derived from DiskInfoToolkit:
+
+    crates/hwcockpit-hw/src/storage/device.rs
+        Opening a drive and asking it questions: the storage ioctls and the
+        shape of what comes back; whether a hard disk is spun down, asked on
+        a handle opened for queries alone (ADR-0166).
+        From: DiskInfoToolkit/Probes/NvmeProbe.cs
+        Commit: a6ea726b6118d4469d1228e19b5db0f3437864dc
+        From: DiskInfoToolkit/Utilities/StoragePowerStateHelper.cs
+        Commit: 87ffc498301c92ef61d2b8c3066928bf4cf51409
+
+    crates/hwcockpit-hw/src/storage/nvme.rs
+        The NVMe health page: where each field sits in it and what it means.
+        From: DiskInfoToolkit/Probes/NvmeProbe.cs and
+              DiskInfoToolkit/Probes/NvmeSmartLogParser.cs
+        Commit: a6ea726b6118d4469d1228e19b5db0f3437864dc
+
+    crates/hwcockpit-hw/src/storage/profile.rs
+        What a SATA drive's attributes mean by its maker: which maker a
+        drive is, from its model and the numbers it keeps; Samsung's names
+        for them, its life and its amounts written and read (ADR-0162); the
+        generic tables of a hard disk and an SSD (ADR-0166).
+        From: DiskInfoToolkit/Smart/SmartAttributeProfileResolver.cs,
+              DiskInfoToolkit/Smart/SmartAttributeCatalog.cs,
+              DiskInfoToolkit/Smart/SmartAttributeSummaryReader.cs and
+              DiskInfoToolkit/Smart/SmartAttributeSummarySettingsResolver.cs
+        Commit: 87ffc498301c92ef61d2b8c3066928bf4cf51409
+
+    crates/hwcockpit-hw/src/storage/judge.rs
+        How a hard disk stands by its attributes: a threshold failed, or
+        sectors counted (ADR-0166).
+        From: DiskInfoToolkit/Smart/StorageHealthStatusReader.cs
+        Commit: 87ffc498301c92ef61d2b8c3066928bf4cf51409
+
+
+HardwareCockpit exists because that project spent fifteen years collecting knowledge
+about chips whose datasheets are not public, and chose a licence that allows
+others to build on it. The attribution above is the least HardwareCockpit owes for that.
+
+
+6. Intel Platform Monitoring Technology - reference, facts taken
+-----------------------------------------------------------------
+
+Source:     Intel PMT, https://github.com/intel/Intel-PMT
+Copyright:  Intel Corporation
+Licence:    Apache License, version 2.0
+Commit:     38dcf4fb465fd22d5f1de757b03dcf447553660d
+
+Where each sample of a telemetry region lies - its container, its bits - and
+what its datatype counts in, for the regions ADR-0184 reads, were read from
+Intel's XML descriptions and written into a table. These are facts, marked
+all the same (docs/08-legal/licences.md, "When a file counts as ported"). No
+file of the repository and no description text is shipped.
+
+    crates/hwcockpit-hw/src/cpu/telemetry/table.rs
+        The sixteen quantities per GUID: temperatures, energy counters,
+        bandwidth counters and the crystal count used as a heartbeat.
+        From: xml/pmt.xml; xml/MTL/0, MTL/1, LNL/0, LNL/1, PTL/0, PTL/1,
+              WCL/0, WCL/1, NVL/PUNIT_DMU/0 and NVL/PUNIT_DMU/1 (each set's
+              *_aggregator.xml and *_common.xml)
+        Commit: 38dcf4fb465fd22d5f1de757b03dcf447553660d
+
+
+7. jep106 - reference, facts taken
+----------------------------------
+
+Source:     jep106, https://github.com/Yatekii/jep106
+Copyright:  (c) 2023 Noah Hüsser and Dominik Böhi
+Licence:    MIT or Apache License, version 2.0; taken under the Apache
+            License, version 2.0
+            Full text: DEPENDENCY-LICENSES.txt
+Commit:     4821c6db02b9a74a61d69b82e49cd03e31a103b9
+
+Which company a manufacturer identification code of JEDEC's (JEP106) stands
+for, by bank and code, was read from that crate's list and generated into a
+table (ADR-0168). These are facts, marked all the same. The crate itself is
+neither linked nor shipped.
+
+    crates/hwcockpit-hw/src/memory/jep106.rs
+        The makers by bank and code, for naming a memory module's maker
+        where the firmware gives its code.
+        From: src/codes.json
+        Commit: 4821c6db02b9a74a61d69b82e49cd03e31a103b9

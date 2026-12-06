@@ -1,0 +1,1293 @@
+HardwareCockpit detailed hardware report
+=================================
+
+Depth:        detailed - the quick report, then each section over time (ADR-0187)
+Tool:         hwcockpitd 0.1.0
+Report:       276f633e
+Elevated:     yes
+Duration:     120 s, one tick a second
+Ticks:        --load yes, --firmware no, --registers no
+Phases:       1-30 s before the load, 31-90 s under load (22 threads, each a tight integer loop), 91-120 s after it
+Load:         from 30 s to 90 s, then stopped
+ASUS fans:    an unlisted model is not asked: neither --firmware nor general.asus_firmware_fans
+Sections:     processor, energy, board, modules, controller, telemetry, notebook-fans, battery, graphics, drives, smbios
+Not here:     smu (not an AMD processor whose SMU the module knows)
+Quick report: below
+
+HardwareCockpit hardware report
+========================
+
+Tool:         hwcockpitd 0.1.0
+Build:        release
+Report:       276f633e
+Uptime:       22507 s
+Elevated:     yes
+
+PawnIO
+------
+Installed:    2.2.0.0
+Location:     C:\Program Files\PawnIO
+Interface:    2.0.0
+
+Module
+------
+Release:      0.2.11
+Name:         LpcIO
+Source:       embedded
+
+Bus mutexes (one second, every 20 ms)
+-------------------------------------
+Global\Access_ISABUS.HTP.Method      absent  0  all access 50  use only  0  closed  0  of 50
+Global\Access_PCI                    absent 50  all access  0  use only  0  closed  0  of 50
+
+Detection
+---------
+
+A slot answered with 0x5120, which matches no known family.
+The Winbond/Nuvoton/Fintek and ITE entry sequences were both tried; SMSC
+is not implemented yet. A chip that answers neither never enters
+configuration mode, so its registers return whatever was on the bus.
+
+Configuration Space
+-------------------
+Slot:         1
+After probe:  Winbond/Nuvoton/Fintek
+Response:     0x5120
+
+        00 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F
+
+ 0000   00 00 00 00 00 00 00 FE 00 00 00 00 00 00 00 00
+ 0010   00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+ 0020   51 20 07 01 00 00 00 00 00 00 00 00 01 00 00 00
+ 0030   00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+ 0040   00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+ 0050   00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+ 0060   00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+ 0070   00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+ 0080   00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+ 0090   00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+ 00A0   00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+ 00B0   00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+ 00C0   00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+ 00D0   00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+ 00E0   00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+ 00F0   00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+
+Configuration Space
+-------------------
+Slot:         1
+After probe:  ITE
+Response:     0x5120
+
+        00 01 02 03 04 05 06 07 08 09 0A 0B 0C 0D 0E 0F
+
+ 0000   00 00 00 00 00 00 00 FE 00 00 00 00 00 00 00 00
+ 0010   00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+ 0020   51 20 07 01 00 00 00 00 00 00 00 00 01 00 00 00
+ 0030   00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+ 0040   00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+ 0050   00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+ 0060   00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+ 0070   00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+ 0080   00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+ 0090   00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+ 00A0   00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+ 00B0   00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+ 00C0   00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+ 00D0   00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+ 00E0   00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+ 00F0   00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+
+Result
+------
+Recognised chips:   0
+Register dumps:     0
+Unattributable:     1
+
+NOTHING USABLE FOUND. Either this machine has no Super I/O chip HardwareCockpit
+can speak to, or it has one whose entry sequence is not implemented yet
+(SMSC is missing). On a notebook this is the normal outcome:
+there the embedded controller drives the fans.
+
+The configuration space above was captured all the same. If the chip
+answered one of the sequences and only its id is new, it can be
+identified from those bytes without visiting this machine again.
+
+Processor
+---------
+Brand:        Intel(R) Core(TM) Ultra 7 155H
+Family:       0x6  Model: 0xAA
+Module:       IntelMSR
+Reading:      CPU Package
+TjMax:        110 degC
+Throttles at: 92 degC (reported)
+Now:          80 degC
+Cores:        16
+  Core #1   73 degC               1.032 V
+  Core #2   67 degC               0.598 V
+  Core #3   68 degC               0.598 V
+  Core #4   68 degC               0.598 V
+  Core #5   68 degC               0.598 V
+  Core #6   68 degC               0.588 V
+  Core #7   69 degC               0.588 V
+  Core #8   69 degC               0.588 V
+  Core #9   69 degC               0.588 V
+  Core #10  74 degC               1.052 V
+  Core #11  85 degC               1.052 V
+  Core #12  72 degC               0.680 V
+  Core #13  67 degC               0.680 V
+  Core #14  69 degC               1.025 V
+  Core #15  68 degC                   - V
+  Core #16  68 degC                   - V
+              (clock and load are differences over time - not in a one-shot report)
+Power:        18.5 W
+Telemetry:    8086:7D0D at 00:0a.0, 0x10000 bytes of BAR0 mapped
+  GUID 0x130670b2 at 0x062e8, access type 2, MTL/0/mtl_aggregator.xml (read)
+  GUID 0x1a067002 at 0x160c8, access type 2, not in the table (not read: unknown_guid)
+  GUID 0x130671b2 at 0x06000, access type 2, MTL/1/mtl_aggregator.xml (read)
+  GUID 0x1a067102 at 0x16000, access type 2, not in the table (not read: unknown_guid)
+
+Processor power (Intel)
+-----------------------
+PL1:          65.000 W over 56.000000 s, enabled yes, clamped yes
+PL2:          65.000 W over 0.002441 s, enabled yes, clamped no
+Locked:       no
+Power info:   TDP 28.000 W, minimum -, maximum -, longest window 256.000 s
+Turbo:        4800 4800 4800 4800 4600 4600 4600 4600 MHz
+Limited package answers
+Limited cores   refused: pawnio_execute failed:  (0xC0000096)
+Limited memory  answers
+
+Processor cores (AMD)
+---------------------
+Not an AMD processor - nothing of this section is read.
+
+USB Devices
+-----------
+6 interface(s) of known vendors. One physical device can present several,
+and only one of them carries its readings.
+
+Device:       Razer Barracuda X 2.4 (1532:0550)
+Interface:    3, usage page 0xFF00, usage 0x0001 (vendor defined)
+Serial:       6e32b00aba449b94
+Status:       not a device HardwareCockpit knows
+
+Device:       CORSAIR HARPOON RGB WIRELESS Gaming Mouse (1B1C:1B5E)
+Interface:    2, usage page 0xFF42, usage 0x0002 (vendor defined)
+Serial:       26a00124dff3e5c9
+Status:       not a device HardwareCockpit knows
+
+Device:       CORSAIR HARPOON RGB WIRELESS Gaming Mouse (1B1C:1B5E)
+Interface:    1, usage page 0xFF42, usage 0x0001 (vendor defined)
+Serial:       26a00124dff3e5c9
+Status:       not a device HardwareCockpit knows
+
+Device:       Razer Barracuda X 2.4 (1532:0550)
+Interface:    3, usage page 0x000C, usage 0x0001
+Serial:       6e32b00aba449b94
+Status:       not a device HardwareCockpit knows
+
+Device:       CORSAIR HARPOON RGB WIRELESS Gaming Mouse (1B1C:1B5E)
+Interface:    0, usage page 0x0001, usage 0x0002
+Serial:       26a00124dff3e5c9
+Status:       not a device HardwareCockpit knows
+
+Device:        (1B1C:1BF0)
+Interface:    -1, usage page 0x0001, usage 0x0006
+Serial:       -
+Status:       not a device HardwareCockpit knows
+
+Graphics (NVAPI)
+----------------
+No NVIDIA driver on this machine (nvapi64.dll absent).
+
+Graphics (ADL)
+--------------
+No AMD display library on this machine (atiadlxx.dll absent).
+
+Drives
+------
+
+PhysicalDrive0  Nvme  NVMe WD PC SN560 SDDPNQE-1T00-1102
+  Serial:      9d951d75f5890ea2
+  Firmware:    74118000
+  Size:        1024209543168 bytes
+  Partitions:  5
+    #1   -   at         1048576        272629760 bytes  - free
+    #2   -   at       273678336         16777216 bytes  - free
+    #3   C:  at       290455552    1022020099584 bytes  305747492864 free
+    #4   -   at   1022311268352       1625292800 bytes  - free
+    #5   -   at   1023936561152        272629760 bytes  - free
+  Temperature: 30 C (storage stack)
+  Health:      read
+    temperature: Some(30.0)
+    others:      []
+    warning:     None
+    critical:    None
+    life left:   Some(99.0) %
+    spare left:  Some(100.0) %
+    written:     Some(18070074368000) bytes
+    read:        Some(23721009664000) bytes
+    power on:    Some(579) h
+    power cycles:Some(614)
+    errors:      Some(0)
+    table:
+      critical-warning                                0 Flags
+      composite-temperature                         303 Kelvin
+      available-spare                               100 Percent
+      available-spare-threshold                      10 Percent
+      percentage-used                                 1 Percent
+      data-read                          23721009664000 Bytes
+      data-written                       18070074368000 Bytes
+      host-reads                              874585451 Count
+      host-writes                             528629113 Count
+      controller-busy-time                         1666 Minutes
+      power-cycles                                  614 Count
+      power-on-hours                                579 Hours
+      unsafe-shutdowns                               24 Count
+      media-errors                                    0 Count
+      error-log-entries                               0 Count
+      warning-temperature-time                        0 Minutes
+      critical-temperature-time                       0 Minutes
+      temperature-sensor-1                          321 Kelvin
+      temperature-sensor-2                          303 Kelvin
+      thermal-transitions-1                           0 Count
+      thermal-transitions-2                           0 Count
+      thermal-time-1                                  0 Seconds
+      thermal-time-2                                  0 Seconds
+
+PhysicalDrive1  Usb  USB SanDisk 3.2Gen1
+  Serial:      b9e280041f3dba92
+  Firmware:    1.00
+  Size:        15401484288 bytes
+  Partitions:  2
+    #1   D:  at         1048576      15399333888 bytes  15324794880 free
+    #2   -   at     15400401408          1064448 bytes  - free
+  Temperature: - (the storage stack said nothing)
+  Health:      none (drive_silent)
+
+PhysicalDrive2  Usb  Generic Mass-Storage
+  Serial:      - (none reported)
+  Firmware:    1.11
+  Size:        - (the handle had no read access)
+  Partitions:  - (no read access to the table)
+  Temperature: - (the storage stack said nothing)
+  Health:      none (drive_silent)
+
+Memory
+------
+Performance counters: open
+with the counters : total 16636682240 used 10315894784 standby 4486160384 (counted: true) commit 25297743872 of 39276310528
+without them      : total 16636682240 used 10315894784 standby 4292222976 (counted: false) commit 25297743872 of 39276310528
+Memory devices (SMBIOS type 17): 8
+  Controller0-ChannelA | BANK 0 | 2147483648 bytes | LPDDR5 | maker Samsung (code -) | part K3KL8L80CM-MGCT
+  Controller0-ChannelB | BANK 1 | 2147483648 bytes | LPDDR5 | maker Samsung (code -) | part K3KL8L80CM-MGCT
+  Controller0-ChannelC | BANK 2 | 2147483648 bytes | LPDDR5 | maker Samsung (code -) | part K3KL8L80CM-MGCT
+  Controller0-ChannelD | BANK 3 | 2147483648 bytes | LPDDR5 | maker Samsung (code -) | part K3KL8L80CM-MGCT
+  Controller1-ChannelA | BANK 0 | 2147483648 bytes | LPDDR5 | maker Samsung (code -) | part K3KL8L80CM-MGCT
+  Controller1-ChannelB | BANK 1 | 2147483648 bytes | LPDDR5 | maker Samsung (code -) | part K3KL8L80CM-MGCT
+  Controller1-ChannelC | BANK 2 | 2147483648 bytes | LPDDR5 | maker Samsung (code -) | part K3KL8L80CM-MGCT
+  Controller1-ChannelD | BANK 3 | 2147483648 bytes | LPDDR5 | maker Samsung (code -) | part K3KL8L80CM-MGCT
+
+Memory modules on the SMBus (ADR-0180)
+--------------------------------------
+Source:       scanned for this report, as the service's start scans
+SMBIOS kinds: LPDDR5, LPDDR5, LPDDR5, LPDDR5, LPDDR5, LPDDR5, LPDDR5, LPDDR5
+Not scanned:  none of them is DDR3, DDR4 or DDR5 - the bus was not touched.
+
+Wireless
+--------
+ [0] connected false  rssi not asked  channel not asked
+The standard is not asked: Windows ties it to the location consent.
+
+Battery
+-------
+GetSystemPowerStatus: ac line 1  flag 1  percent 80  saver off  life -1  full life -1
+ [0] a system battery, shown  capabilities 0x80000000  units mWh  tag 1
+     technology 1  chemistry "OTI0" (in none of Microsoft's abbreviations)
+     design 75002 mWh  full 75034 mWh  full of design 100.04 %  cycles not reported (0)
+     name <device name>  maker <maker>  temperature not reported
+     status: power state 0x1  capacity 59665 mWh  voltage 16533 mV  rate 0 mW
+     estimated time unknown  temperature -
+     read as: level 79.5 %  remaining 59.665 Wh  rate 0.000 W  voltage 16.533 V  time -  temperature -
+Never asked: the serial number, the unique ID, the manufacture date (ADR-0186).
+
+Embedded controller (ADR-0181)
+------------------------------
+Board listed: no - its ports are not touched.
+
+Notebook fans through the firmware (ADR-0185)
+---------------------------------------------
+Model:        ASUSTeK COMPUTER INC. / S5606MA, firmware S5606MA.318
+Listed:       yes - its tables were read on S5606MA.318, the firmware running
+Interface:    ACPI\PNP0C14\ATK_0 (AsusAtkWmi_WMNB in ROOT\WMI)
+Asked now (DSTS, one call each, at most 2 s):
+  0x00110013 cpu   0x0001002a  4200 rpm                           6.96 ms
+  0x00110014 gpu   0x0001002a  4200 rpm                           6.45 ms
+  0x00110019 mode  0x0a070000  value 0, flags as read             5.39 ms
+Nothing was set.
+
+SMU table (ADR-0183)
+--------------------
+Not an AMD processor - the SMU is not asked.
+
+-- end of report --
+
+Detailed: processor - the processor, once a second
+--------------------------------------------------
+brand string:   "Intel(R) Core(TM) Ultra 7 155H"
+identification: Intel, family 0x6, model 0xaa, package thermal true
+module:         IntelMSR
+reading:        CPU Package (package)
+limit:          92.0 °C, reported (throttling point)
+TjMax:          110.0 °C
+TCC offset:     18.0 K
+chiplets:       []
+core classes:   [1, 0, 0, 0, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 0, 0]
+clocks read:    true
+per core:       temperature true, voltage reported, power false
+PL1:            65.000 W over 56.000000 s, enabled true, clamped true
+PL2:            65.000 W over 0.002441 s, enabled true, clamped false
+limits locked:  false
+power info:     TDP 28.000000 W, minimum -, maximum -, longest window 256.000000 s
+turbo (MHz):    [4800.0, 4800.0, 4800.0, 4800.0, 4600.0, 4600.0, 4600.0, 4600.0]
+limited package opened: the register answers
+limited cores   not offered: pawnio_execute failed:  (0xC0000096)
+limited memory  opened: the register answers
+
+once a second for 120 s - reading, chiplets, cores, load, limited % (package memory):
+   1 s before 76.0 | ccd [] | cores [73.0 66.0 67.0 68.0 68.0 67.0 66.0 66.0 66.0 76.0 72.0 69.0 67.0 69.0 68.0 68.0] | load [- - - - - - - - - - - - - - - -] | limited [0.0 0.0]
+   2 s before 73.0 | ccd [] | cores [71.0 66.0 66.0 67.0 66.0 66.0 66.0 66.0 66.0 75.0 71.0 68.0 67.0 68.0 68.0 68.0] | load [10.1 0.0 0.0 1.6 0.0 0.0 0.0 0.0 0.0 15.7 11.0 2.1 0.9 10.2 0.0 0.0] | limited [0.0 0.0]
+   3 s before 69.0 | ccd [] | cores [68.0 64.0 66.0 66.0 66.0 65.0 65.0 66.0 66.0 73.0 72.0 67.0 65.0 67.0 67.0 67.0] | load [11.8 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 14.0 10.1 1.9 0.0 10.2 0.0 0.0] | limited [0.0 0.0]
+   4 s before 72.0 | ccd [] | cores [68.0 65.0 65.0 66.0 66.0 66.0 65.0 65.0 66.0 74.0 73.0 68.0 64.0 71.0 67.0 67.0] | load [2.5 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 12.6 15.0 2.5 0.0 7.9 0.0 0.0] | limited [0.0 0.0]
+   5 s before 72.0 | ccd [] | cores [68.0 66.0 65.0 65.0 66.0 65.0 65.0 65.0 65.0 74.0 71.0 67.0 64.0 68.0 67.0 67.0] | load [0.8 0.0 1.6 3.1 1.6 1.6 0.0 0.0 0.0 18.5 10.2 0.0 1.6 10.1 0.0 0.0] | limited [0.0 0.0]
+   6 s before 74.0 | ccd [] | cores [70.0 64.0 65.0 65.0 65.0 65.0 65.0 65.0 65.0 74.0 71.0 66.0 66.0 67.0 67.0 67.0] | load [7.9 6.3 1.6 3.2 1.6 0.0 1.6 3.2 3.2 15.0 7.2 0.0 0.0 7.9 0.0 1.6] | limited [0.0 0.0]
+   7 s before 69.0 | ccd [] | cores [68.0 65.0 65.0 65.0 65.0 65.0 65.0 65.0 65.0 73.0 71.0 66.0 65.0 67.0 67.0 67.0] | load [8.6 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 12.5 7.1 1.6 0.0 7.0 0.0 0.0] | limited [0.0 0.0]
+   8 s before 71.0 | ccd [] | cores [70.0 65.0 66.0 65.0 65.0 65.0 64.0 64.0 65.0 75.0 69.0 67.0 66.0 67.0 67.0 67.0] | load [10.2 1.6 1.6 4.8 1.6 0.0 0.0 4.7 0.0 22.7 14.1 3.1 0.9 10.3 0.0 0.0] | limited [0.0 0.0]
+   9 s before 74.0 | ccd [] | cores [69.0 65.0 67.0 66.0 66.0 67.0 67.0 67.0 67.0 74.0 74.0 68.0 68.0 69.0 67.0 67.0] | load [7.9 6.3 3.2 6.3 3.2 3.2 4.8 9.6 9.6 17.4 11.1 3.2 1.5 8.6 0.0 0.0] | limited [0.0 0.0]
+  10 s before 72.0 | ccd [] | cores [69.0 65.0 65.0 66.0 66.0 65.0 65.0 65.0 65.0 74.0 71.0 67.0 67.0 68.0 67.0 67.0] | load [0.8 0.0 0.0 0.0 0.0 0.0 0.0 0.0 1.6 21.1 12.5 0.8 1.6 10.3 0.0 0.0] | limited [0.0 0.0]
+  11 s before 69.0 | ccd [] | cores [68.0 64.0 65.0 65.0 65.0 65.0 65.0 64.0 64.0 72.0 71.0 67.0 66.0 67.0 66.0 66.0] | load [4.7 1.6 0.0 1.6 0.0 1.6 3.2 1.6 0.0 13.1 11.6 0.8 3.9 17.7 0.0 0.0] | limited [0.0 0.0]
+  12 s before 83.0 | ccd [] | cores [76.0 70.0 71.0 71.0 71.0 70.0 70.0 70.0 70.0 80.0 78.0 73.0 70.0 70.0 68.0 68.0] | load [6.3 3.2 1.6 0.0 0.0 0.0 0.0 4.7 0.0 28.6 24.7 11.9 5.5 18.2 0.0 0.0] | limited [0.0 0.0]
+  13 s before 80.0 | ccd [] | cores [72.0 68.0 67.0 67.0 67.0 67.0 68.0 68.0 69.0 81.0 77.0 72.0 67.0 70.0 67.0 67.0] | load [8.0 0.0 0.0 0.0 0.0 0.0 0.0 1.6 0.0 18.7 17.2 7.1 4.0 14.1 0.0 0.0] | limited [0.0 0.0]
+  14 s before 85.0 | ccd [] | cores [77.0 70.0 70.0 70.0 70.0 69.0 70.0 70.0 70.0 83.0 79.0 74.0 72.0 70.0 68.0 68.0] | load [22.2 11.0 9.4 9.4 6.3 6.3 1.6 0.0 3.2 25.2 21.9 19.4 12.5 15.7 0.0 0.0] | limited [0.0 0.0]
+  15 s before 72.0 | ccd [] | cores [70.0 66.0 66.0 66.0 66.0 66.0 66.0 66.0 66.0 76.0 76.0 70.0 67.0 68.0 67.0 67.0] | load [1.6 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 16.3 11.7 0.0 1.6 7.1 0.0 0.0] | limited [0.0 0.0]
+  16 s before 72.0 | ccd [] | cores [67.0 65.0 65.0 66.0 66.0 65.0 65.0 65.0 65.0 74.0 74.0 67.0 64.0 70.0 67.0 67.0] | load [4.7 1.6 0.0 1.6 1.6 0.0 0.0 1.6 0.0 15.7 10.2 0.8 0.0 10.0 0.0 0.0] | limited [0.0 0.0]
+  17 s before 72.0 | ccd [] | cores [67.0 64.0 64.0 64.0 65.0 66.0 66.0 66.0 66.0 73.0 71.0 68.0 63.0 68.0 67.0 67.0] | load [1.6 0.0 0.0 1.6 0.0 3.2 0.0 4.8 4.8 16.6 13.4 3.2 0.8 7.1 0.0 0.0] | limited [0.0 0.0]
+  18 s before 71.0 | ccd [] | cores [70.0 65.0 64.0 65.0 66.0 65.0 66.0 66.0 66.0 75.0 77.0 68.0 66.0 69.0 67.0 67.0] | load [6.3 1.6 0.0 0.0 0.0 0.0 0.0 3.2 0.0 15.7 11.0 2.4 0.8 8.6 0.0 1.6] | limited [0.0 0.0]
+  19 s before 74.0 | ccd [] | cores [69.0 64.0 66.0 65.0 65.0 64.0 65.0 66.0 66.0 73.0 71.0 66.0 64.0 66.0 66.0 66.0] | load [11.6 4.7 4.7 3.1 3.1 3.1 0.0 1.6 1.6 19.3 13.0 5.4 0.8 13.9 0.0 0.0] | limited [0.0 0.0]
+  20 s before 68.0 | ccd [] | cores [67.0 64.0 65.0 65.0 65.0 65.0 65.0 65.0 65.0 73.0 71.0 66.0 65.0 68.0 66.0 67.0] | load [9.6 3.2 3.2 3.2 3.2 4.8 0.0 0.0 1.6 20.7 12.0 5.8 0.0 18.3 0.0 0.0] | limited [0.0 0.0]
+  21 s before 79.0 | ccd [] | cores [73.0 67.0 67.0 68.0 68.0 67.0 68.0 69.0 69.0 79.0 78.0 72.0 71.0 68.0 67.0 67.0] | load [4.7 3.2 0.0 0.0 0.0 0.0 0.0 0.0 0.0 17.9 18.0 1.6 0.8 17.2 0.0 1.6] | limited [0.0 0.0]
+  22 s before 78.0 | ccd [] | cores [73.0 69.0 69.0 70.0 69.0 68.0 68.0 68.0 69.0 75.0 75.0 70.0 69.0 68.0 68.0 68.0] | load [17.4 4.7 6.3 3.2 6.3 4.7 3.2 1.6 6.3 27.0 17.2 11.9 10.3 16.5 0.0 0.0] | limited [0.0 0.0]
+  23 s before 76.0 | ccd [] | cores [73.0 69.0 69.0 69.0 68.0 67.0 67.0 67.0 67.0 80.0 75.0 69.0 70.0 68.0 68.0 68.0] | load [16.3 7.9 14.1 4.7 0.0 3.2 6.3 4.7 6.3 23.9 17.9 8.6 3.9 15.4 0.0 0.0] | limited [0.0 0.0]
+  24 s before 76.0 | ccd [] | cores [72.0 65.0 65.0 68.0 67.0 67.0 67.0 66.0 66.0 74.0 71.0 68.0 66.0 67.0 67.0 67.0] | load [5.5 0.0 1.6 1.6 1.6 1.6 1.6 3.2 6.3 6.3 6.3 6.5 9.1 7.2 0.0 0.0] | limited [0.0 0.0]
+  25 s before 72.0 | ccd [] | cores [69.0 65.0 65.0 66.0 66.0 66.0 65.0 65.0 66.0 74.0 73.0 68.0 63.0 68.0 67.0 67.0] | load [5.4 3.1 1.6 1.6 3.1 1.6 3.1 3.1 1.6 21.8 12.4 3.3 3.8 10.0 0.0 0.0] | limited [0.0 0.0]
+  26 s before 71.0 | ccd [] | cores [69.0 65.0 66.0 66.0 66.0 65.0 65.0 66.0 67.0 74.0 74.0 68.0 64.0 68.0 67.0 67.0] | load [15.1 8.0 1.6 3.2 1.6 3.2 1.6 3.2 6.4 23.9 22.3 7.5 4.8 16.7 0.0 0.0] | limited [0.0 0.0]
+  27 s before 71.0 | ccd [] | cores [69.0 65.0 65.0 65.0 65.0 66.0 66.0 66.0 67.0 75.0 75.0 68.0 66.0 67.0 67.0 67.0] | load [5.5 4.7 1.6 0.0 0.0 0.0 0.0 0.0 1.6 19.4 11.8 0.8 0.8 7.9 0.0 1.6] | limited [0.0 0.0]
+  28 s before 72.0 | ccd [] | cores [70.0 65.0 65.0 65.0 66.0 65.0 66.0 66.0 66.0 75.0 73.0 67.0 66.0 67.0 67.0 67.0] | load [5.5 1.6 1.6 1.6 0.0 0.0 1.6 0.0 1.6 13.4 7.9 0.9 0.0 11.8 0.0 0.0] | limited [0.0 0.0]
+  29 s before 69.0 | ccd [] | cores [70.0 64.0 64.0 64.0 66.0 66.0 65.0 65.0 65.0 70.0 69.0 66.0 66.0 65.0 66.0 66.0] | load [8.7 0.0 0.0 0.0 0.0 0.0 0.0 0.0 1.6 18.0 14.1 4.7 3.1 8.6 0.0 0.0] | limited [0.0 0.0]
+  30 s before 73.0 | ccd [] | cores [71.0 64.0 65.0 66.0 66.0 66.0 66.0 67.0 66.0 76.0 75.0 70.0 69.0 71.0 67.0 67.0] | load [5.5 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 17.1 11.0 0.8 2.2 7.9 0.0 0.0] | limited [0.0 0.0]
+  31 s load   94.0 | ccd [] | cores [92.0 82.0 83.0 83.0 83.0 82.0 82.0 82.0 82.0 92.0 92.0 91.0 93.0 92.0 71.0 71.0] | load [100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 99.3 99.3 100.0 0.0 0.0] | limited [0.0 0.0]
+  32 s load   93.0 | ccd [] | cores [90.0 82.0 82.0 82.0 82.0 82.0 82.0 82.0 82.0 92.0 92.0 92.0 91.0 92.0 72.0 72.0] | load [100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 0.0 0.0] | limited [0.0 0.0]
+  33 s load   93.0 | ccd [] | cores [94.0 84.0 84.0 84.0 84.0 82.0 82.0 83.0 83.0 93.0 92.0 91.0 92.0 92.0 73.0 73.0] | load [100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 0.0 0.0] | limited [0.0 0.0]
+  34 s load   92.0 | ccd [] | cores [93.0 84.0 84.0 84.0 84.0 84.0 84.0 84.0 84.0 92.0 92.0 91.0 91.0 92.0 74.0 74.0] | load [100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 0.0 0.0] | limited [0.0 0.0]
+  35 s load   92.0 | ccd [] | cores [92.0 84.0 84.0 84.0 84.0 83.0 83.0 84.0 84.0 91.0 92.0 91.0 92.0 90.0 75.0 75.0] | load [100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 0.0 0.0] | limited [0.0 0.0]
+  36 s load   92.0 | ccd [] | cores [92.0 84.0 84.0 84.0 84.0 84.0 84.0 84.0 84.0 92.0 92.0 91.0 93.0 92.0 75.0 75.0] | load [100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 0.0 0.0] | limited [0.0 0.0]
+  37 s load   92.0 | ccd [] | cores [93.0 85.0 85.0 85.0 85.0 84.0 84.0 84.0 84.0 92.0 92.0 91.0 93.0 90.0 76.0 76.0] | load [100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 0.0 0.0] | limited [0.0 0.0]
+  38 s load   93.0 | ccd [] | cores [92.0 85.0 85.0 85.0 85.0 84.0 84.0 84.0 84.0 92.0 92.0 91.0 91.0 92.0 77.0 77.0] | load [100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 0.0 0.0] | limited [0.0 0.0]
+  39 s load   92.0 | ccd [] | cores [92.0 85.0 85.0 85.0 85.0 85.0 85.0 85.0 85.0 92.0 93.0 91.0 92.0 91.0 77.0 77.0] | load [100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 0.0 0.0] | limited [0.0 0.0]
+  40 s load   92.0 | ccd [] | cores [92.0 86.0 86.0 86.0 86.0 85.0 85.0 85.0 85.0 91.0 92.0 91.0 92.0 92.0 78.0 78.0] | load [100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 0.0 0.0] | limited [0.0 0.0]
+  41 s load   92.0 | ccd [] | cores [92.0 87.0 87.0 86.0 86.0 86.0 86.0 86.0 86.0 92.0 92.0 92.0 92.0 92.0 79.0 79.0] | load [100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 0.0 0.0] | limited [0.0 0.0]
+  42 s load   92.0 | ccd [] | cores [92.0 86.0 86.0 86.0 86.0 86.0 86.0 85.0 85.0 92.0 93.0 91.0 92.0 92.0 78.0 79.0] | load [100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 0.0 0.0] | limited [0.0 0.0]
+  43 s load   92.0 | ccd [] | cores [92.0 86.0 86.0 86.0 86.0 86.0 86.0 86.0 86.0 92.0 93.0 92.0 93.0 91.0 79.0 79.0] | load [100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 0.0 0.0] | limited [0.0 0.0]
+  44 s load   93.0 | ccd [] | cores [92.0 86.0 86.0 86.0 86.0 86.0 86.0 86.0 86.0 92.0 92.0 91.0 92.0 93.0 79.0 79.0] | load [100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 0.0 0.0] | limited [0.0 0.0]
+  45 s load   93.0 | ccd [] | cores [92.0 87.0 87.0 86.0 86.0 86.0 86.0 87.0 87.0 92.0 92.0 92.0 93.0 92.0 79.0 79.0] | load [100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 0.0 0.0] | limited [0.0 0.0]
+  46 s load   92.0 | ccd [] | cores [92.0 86.0 87.0 87.0 87.0 87.0 87.0 86.0 86.0 92.0 93.0 91.0 92.0 93.0 79.0 79.0] | load [100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 0.0 0.0] | limited [0.0 0.0]
+  47 s load   93.0 | ccd [] | cores [92.0 87.0 87.0 87.0 87.0 86.0 86.0 87.0 87.0 92.0 93.0 91.0 92.0 92.0 80.0 80.0] | load [100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 1.6 0.0] | limited [0.0 0.0]
+  48 s load   92.0 | ccd [] | cores [92.0 88.0 88.0 88.0 88.0 88.0 88.0 88.0 88.0 92.0 92.0 92.0 92.0 92.0 80.0 80.0] | load [93.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 58.6 58.6 93.0 65.7 65.7 0.0 0.0] | limited [0.0 0.0]
+  49 s load   92.0 | ccd [] | cores [93.0 88.0 88.0 88.0 88.0 88.0 88.0 88.0 88.0 93.0 93.0 91.0 91.0 92.0 80.0 80.0] | load [78.8 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 50.4 50.4 87.5 63.0 72.7 0.0 0.0] | limited [0.0 0.0]
+  50 s load   92.0 | ccd [] | cores [91.0 89.0 89.0 89.0 89.0 89.0 88.0 88.0 88.0 92.0 94.0 93.0 90.0 90.0 81.0 81.0] | load [66.5 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 50.4 49.7 67.2 81.4 84.4 0.0 0.0] | limited [0.0 0.0]
+  51 s load   93.0 | ccd [] | cores [92.0 89.0 89.0 89.0 89.0 88.0 88.0 88.0 88.0 92.0 92.0 91.0 91.0 92.0 81.0 81.0] | load [73.3 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 50.0 54.0 73.1 67.2 85.2 0.0 0.0] | limited [0.0 0.0]
+  52 s load   94.0 | ccd [] | cores [94.0 88.0 88.0 88.0 88.0 88.0 88.0 88.0 88.0 92.0 92.0 93.0 90.0 91.0 81.0 81.0] | load [66.5 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 50.0 50.0 66.5 83.2 83.2 0.0 0.0] | limited [0.0 0.0]
+  53 s load   92.0 | ccd [] | cores [92.0 88.0 88.0 88.0 88.0 88.0 88.0 88.0 88.0 92.0 93.0 91.0 95.0 90.0 81.0 81.0] | load [73.9 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 50.0 50.0 73.9 69.5 81.7 0.0 0.0] | limited [0.0 0.0]
+  54 s load   92.0 | ccd [] | cores [91.0 89.0 89.0 89.0 89.0 88.0 89.0 89.0 88.0 92.0 93.0 91.0 93.0 91.0 81.0 81.0] | load [63.1 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 49.7 49.7 81.2 82.7 73.2 0.0 0.0] | limited [0.0 0.0]
+  55 s load   92.0 | ccd [] | cores [92.0 88.0 88.0 88.0 89.0 88.0 88.0 88.0 88.0 92.0 93.0 91.0 90.0 92.0 81.0 81.0] | load [82.3 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 50.5 50.5 66.7 69.3 83.1 0.0 0.0] | limited [0.0 0.0]
+  56 s load   92.0 | ccd [] | cores [91.0 88.0 88.0 88.0 88.0 88.0 88.0 89.0 89.0 92.0 91.0 91.0 92.0 91.0 81.0 81.0] | load [77.5 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 49.7 49.7 72.5 73.3 77.6 0.0 0.0] | limited [0.0 0.0]
+  57 s load   92.0 | ccd [] | cores [92.0 88.0 88.0 88.0 88.0 88.0 88.0 88.0 88.0 92.0 92.0 92.0 92.0 91.0 82.0 82.0] | load [72.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 50.4 50.4 74.3 78.2 76.4 0.0 0.0] | limited [0.0 0.0]
+  58 s load   92.0 | ccd [] | cores [92.0 88.0 88.0 88.0 89.0 89.0 89.0 89.0 89.0 92.0 92.0 92.0 92.0 92.0 81.0 81.0] | load [74.3 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 49.7 49.7 67.0 75.2 82.7 0.0 0.0] | limited [0.0 0.0]
+  59 s load   92.0 | ccd [] | cores [92.0 88.0 88.0 89.0 89.0 89.0 89.0 89.0 89.0 92.0 93.0 92.0 93.0 92.0 82.0 82.0] | load [79.4 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 50.0 50.0 72.8 74.1 73.9 0.0 0.0] | limited [0.0 0.0]
+  60 s load   94.0 | ccd [] | cores [93.0 89.0 89.0 89.0 89.0 89.0 89.0 88.0 90.0 93.0 93.0 93.0 92.0 92.0 82.0 82.0] | load [80.4 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 50.0 50.0 70.7 85.7 62.5 0.0 0.0] | limited [0.0 0.0]
+  61 s load   92.0 | ccd [] | cores [92.0 89.0 89.0 89.0 89.0 89.0 89.0 89.0 89.0 92.0 93.0 91.0 91.0 92.0 82.0 82.0] | load [74.7 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 50.4 50.4 71.5 76.6 79.7 0.0 0.0] | limited [0.0 0.0]
+  62 s load   93.0 | ccd [] | cores [92.0 89.0 89.0 89.0 89.0 89.0 89.0 89.0 90.0 92.0 92.0 92.0 93.0 93.0 82.0 82.0] | load [84.4 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 50.0 50.0 84.4 64.8 64.8 0.0 0.0] | limited [0.0 0.0]
+  63 s load   92.0 | ccd [] | cores [92.0 89.0 89.0 89.0 89.0 89.0 90.0 89.0 89.0 92.0 92.0 91.0 92.0 93.0 82.0 82.0] | load [77.2 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 50.0 50.0 77.2 72.9 72.9 0.0 1.6] | limited [0.0 0.0]
+  64 s load   92.0 | ccd [] | cores [92.0 89.0 89.0 89.0 88.0 89.0 89.0 88.0 88.0 91.0 92.0 91.0 92.0 92.0 82.0 82.0] | load [68.3 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 50.0 50.0 68.3 82.4 82.4 0.0 1.6] | limited [0.0 0.0]
+  65 s load   94.0 | ccd [] | cores [90.0 89.0 89.0 89.0 88.0 89.0 89.0 89.0 89.0 91.0 92.0 93.0 91.0 93.0 82.0 82.0] | load [67.2 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 50.0 50.0 83.6 65.1 81.8 1.6 0.0] | limited [0.0 0.0]
+  66 s load   93.0 | ccd [] | cores [92.0 89.0 89.0 89.0 89.0 90.0 90.0 89.0 90.0 92.0 92.0 91.0 91.0 93.0 82.0 82.0] | load [67.7 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 50.0 50.0 83.6 67.7 83.6 0.0 0.0] | limited [0.0 0.0]
+  67 s load   93.0 | ccd [] | cores [92.0 89.0 89.0 89.0 89.0 89.0 89.0 90.0 90.0 92.0 93.0 92.0 92.0 92.0 82.0 82.0] | load [69.6 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 50.4 50.4 80.8 71.2 79.3 0.0 0.0] | limited [0.0 0.0]
+  68 s load   92.0 | ccd [] | cores [92.0 89.0 88.0 88.0 88.0 89.0 89.0 89.0 89.0 93.0 93.0 92.0 93.0 91.0 82.0 82.0] | load [79.1 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 49.7 49.7 69.6 66.5 82.6 0.0 0.0] | limited [0.0 0.0]
+  69 s load   93.0 | ccd [] | cores [92.0 89.0 89.0 89.0 89.0 90.0 90.0 90.0 90.0 93.0 92.0 92.0 93.0 92.0 82.0 82.0] | load [82.1 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 50.0 50.0 65.9 68.0 84.3 0.0 0.0] | limited [0.0 0.0]
+  70 s load   93.0 | ccd [] | cores [92.0 90.0 90.0 90.0 90.0 90.0 90.0 91.0 91.0 92.0 91.0 92.0 93.0 93.0 83.0 83.0] | load [76.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 49.7 49.7 97.0 74.1 53.5 0.0 0.0] | limited [0.0 0.0]
+  71 s load   93.0 | ccd [] | cores [92.0 89.0 89.0 89.0 89.0 90.0 90.0 90.0 90.0 92.0 92.0 92.0 92.0 92.0 82.0 82.0] | load [78.3 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 50.0 50.0 72.3 72.3 77.7 0.0 0.0] | limited [0.0 0.0]
+  72 s load   92.0 | ccd [] | cores [89.0 89.0 89.0 89.0 89.0 90.0 90.0 90.0 90.0 92.0 93.0 92.0 93.0 93.0 83.0 83.0] | load [85.9 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 50.0 50.0 63.9 63.9 85.9 0.0 0.0] | limited [0.0 0.0]
+  73 s load   93.0 | ccd [] | cores [91.0 89.0 89.0 89.0 89.0 90.0 90.0 90.0 90.0 92.0 93.0 92.0 92.0 92.0 83.0 83.0] | load [74.7 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 50.0 50.0 77.5 75.4 73.3 0.0 0.0] | limited [0.0 0.0]
+  74 s load   93.0 | ccd [] | cores [92.0 89.0 89.0 89.0 89.0 90.0 90.0 90.0 90.0 92.0 93.0 92.0 92.0 92.0 82.0 82.0] | load [82.2 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 50.0 50.0 72.7 67.5 78.2 0.0 0.0] | limited [0.0 0.0]
+  75 s load   92.0 | ccd [] | cores [91.0 89.0 89.0 89.0 89.0 88.0 90.0 90.0 90.0 91.0 92.0 91.0 90.0 91.0 83.0 82.0] | load [76.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 50.4 50.4 70.6 75.4 77.7 0.0 0.0] | limited [0.0 0.0]
+  76 s load   94.0 | ccd [] | cores [91.0 89.0 89.0 89.0 89.0 90.0 90.0 89.0 89.0 91.0 93.0 94.0 94.0 91.0 82.0 82.0] | load [76.7 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 50.0 50.0 73.4 67.3 82.4 0.0 1.7] | limited [0.0 0.0]
+  77 s load   93.0 | ccd [] | cores [93.0 90.0 90.0 90.0 90.0 90.0 90.0 90.0 90.0 93.0 93.0 91.0 92.0 93.0 83.0 83.0] | load [78.3 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 50.0 50.0 72.4 72.4 78.3 0.0 0.0] | limited [0.0 0.0]
+  78 s load   93.0 | ccd [] | cores [91.0 89.0 89.0 89.0 89.0 90.0 89.0 89.0 89.0 92.0 93.0 92.0 93.0 94.0 83.0 83.0] | load [77.4 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 49.7 49.7 71.5 71.5 77.4 0.0 0.0] | limited [0.0 0.0]
+  79 s load   93.0 | ccd [] | cores [93.0 89.0 89.0 89.0 89.0 90.0 90.0 90.0 90.0 93.0 92.0 91.0 92.0 92.0 83.0 83.0] | load [72.1 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 49.7 49.7 70.6 80.0 78.5 0.0 0.0] | limited [0.0 0.0]
+  80 s load   92.0 | ccd [] | cores [92.0 90.0 90.0 90.0 90.0 90.0 90.0 90.0 90.0 92.0 92.0 92.0 92.0 92.0 83.0 83.0] | load [83.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 50.8 50.0 83.0 67.0 66.5 0.0 0.0] | limited [0.0 0.0]
+  81 s load   93.0 | ccd [] | cores [92.0 89.0 89.0 89.0 89.0 90.0 90.0 90.0 90.0 92.0 92.0 92.0 92.0 92.0 83.0 83.0] | load [100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 50.0 50.0 100.0 50.4 50.0 0.0 0.0] | limited [0.0 0.0]
+  82 s load   92.0 | ccd [] | cores [93.0 90.0 90.0 90.0 90.0 90.0 89.0 90.0 90.0 92.0 93.0 91.0 92.0 92.0 83.0 83.0] | load [100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 50.0 50.0 100.0 50.0 50.0 0.0 0.0] | limited [0.0 0.0]
+  83 s load   92.0 | ccd [] | cores [92.0 89.0 89.0 90.0 90.0 90.0 90.0 90.0 90.0 92.0 92.0 91.0 91.0 92.0 83.0 83.0] | load [91.6 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 50.8 50.0 90.2 59.0 59.9 0.0 0.0] | limited [0.0 0.0]
+  84 s load   93.0 | ccd [] | cores [92.0 90.0 90.0 90.0 90.0 90.0 90.0 90.0 90.0 92.0 93.0 92.0 93.0 92.0 83.0 83.0] | load [54.7 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 50.0 50.0 96.8 54.8 96.0 0.0 0.0] | limited [0.0 0.0]
+  85 s load   93.0 | ccd [] | cores [91.0 90.0 90.0 90.0 90.0 90.0 90.0 90.0 89.0 93.0 94.0 94.0 90.0 92.0 83.0 83.0] | load [100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 50.0 50.0 49.7 52.4 96.3 0.0 0.0] | limited [0.0 0.0]
+  86 s load   93.0 | ccd [] | cores [93.0 90.0 90.0 90.0 90.0 90.0 90.0 89.0 89.0 93.0 92.0 91.0 91.0 92.0 83.0 83.0] | load [92.2 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 50.0 50.8 58.2 58.6 91.5 0.0 0.0] | limited [0.0 0.0]
+  87 s load   92.0 | ccd [] | cores [93.0 90.0 90.0 90.0 90.0 90.0 90.0 90.0 90.0 92.0 93.0 92.0 93.0 92.0 83.0 83.0] | load [70.1 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 50.8 50.0 75.4 80.0 75.2 0.0 0.0] | limited [0.0 0.0]
+  88 s load   93.0 | ccd [] | cores [92.0 90.0 90.0 90.0 90.0 89.0 89.0 90.0 90.0 92.0 93.0 91.0 90.0 92.0 83.0 83.0] | load [96.9 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 50.0 50.0 96.9 53.2 53.2 0.0 0.0] | limited [0.0 0.0]
+  89 s load   93.0 | ccd [] | cores [93.0 90.0 90.0 90.0 90.0 90.0 90.0 89.0 89.0 92.0 93.0 92.0 91.0 91.0 83.0 83.0] | load [66.2 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 50.0 50.4 66.2 83.9 83.9 0.0 0.0] | limited [0.0 0.0]
+  90 s load   92.0 | ccd [] | cores [92.0 89.0 89.0 89.0 89.0 90.0 90.0 90.0 90.0 92.0 92.0 92.0 91.0 91.0 83.0 83.0] | load [67.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 100.0 50.9 49.6 64.0 83.8 86.4 0.0 0.0] | limited [0.0 0.0]
+  91 s after  92.0 | ccd [] | cores [88.0 82.0 82.0 82.0 82.0 85.0 85.0 85.0 86.0 92.0 92.0 85.0 87.0 83.0 82.0 82.0] | load [23.3 3.2 43.1 0.0 0.0 18.5 30.8 12.4 3.1 13.9 11.6 13.7 19.9 21.6 0.0 0.0] | limited [0.0 0.0]
+  92 s after  91.0 | ccd [] | cores [82.0 80.0 80.0 82.0 82.0 81.0 80.0 80.0 81.0 88.0 89.0 87.0 79.0 84.0 81.0 81.0] | load [4.8 1.6 8.0 0.0 0.0 4.8 4.8 1.6 1.6 12.0 9.6 2.4 10.3 11.2 0.0 0.0] | limited [0.0 0.0]
+  93 s after  88.0 | ccd [] | cores [84.0 80.0 80.0 80.0 82.0 81.0 81.0 81.0 81.0 96.0 89.0 86.0 81.0 84.0 80.0 80.0] | load [3.2 0.0 0.0 0.0 0.0 1.6 0.0 0.0 0.0 14.9 14.0 7.9 0.0 11.0 0.0 0.0] | limited [0.0 0.0]
+  94 s after  92.0 | ccd [] | cores [82.0 80.0 79.0 79.0 79.0 80.0 80.0 80.0 80.0 85.0 88.0 86.0 78.0 81.0 79.0 79.0] | load [5.6 0.0 3.2 0.0 0.0 3.1 1.6 0.0 3.1 11.6 11.8 10.0 0.8 12.0 0.0 0.0] | limited [0.0 0.0]
+  95 s after  86.0 | ccd [] | cores [82.0 79.0 79.0 80.0 80.0 78.0 78.0 79.0 78.0 88.0 88.0 84.0 77.0 78.0 79.0 79.0] | load [3.2 1.6 1.6 0.0 0.0 1.6 0.0 1.6 1.6 15.1 11.0 15.1 0.8 10.9 0.0 1.6] | limited [0.0 0.0]
+  96 s after  86.0 | ccd [] | cores [82.0 78.0 79.0 80.0 80.0 78.0 79.0 79.0 80.0 90.0 92.0 87.0 77.0 84.0 79.0 79.0] | load [4.8 4.7 1.6 1.6 1.6 0.0 3.2 0.0 3.2 18.0 21.9 14.9 3.2 11.8 0.0 0.0] | limited [0.0 0.0]
+  97 s after  86.0 | ccd [] | cores [83.0 81.0 81.0 82.0 82.0 79.0 80.0 80.0 79.0 89.0 93.0 86.0 80.0 82.0 79.0 79.0] | load [7.8 0.0 3.2 4.7 0.0 7.9 1.6 0.0 0.0 21.1 19.7 11.8 0.0 12.5 0.0 0.0] | limited [0.0 0.0]
+  98 s after  85.0 | ccd [] | cores [82.0 78.0 77.0 77.0 77.0 75.0 74.0 74.0 74.0 86.0 75.0 76.0 82.0 78.0 78.0 78.0] | load [14.1 0.0 14.1 7.9 3.2 12.5 4.7 1.6 4.7 9.4 10.9 14.1 18.8 14.2 0.0 0.0] | limited [0.0 0.0]
+  99 s after  87.0 | ccd [] | cores [84.0 78.0 78.0 78.0 78.0 73.0 73.0 73.0 74.0 87.0 73.0 75.0 83.0 78.0 78.0 78.0] | load [10.1 0.0 1.6 0.0 0.0 0.0 3.1 0.0 1.6 17.0 0.0 2.4 13.9 9.4 0.0 0.0] | limited [0.0 0.0]
+ 100 s after  88.0 | ccd [] | cores [84.0 77.0 77.0 79.0 79.0 73.0 73.0 73.0 73.0 90.0 73.0 74.0 83.0 79.0 77.0 77.0] | load [8.7 0.0 0.0 0.0 0.0 3.2 0.0 0.0 1.6 13.5 0.0 0.0 12.7 10.2 0.0 0.0] | limited [0.0 0.0]
+ 101 s after  89.0 | ccd [] | cores [84.0 78.0 77.0 77.0 78.0 72.0 72.0 72.0 72.0 90.0 71.0 73.0 82.0 78.0 77.0 77.0] | load [3.2 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 17.2 0.8 0.0 7.9 6.3 0.0 0.0] | limited [0.0 0.0]
+ 102 s after  86.0 | ccd [] | cores [80.0 76.0 78.0 78.0 78.0 71.0 72.0 72.0 72.0 88.0 71.0 74.0 81.0 80.0 76.0 76.0] | load [3.9 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 18.8 0.0 0.8 11.0 6.3 0.0 0.0] | limited [0.0 0.0]
+ 103 s after  85.0 | ccd [] | cores [80.0 77.0 76.0 76.0 77.0 71.0 71.0 72.0 72.0 88.0 71.0 74.0 83.0 78.0 76.0 76.0] | load [2.6 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 14.9 0.0 0.8 11.0 7.1 0.0 0.0] | limited [0.0 0.0]
+ 104 s after  80.0 | ccd [] | cores [78.0 75.0 75.0 75.0 75.0 71.0 71.0 71.0 71.0 80.0 69.0 72.0 79.0 78.0 75.0 75.0] | load [5.8 0.0 1.6 0.0 0.0 1.6 3.2 1.6 1.6 14.7 0.8 0.8 13.1 13.2 0.0 0.0] | limited [0.0 0.0]
+ 105 s after  79.0 | ccd [] | cores [78.0 73.0 74.0 74.0 74.0 71.0 71.0 71.0 71.0 85.0 69.0 71.0 80.0 74.0 75.0 75.0] | load [8.0 0.0 0.0 0.0 0.0 1.6 0.0 0.0 0.0 12.0 0.9 1.6 15.1 6.3 0.0 0.0] | limited [0.0 0.0]
+ 106 s after  81.0 | ccd [] | cores [76.0 73.0 74.0 74.0 74.0 71.0 71.0 71.0 71.0 84.0 69.0 71.0 80.0 76.0 75.0 74.0] | load [3.1 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 15.4 0.0 0.8 10.8 9.3 0.0 0.0] | limited [0.0 0.0]
+ 107 s after  80.0 | ccd [] | cores [77.0 74.0 74.0 74.0 74.0 70.0 70.0 70.0 70.0 80.0 69.0 70.0 78.0 75.0 74.0 74.0] | load [6.3 0.0 0.0 0.0 0.0 3.2 1.6 1.6 3.2 16.5 0.0 1.6 18.8 16.5 0.0 0.0] | limited [0.0 0.0]
+ 108 s after  82.0 | ccd [] | cores [76.0 73.0 74.0 73.0 73.0 70.0 70.0 70.0 69.0 83.0 68.0 71.0 81.0 76.0 74.0 74.0] | load [7.1 0.0 1.6 0.0 0.0 0.0 0.0 0.0 0.0 16.7 0.8 1.6 12.0 11.9 1.6 0.0] | limited [0.0 0.0]
+ 109 s after  79.0 | ccd [] | cores [77.0 72.0 73.0 73.0 74.0 69.0 69.0 70.0 69.0 83.0 68.0 70.0 76.0 75.0 74.0 74.0] | load [10.2 0.0 1.6 1.6 0.0 1.6 1.6 0.0 0.0 20.4 0.0 3.3 7.9 13.3 0.0 0.0] | limited [0.0 0.0]
+ 110 s after  80.0 | ccd [] | cores [78.0 73.0 72.0 74.0 73.0 69.0 69.0 69.0 69.0 82.0 68.0 70.0 78.0 74.0 73.0 73.0] | load [7.9 0.0 0.0 0.0 0.0 1.6 3.2 0.0 0.0 15.7 0.0 0.0 8.6 9.4 0.0 0.0] | limited [0.0 0.0]
+ 111 s after  84.0 | ccd [] | cores [82.0 75.0 75.0 76.0 76.0 71.0 71.0 71.0 71.0 86.0 76.0 76.0 80.0 78.0 74.0 74.0] | load [7.8 0.0 0.0 3.1 0.0 1.6 0.0 1.6 0.0 25.6 1.7 3.9 14.8 12.5 0.0 0.0] | limited [0.0 0.0]
+ 112 s after  83.0 | ccd [] | cores [79.0 73.0 74.0 74.0 74.0 69.0 69.0 69.0 69.0 82.0 69.0 70.0 74.0 75.0 73.0 73.0] | load [10.3 0.0 0.0 0.0 0.0 1.6 0.0 0.0 0.0 25.5 - 4.0 7.9 11.1 0.0 0.0] | limited [0.0 0.0]
+ 113 s after  80.0 | ccd [] | cores [77.0 72.0 72.0 73.0 73.0 69.0 69.0 69.0 69.0 84.0 67.0 71.0 74.0 74.0 73.0 73.0] | load [9.4 0.0 0.0 0.0 0.0 1.6 0.0 0.0 0.0 12.2 0.0 0.0 5.5 7.9 0.0 0.0] | limited [0.0 0.0]
+ 114 s after  80.0 | ccd [] | cores [77.0 72.0 72.0 72.0 72.0 69.0 68.0 68.0 69.0 79.0 68.0 69.0 74.0 72.0 72.0 72.0] | load [7.9 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 13.2 0.0 0.0 4.0 6.3 0.0 0.0] | limited [0.0 0.0]
+ 115 s after  79.0 | ccd [] | cores [76.0 71.0 71.0 71.0 72.0 67.0 67.0 67.0 67.0 81.0 67.0 68.0 75.0 71.0 72.0 72.0] | load [9.4 0.0 1.6 0.0 1.6 0.0 0.0 0.0 1.6 15.9 0.0 0.0 6.2 3.9 0.0 0.0] | limited [0.0 0.0]
+ 116 s after  76.0 | ccd [] | cores [75.0 70.0 70.0 71.0 71.0 68.0 68.0 68.0 68.0 78.0 66.0 68.0 71.0 71.0 72.0 72.0] | load [10.4 0.0 0.0 0.0 1.6 3.2 0.0 0.0 0.0 17.1 1.1 0.9 5.6 14.3 0.0 0.0] | limited [0.0 0.0]
+ 117 s after  75.0 | ccd [] | cores [74.0 70.0 70.0 71.0 71.0 67.0 67.0 67.0 67.0 77.0 66.0 69.0 71.0 72.0 71.0 71.0] | load [10.1 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 9.4 0.0 0.0 3.2 11.0 0.0 0.0] | limited [0.0 0.0]
+ 118 s after  78.0 | ccd [] | cores [76.0 71.0 72.0 73.0 71.0 68.0 68.0 67.0 67.0 82.0 67.0 69.0 74.0 73.0 72.0 72.0] | load [12.5 1.6 0.0 1.6 0.0 0.0 1.6 1.6 3.1 16.3 0.0 3.2 7.8 10.1 0.0 0.0] | limited [0.0 0.0]
+ 119 s after  80.0 | ccd [] | cores [75.0 70.0 71.0 72.0 72.0 67.0 67.0 67.0 67.0 78.0 66.0 68.0 73.0 71.0 71.0 71.0] | load [7.1 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 17.5 0.0 0.0 6.3 7.9 0.0 0.0] | limited [0.0 0.0]
+ 120 s after  76.0 | ccd [] | cores [74.0 70.0 70.0 70.0 71.0 67.0 67.0 67.0 67.0 82.0 67.0 68.0 75.0 70.0 71.0 71.0] | load [7.1 0.0 0.0 1.6 1.6 0.0 0.0 0.0 0.0 19.4 0.8 3.2 7.1 11.8 0.0 0.0] | limited [0.0 0.0]
+
+Detailed: energy - the processor's energy counters, once a second
+-----------------------------------------------------------------
+processor: Intel(R) Core(TM) Ultra 7 155H (Intel, family 0x6, model 0xaa)
+package   opened: the register answers and has counted
+cores     opened: the register answers and has counted
+graphics  opened: the register answers and has counted
+memory    not offered: no register for it on this processor, a unit that reads as nothing, or a counter that reads nought
+platform  not offered: no register for it on this processor, a unit that reads as nothing, or a counter that reads nought
+
+watts, once a second for 120 s:
+  package     cores  graphics
+   1 s before     21.47     15.11      0.15
+   2 s before     20.89     14.54      0.17
+   3 s before     18.26     12.02      0.17
+   4 s before     18.33     12.12      0.14
+   5 s before     18.40     12.21      0.12
+   6 s before     19.80     13.57      0.11
+   7 s before     17.35     11.24      0.16
+   8 s before     18.82     12.50      0.22
+   9 s before     19.37     12.92      0.27
+  10 s before     20.00     13.72      0.16
+  11 s before     18.90     12.62      0.13
+  12 s before     26.51     20.08      0.14
+  13 s before     25.79     19.38      0.17
+  14 s before     30.69     24.37      0.18
+  15 s before     18.37     12.19      0.12
+  16 s before     18.20     12.02      0.12
+  17 s before     18.96     12.78      0.11
+  18 s before     19.01     12.85      0.11
+  19 s before     18.36     12.09      0.16
+  20 s before     20.55     14.22      0.20
+  21 s before     21.10     14.85      0.16
+  22 s before     29.97     23.44      0.20
+  23 s before     22.92     16.14      0.45
+  24 s before     18.50     12.12      0.29
+  25 s before     20.37     14.15      0.19
+  26 s before     22.26     15.87      0.18
+  27 s before     19.93     13.67      0.12
+  28 s before     19.43     13.21      0.13
+  29 s before     20.92     14.56      0.18
+  30 s before     20.30     13.99      0.17
+  31 s load       50.98     47.42      0.26
+  32 s load       49.77     46.21      0.23
+  33 s load       48.18     44.54      0.24
+  34 s load       49.57     46.14      0.18
+  35 s load       50.12     46.75      0.20
+  36 s load       47.12     43.78      0.26
+  37 s load       47.30     44.02      0.15
+  38 s load       46.05     42.69      0.15
+  39 s load       46.08     42.62      0.19
+  40 s load       46.08     42.14      0.20
+  41 s load       42.98     38.46      0.20
+  42 s load       43.58     40.27      0.23
+  43 s load       43.83     40.33      0.17
+  44 s load       47.25     43.84      0.16
+  45 s load       42.33     38.68      0.22
+  46 s load       43.64     40.17      0.26
+  47 s load       43.81     40.05      0.22
+  48 s load       40.76     37.42      0.16
+  49 s load       44.10     40.55      0.19
+  50 s load       42.29     38.47      0.21
+  51 s load       42.25     38.28      0.25
+  52 s load       41.05     37.17      0.21
+  53 s load       42.35     38.50      0.23
+  54 s load       41.65     38.03      0.19
+  55 s load       41.27     37.65      0.16
+  56 s load       40.48     36.68      0.24
+  57 s load       39.79     36.12      0.23
+  58 s load       39.28     35.97      0.19
+  59 s load       40.86     37.76      0.19
+  60 s load       38.02     34.49      0.21
+  61 s load       40.85     36.74      0.21
+  62 s load       41.18     37.75      0.23
+  63 s load       39.91     36.26      0.25
+  64 s load       39.77     36.34      0.21
+  65 s load       39.68     35.93      0.17
+  66 s load       39.84     35.98      0.19
+  67 s load       37.18     33.23      0.23
+  68 s load       41.38     37.54      0.24
+  69 s load       39.49     35.85      0.14
+  70 s load       39.32     35.24      0.22
+  71 s load       37.19     33.39      0.18
+  72 s load       38.50     34.45      0.19
+  73 s load       41.20     37.07      0.27
+  74 s load       39.42     35.57      0.27
+  75 s load       36.66     33.21      0.12
+  76 s load       38.28     34.98      0.16
+  77 s load       38.88     35.91      0.19
+  78 s load       38.86     35.03      0.23
+  79 s load       40.06     36.34      0.24
+  80 s load       38.22     34.25      0.21
+  81 s load       39.04     35.49      0.20
+  82 s load       38.98     35.33      0.19
+  83 s load       40.25     36.33      0.21
+  84 s load       37.08     32.97      0.21
+  85 s load       35.04     31.63      0.19
+  86 s load       40.69     37.03      0.13
+  87 s load       40.35     36.38      0.15
+  88 s load       42.18     38.43      0.20
+  89 s load       34.98     31.17      0.22
+  90 s load       38.14     34.39      0.25
+  91 s after      30.97     23.68      0.30
+  92 s after      21.23     14.16      0.44
+  93 s after      23.37     16.73      0.16
+  94 s after      20.82     14.22      0.19
+  95 s after      23.30     16.80      0.15
+  96 s after      26.18     19.52      0.20
+  97 s after      26.71     19.92      0.27
+  98 s after      24.06     17.13      0.46
+  99 s after      20.54     13.90      0.17
+ 100 s after      21.90     15.40      0.22
+ 101 s after      20.36     13.80      0.19
+ 102 s after      20.98     14.49      0.17
+ 103 s after      19.16     12.78      0.14
+ 104 s after      20.35     13.98      0.13
+ 105 s after      17.80     11.38      0.17
+ 106 s after      17.88     11.47      0.17
+ 107 s after      18.54     12.19      0.12
+ 108 s after      18.29     11.83      0.15
+ 109 s after      19.33     12.89      0.13
+ 110 s after      19.48     13.15      0.16
+ 111 s after      24.56     17.95      0.21
+ 112 s after      20.50     14.02      0.18
+ 113 s after      17.43     11.10      0.13
+ 114 s after      17.87     11.51      0.14
+ 115 s after      17.28     10.98      0.13
+ 116 s after      18.48     12.20      0.15
+ 117 s after      17.48     11.18      0.19
+ 118 s after      19.33     12.92      0.13
+ 119 s after      18.37     12.01      0.14
+ 120 s after      19.39     12.98      0.14
+
+Detailed: board - the mainboard chip, once a second
+---------------------------------------------------
+no mainboard chip this build reads
+
+Detailed: modules - the memory modules on the SMBus
+---------------------------------------------------
+the firmware names: ["LPDDR5", "LPDDR5", "LPDDR5", "LPDDR5", "LPDDR5", "LPDDR5", "LPDDR5", "LPDDR5"]
+no DDR3, DDR4 or DDR5 - nothing on the bus to look for, and it is not touched
+
+Detailed: controller - the memory controller's registers (--registers)
+----------------------------------------------------------------------
+Not asked: the tick --registers was not given, so the memory controller's registers were not read.
+
+Detailed: telemetry - the processor's telemetry, once a second
+--------------------------------------------------------------
+module:         IntelOOBMSM of PawnIO.Modules 0.2.11, SHA-256 9ddf08249d4fb5bf5091cb2e2a8e4a369f49915d0279d1e33d2461ccf9222c09 (12828 bytes), embedded
+brand string:   "Intel(R) Core(TM) Ultra 7 155H"
+identification: Intel, family 0x6, model 0xaa
+loaded:         Embedded
+device:         8086:7d0d at 00:0a.0
+BAR0:           0x3ffbffc0000, 0x10000 bytes mapped
+
+extended capabilities (PCI Express Base Specification)
+  0x100: TELEM_CAPABILITY_HEADER ID 0x0023 designated vendor-specific extended capability (DVSEC), version 1, next 0x110
+         DVSEC vendor 0x8086, revision 1, length 0x10 bytes, DVSEC ID 0x0002
+         0x10c: 00009000  TELEM_VSEC_2 (not decoded)
+  0x110: WATCHER_CAPABILITY_HEADER ID 0x0023 designated vendor-specific extended capability (DVSEC), version 1, next 0x120
+         DVSEC vendor 0x8086, revision 1, length 0x10 bytes, DVSEC ID 0x0003
+         0x11c: 00009050  WATCHER_VSEC_2 (not decoded)
+  0x120: CRASHLOG_CAPABILITY_HEADER ID 0x0023 designated vendor-specific extended capability (DVSEC), version 1, next 0x000
+         DVSEC vendor 0x8086, revision 1, length 0x10 bytes, DVSEC ID 0x0004
+         0x12c: 00001f70  CRASHLOG_VSEC_2 (not decoded)
+
+telemetry discovery (Intel PMT specification, document 710389)
+  DVSEC at 0x100: 4 entries of 4 DWORDs at BAR0 0x9000
+  GUID 0x130670b2 at BAR0 0x062e8, access type 2, type 0, records 838 - MTL/0/mtl_aggregator.xml (read)
+  GUID 0x1a067002 at BAR0 0x160c8, access type 2, type 0, records 304 - not in the table (not read: unknown_guid)
+  GUID 0x130671b2 at BAR0 0x06000, access type 2, type 2, records 149 - MTL/1/mtl_aggregator.xml (read)
+  GUID 0x1a067102 at BAR0 0x16000, access type 2, type 2, records 33 - not in the table (not read: unknown_guid)
+
+each tick, meteor_lake: the heartbeat's count, then each sample as raw -> reading
+   1 s before meteor_lake XTAL 866731496475 | pch 0x3d -> 61.000 | dram 0x40 -> 64.000 | system_agent 0x40 -> 64.000 | ipu 0x3e -> 62.000 | display 0x3e -> 62.000 | vpu 0x3e -> 62.000 | media 0x3e -> 62.000 | graphics_min 0x39 -> 57.000 | graphics_max 0x3c -> 60.000 | package_power 0xb215de26 -> 21.488 | ia_power 0x36f064e8 -> 15.110 | gt_power 0x2192f6c -> 0.153 | io_read 0x2a38b14d30e -> 139507843.236 | io_write 0xb27826dd1b -> 1114221.792 | memory_write 0x1567b92b5fd -> 1024409962.547 | memory_read 0xaa22554e75c -> 8455207883.656
+   2 s before meteor_lake XTAL 866770185945 | pch 0x3c -> 60.000 | dram 0x40 -> 64.000 | system_agent 0x40 -> 64.000 | ipu 0x3e -> 62.000 | display 0x3e -> 62.000 | vpu 0x3e -> 62.000 | media 0x3e -> 62.000 | graphics_min 0x38 -> 56.000 | graphics_max 0x3b -> 59.000 | package_power 0xb21b20d9 -> 20.887 | ia_power 0x36f40df0 -> 14.533 | gt_power 0x2193aac -> 0.174 | io_read 0x2a39361ec20 -> 138243970.345 | io_write 0xb2782fa525 -> 571256.478 | memory_write 0x1567f4f40a2 -> 995614208.067 | memory_read 0xaa24411d8aa -> 8206417546.360
+   3 s before meteor_lake XTAL 866808475792 | pch 0x3c -> 60.000 | dram 0x40 -> 64.000 | system_agent 0x40 -> 64.000 | ipu 0x3e -> 62.000 | display 0x3e -> 62.000 | vpu 0x3e -> 62.000 | media 0x3d -> 61.000 | graphics_min 0x38 -> 56.000 | graphics_max 0x3b -> 59.000 | package_power 0xb21faec6 -> 18.263 | ia_power 0x36f70da8 -> 12.025 | gt_power 0x219457f -> 0.170 | io_read 0x2a39b840946 -> 136790356.005 | io_write 0xb2783cb2e4 -> 857599.439 | memory_write 0x15682905306 -> 875696150.759 | memory_read 0xaa2607cd860 -> 7647225862.745
+   4 s before meteor_lake XTAL 866846642154 | pch 0x3c -> 60.000 | dram 0x40 -> 64.000 | system_agent 0x40 -> 64.000 | ipu 0x3e -> 62.000 | display 0x3e -> 62.000 | vpu 0x3e -> 62.000 | media 0x3d -> 61.000 | graphics_min 0x38 -> 56.000 | graphics_max 0x3b -> 59.000 | package_power 0xb2243ce1 -> 18.331 | ia_power 0x36fa1084 -> 12.118 | gt_power 0x2194e86 -> 0.142 | io_read 0x2a3a3836574 -> 134993404.553 | io_write 0xb278457c16 -> 579302.662 | memory_write 0x1568589b4da -> 803231975.104 | memory_read 0xaa27ba0ff17 -> 7330060602.048
+   5 s before meteor_lake XTAL 866885505990 | pch 0x3c -> 60.000 | dram 0x3f -> 63.000 | system_agent 0x3f -> 63.000 | ipu 0x3e -> 62.000 | display 0x3e -> 62.000 | vpu 0x3e -> 62.000 | media 0x3d -> 61.000 | graphics_min 0x39 -> 57.000 | graphics_max 0x3b -> 59.000 | package_power 0xb228e48a -> 18.169 | ia_power 0x36fd273b -> 12.031 | gt_power 0x2195603 -> 0.116 | io_read 0x2a3abadb342 -> 135040640.068 | io_write 0xb2784e4352 -> 568410.575 | memory_write 0x15688852efe -> 786951275.099 | memory_read 0xaa29787f01c -> 7385808750.635
+   6 s before meteor_lake XTAL 866923745234 | pch 0x3c -> 60.000 | dram 0x40 -> 64.000 | system_agent 0x40 -> 64.000 | ipu 0x3e -> 62.000 | display 0x3e -> 62.000 | vpu 0x3d -> 61.000 | media 0x3d -> 61.000 | graphics_min 0x38 -> 56.000 | graphics_max 0x3a -> 58.000 | package_power 0xb22dd2c9 -> 20.038 | ia_power 0x37008841 -> 13.753 | gt_power 0x2195d2d -> 0.112 | io_read 0x2a3b3ba1e0c -> 135923657.244 | io_write 0xb2785b4fb5 -> 858769.638 | memory_write 0x1568ba160e2 -> 842532689.331 | memory_read 0xaa2b3e1f9a6 -> 7657817998.578
+   7 s before meteor_lake XTAL 866962381188 | pch 0x3b -> 59.000 | dram 0x40 -> 64.000 | system_agent 0x40 -> 64.000 | ipu 0x3d -> 61.000 | display 0x3e -> 62.000 | vpu 0x3d -> 61.000 | media 0x3c -> 60.000 | graphics_min 0x38 -> 56.000 | graphics_max 0x3b -> 59.000 | package_power 0xb2322f27 -> 17.347 | ia_power 0x37035ad4 -> 11.228 | gt_power 0x21967a7 -> 0.163 | io_read 0x2a3bbd96b16 -> 135514170.760 | io_write 0xb27864b5cf -> 612549.730 | memory_write 0x1568ea3ef40 -> 803510619.742 | memory_read 0xaa2cfb7f328 -> 7430732346.391
+   8 s before meteor_lake XTAL 867000705825 | pch 0x3c -> 60.000 | dram 0x40 -> 64.000 | system_agent 0x40 -> 64.000 | ipu 0x3d -> 61.000 | display 0x3d -> 61.000 | vpu 0x3d -> 61.000 | media 0x3c -> 60.000 | graphics_min 0x38 -> 56.000 | graphics_max 0x3b -> 59.000 | package_power 0xb236e1b1 -> 18.818 | ia_power 0x3706795b -> 12.496 | gt_power 0x219756c -> 0.215 | io_read 0x2a3c40d538c -> 137830219.925 | io_write 0xb27871d6b9 -> 861710.953 | memory_write 0x1569205bf88 -> 909260983.561 | memory_read 0xaa2ecbff5ae -> 7804955481.462
+   9 s before meteor_lake XTAL 867038841370 | pch 0x3c -> 60.000 | dram 0x40 -> 64.000 | system_agent 0x40 -> 64.000 | ipu 0x3e -> 62.000 | display 0x3e -> 62.000 | vpu 0x3d -> 61.000 | media 0x3c -> 60.000 | graphics_min 0x39 -> 57.000 | graphics_max 0x3b -> 59.000 | package_power 0xb23bb043 -> 19.365 | ia_power 0x3709ae82 -> 12.922 | gt_power 0x2198693 -> 0.270 | io_read 0x2a3cc5c5e0e -> 140390858.857 | io_write 0xb2787f56f9 -> 891103.488 | memory_write 0x15695ba4684 -> 1001688689.451 | memory_read 0xaa30bb4a858 -> 8368847586.054
+  10 s before meteor_lake XTAL 867077043022 | pch 0x3c -> 60.000 | dram 0x40 -> 64.000 | system_agent 0x40 -> 64.000 | ipu 0x3d -> 61.000 | display 0x3d -> 61.000 | vpu 0x3d -> 61.000 | media 0x3c -> 60.000 | graphics_min 0x38 -> 56.000 | graphics_max 0x3a -> 58.000 | package_power 0xb240aa4e -> 20.002 | ia_power 0x370d171b -> 13.700 | gt_power 0x21990b4 -> 0.159 | io_read 0x2a3d4a6ca04 -> 139762367.352 | io_write 0xb278909e79 -> 1137849.001 | memory_write 0x156996e7b51 -> 999036519.574 | memory_read 0xaa32a92c696 -> 8317526622.115
+  11 s before meteor_lake XTAL 867115899505 | pch 0x3b -> 59.000 | dram 0x3f -> 63.000 | system_agent 0x3f -> 63.000 | ipu 0x3d -> 61.000 | display 0x3d -> 61.000 | vpu 0x3d -> 61.000 | media 0x3c -> 60.000 | graphics_min 0x38 -> 56.000 | graphics_max 0x3a -> 58.000 | package_power 0xb245716c -> 18.899 | ia_power 0x3710481d -> 12.624 | gt_power 0x2199902 -> 0.128 | io_read 0x2a3dd235320 -> 140794870.999 | io_write 0xb278a6c5eb -> 1435733.121 | memory_write 0x1569d2966ba -> 990163043.210 | memory_read 0xaa34971a900 -> 8202626831.218
+  12 s before meteor_lake XTAL 867154115188 | pch 0x3e -> 62.000 | dram 0x40 -> 64.000 | system_agent 0x40 -> 64.000 | ipu 0x3e -> 62.000 | display 0x3e -> 62.000 | vpu 0x3e -> 62.000 | media 0x3d -> 61.000 | graphics_min 0x38 -> 56.000 | graphics_max 0x3a -> 58.000 | package_power 0xb24c0b71 -> 26.513 | ia_power 0x371547b9 -> 20.074 | gt_power 0x219a22e -> 0.144 | io_read 0x2a3e573bf1a -> 140048767.181 | io_write 0xb278b9b1e1 -> 1245037.012 | memory_write 0x156a1f5ba01 -> 1292278630.764 | memory_read 0xaa36c907694 -> 9457322562.090
+  13 s before meteor_lake XTAL 867192280183 | pch 0x3c -> 60.000 | dram 0x40 -> 64.000 | system_agent 0x40 -> 64.000 | ipu 0x3e -> 62.000 | display 0x3e -> 62.000 | vpu 0x3e -> 62.000 | media 0x3d -> 61.000 | graphics_min 0x38 -> 56.000 | graphics_max 0x3a -> 58.000 | package_power 0xb2527365 -> 25.789 | ia_power 0x371a181e -> 19.380 | gt_power 0x219ad13 -> 0.171 | io_read 0x2a3edb27234 -> 139215436.050 | io_write 0xb278fe7a8b -> 4536776.699 | memory_write 0x156a5f6cea6 -> 1082094445.052 | memory_read 0xaa38cd3f2a2 -> 8717043778.140
+  14 s before meteor_lake XTAL 867230990014 | pch 0x3e -> 62.000 | dram 0x40 -> 64.000 | system_agent 0x40 -> 64.000 | ipu 0x3e -> 62.000 | display 0x3e -> 62.000 | vpu 0x3e -> 62.000 | media 0x3e -> 62.000 | graphics_min 0x38 -> 56.000 | graphics_max 0x3b -> 59.000 | package_power 0xb25a2f69 -> 30.692 | ia_power 0x37203c11 -> 24.367 | gt_power 0x219b8ac -> 0.180 | io_read 0x2a3f6026e72 -> 138352274.396 | io_write 0xb27a2c5efd -> 19627717.747 | memory_write 0x156ab13f2e4 -> 1362403276.177 | memory_read 0xaa3b12a4303 -> 9684036222.078
+  15 s before meteor_lake XTAL 867269232779 | pch 0x3c -> 60.000 | dram 0x40 -> 64.000 | system_agent 0x40 -> 64.000 | ipu 0x3e -> 62.000 | display 0x3e -> 62.000 | vpu 0x3e -> 62.000 | media 0x3d -> 61.000 | graphics_min 0x39 -> 57.000 | graphics_max 0x3b -> 59.000 | package_power 0xb25ec1a0 -> 18.365 | ia_power 0x372344d2 -> 12.190 | gt_power 0x219c03b -> 0.119 | io_read 0x2a3fe0ab98e -> 135351362.405 | io_write 0xb27a3dddd7 -> 1151606.891 | memory_write 0x156ae0e2dcc -> 802756128.444 | memory_read 0xaa3ccc29aba -> 7439937527.627
+  16 s before meteor_lake XTAL 867307903662 | pch 0x3c -> 60.000 | dram 0x40 -> 64.000 | system_agent 0x40 -> 64.000 | ipu 0x3e -> 62.000 | display 0x3e -> 62.000 | vpu 0x3e -> 62.000 | media 0x3d -> 61.000 | graphics_min 0x38 -> 56.000 | graphics_max 0x3b -> 59.000 | package_power 0xb26357bc -> 18.205 | ia_power 0x37264c11 -> 12.020 | gt_power 0x219c828 -> 0.123 | io_read 0x2a406392368 -> 136208510.752 | io_write 0xb27a4f27d2 -> 1124375.432 | memory_write 0x156b0fb2598 -> 779336541.182 | memory_read 0xaa3e83fcbb6 -> 7322530042.445
+  17 s before meteor_lake XTAL 867346150899 | pch 0x3c -> 60.000 | dram 0x40 -> 64.000 | system_agent 0x40 -> 64.000 | ipu 0x3e -> 62.000 | display 0x3e -> 62.000 | vpu 0x3d -> 61.000 | media 0x3c -> 60.000 | graphics_min 0x38 -> 56.000 | graphics_max 0x3b -> 59.000 | package_power 0xb268101e -> 18.960 | ia_power 0x37297a20 -> 12.773 | gt_power 0x219cf2b -> 0.110 | io_read 0x2a40e42f304 -> 135302939.500 | io_write 0xb27a57eccc -> 577104.989 | memory_write 0x156b3ead61e -> 791504824.321 | memory_read 0xaa403b0949a -> 7396871543.835
+  18 s before meteor_lake XTAL 867384356740 | pch 0x3c -> 60.000 | dram 0x3f -> 63.000 | system_agent 0x3f -> 63.000 | ipu 0x3d -> 61.000 | display 0x3d -> 61.000 | vpu 0x3d -> 61.000 | media 0x3c -> 60.000 | graphics_min 0x38 -> 56.000 | graphics_max 0x3a -> 58.000 | package_power 0xb26ccb3a -> 19.016 | ia_power 0x372caca7 -> 12.852 | gt_power 0x219d5f4 -> 0.107 | io_read 0x2a41645d2c2 -> 135185363.645 | io_write 0xb27a60b282 -> 577726.618 | memory_write 0x156b6ea056a -> 808381466.499 | memory_read 0xaa41f8861a2 -> 7510553515.918
+  19 s before meteor_lake XTAL 867423155232 | pch 0x3c -> 60.000 | dram 0x3f -> 63.000 | system_agent 0x3f -> 63.000 | ipu 0x3d -> 61.000 | display 0x3d -> 61.000 | vpu 0x3d -> 61.000 | media 0x3c -> 60.000 | graphics_min 0x38 -> 56.000 | graphics_max 0x3a -> 58.000 | package_power 0xb2716d93 -> 18.357 | ia_power 0x372fb9cc -> 12.087 | gt_power 0x219e095 -> 0.164 | io_read 0x2a41ebfea8a -> 140841357.004 | io_write 0xb27a7b005a -> 1707162.826 | memory_write 0x156ba764d19 -> 943173557.091 | memory_read 0xaa43ddc5a08 -> 8062240033.750
+  20 s before meteor_lake XTAL 867461427962 | pch 0x3c -> 60.000 | dram 0x3f -> 63.000 | system_agent 0x3f -> 63.000 | ipu 0x3e -> 62.000 | display 0x3d -> 61.000 | vpu 0x3d -> 61.000 | media 0x3c -> 60.000 | graphics_min 0x38 -> 56.000 | graphics_max 0x3a -> 58.000 | package_power 0xb2768d3d -> 20.554 | ia_power 0x37334556 -> 14.221 | gt_power 0x219ed14 -> 0.196 | io_read 0x2a4272a7fea -> 141352680.425 | io_write 0xb27a950346 -> 1709579.007 | memory_write 0x156be0ee088 -> 967996469.826 | memory_read 0xaa45c6ae690 -> 8219379547.857
+  21 s before meteor_lake XTAL 867499553645 | pch 0x3c -> 60.000 | dram 0x40 -> 64.000 | system_agent 0x40 -> 64.000 | ipu 0x3e -> 62.000 | display 0x3e -> 62.000 | vpu 0x3d -> 61.000 | media 0x3c -> 60.000 | graphics_min 0x38 -> 56.000 | graphics_max 0x3a -> 58.000 | package_power 0xb27bc965 -> 21.099 | ia_power 0x3736f4cb -> 14.853 | gt_power 0x219f70a -> 0.157 | io_read 0x2a42f813f02 -> 141222188.614 | io_write 0xb27ab2496e -> 1933072.317 | memory_write 0x156c1e7cc04 -> 1040676108.198 | memory_read 0xaa47b877f8c -> 8421660885.527
+  22 s before meteor_lake XTAL 867537855006 | pch 0x3d -> 61.000 | dram 0x40 -> 64.000 | system_agent 0x40 -> 64.000 | ipu 0x3e -> 62.000 | display 0x3e -> 62.000 | vpu 0x3e -> 62.000 | media 0x3d -> 61.000 | graphics_min 0x38 -> 56.000 | graphics_max 0x3a -> 58.000 | package_power 0xb283423e -> 29.968 | ia_power 0x373cccd2 -> 23.438 | gt_power 0x21a0380 -> 0.195 | io_read 0x2a438929de2 -> 152538822.698 | io_write 0xb27ad2c703 -> 2134976.194 | memory_write 0x156c84845cc -> 1716337215.586 | memory_read 0xaa4a5078904 -> 11169801775.079
+  23 s before meteor_lake XTAL 867576622775 | pch 0x3d -> 61.000 | dram 0x40 -> 64.000 | system_agent 0x40 -> 64.000 | ipu 0x3e -> 62.000 | display 0x3e -> 62.000 | vpu 0x3e -> 62.000 | media 0x3d -> 61.000 | graphics_min 0x39 -> 57.000 | graphics_max 0x3c -> 60.000 | package_power 0xb2890c4a -> 22.920 | ia_power 0x3740e06e -> 16.139 | gt_power 0x21a206b -> 0.447 | io_read 0x2a442e8291e -> 171600972.606 | io_write 0xb27b0efc94 -> 3905421.812 | memory_write 0x156cf26a590 -> 1824887229.543 | memory_read 0xaa4cc811762 -> 10487813985.087
+  24 s before meteor_lake XTAL 867614830173 | pch 0x3c -> 60.000 | dram 0x40 -> 64.000 | system_agent 0x40 -> 64.000 | ipu 0x3d -> 61.000 | display 0x3d -> 61.000 | vpu 0x3d -> 61.000 | media 0x3c -> 60.000 | graphics_min 0x38 -> 56.000 | graphics_max 0x3a -> 58.000 | package_power 0xb28da608 -> 18.497 | ia_power 0x3743e2c8 -> 12.099 | gt_power 0x21a3308 -> 0.292 | io_read 0x2a44b6b0d70 -> 143535034.722 | io_write 0xb27b21570a -> 1209032.274 | memory_write 0x156d2c9f750 -> 980725146.359 | memory_read 0xaa4e9c2a736 -> 7885446713.485
+  25 s before meteor_lake XTAL 867653544071 | pch 0x3c -> 60.000 | dram 0x40 -> 64.000 | system_agent 0x40 -> 64.000 | ipu 0x3e -> 62.000 | display 0x3e -> 62.000 | vpu 0x3d -> 61.000 | media 0x3c -> 60.000 | graphics_min 0x38 -> 56.000 | graphics_max 0x3a -> 58.000 | package_power 0xb292c79a -> 20.364 | ia_power 0x37477369 -> 14.148 | gt_power 0x21a3f26 -> 0.188 | io_read 0x2a453b780b6 -> 138138708.839 | io_write 0xb27b3d99c6 -> 1837601.957 | memory_write 0x156d604bfcf -> 861039945.716 | memory_read 0xaa5073efd5a -> 7861550341.095
+  26 s before meteor_lake XTAL 867691785720 | pch 0x3c -> 60.000 | dram 0x40 -> 64.000 | system_agent 0x40 -> 64.000 | ipu 0x3e -> 62.000 | display 0x3e -> 62.000 | vpu 0x3e -> 62.000 | media 0x3d -> 61.000 | graphics_min 0x38 -> 56.000 | graphics_max 0x3b -> 59.000 | package_power 0xb2985239 -> 22.252 | ia_power 0x374b670d -> 15.868 | gt_power 0x21a4a64 -> 0.176 | io_read 0x2a45c103ff0 -> 140576729.213 | io_write 0xb27b4a590e -> 838638.655 | memory_write 0x156da20fdc2 -> 1103658299.621 | memory_read 0xaa52776a920 -> 8681837375.577
+  27 s before meteor_lake XTAL 867729917802 | pch 0x3c -> 60.000 | dram 0x3f -> 63.000 | system_agent 0x3f -> 63.000 | ipu 0x3e -> 62.000 | display 0x3e -> 62.000 | vpu 0x3d -> 61.000 | media 0x3c -> 60.000 | graphics_min 0x38 -> 56.000 | graphics_max 0x3b -> 59.000 | package_power 0xb29d43bd -> 19.928 | ia_power 0x374ecb28 -> 13.670 | gt_power 0x21a522a -> 0.122 | io_read 0x2a46432a892 -> 137540242.841 | io_write 0xb27b6c19cc -> 2229332.743 | memory_write 0x156dd3ddea4 -> 846114150.367 | memory_read 0xaa5448452cc -> 7859958973.578
+  28 s before meteor_lake XTAL 867768623846 | pch 0x3c -> 60.000 | dram 0x40 -> 63.000 | system_agent 0x40 -> 63.000 | ipu 0x3d -> 61.000 | display 0x3d -> 62.000 | vpu 0x3d -> 61.000 | media 0x3c -> 60.000 | graphics_min 0x38 -> 56.000 | graphics_max 0x3b -> 59.000 | package_power 0xb2a22a31 -> 19.432 | ia_power 0x37522011 -> 13.212 | gt_power 0x21a5adb -> 0.135 | io_read 0x2a46c64fbee -> 136069260.517 | io_write 0xb27b7d909a -> 1134653.378 | memory_write 0x156e0660bc7 -> 839782399.208 | memory_read 0xaa56193acf8 -> 7726134350.009
+  29 s before meteor_lake XTAL 867806867518 | pch 0x3c -> 60.000 | dram 0x40 -> 64.000 | system_agent 0x40 -> 64.000 | ipu 0x3d -> 61.000 | display 0x3d -> 61.000 | vpu 0x3d -> 61.000 | media 0x3c -> 60.000 | graphics_min 0x38 -> 56.000 | graphics_max 0x3a -> 58.000 | package_power 0xb2a76011 -> 20.924 | ia_power 0x3755c023 -> 14.559 | gt_power 0x21a6605 -> 0.175 | io_read 0x2a474aa8e32 -> 139359184.509 | io_write 0xb27b8217fc -> 297974.194 | memory_write 0x156e4442e06 -> 1042638968.802 | memory_read 0xaa5815bd34a -> 8566613874.949
+  30 s before meteor_lake XTAL 867845084617 | pch 0x3c -> 60.000 | dram 0x3f -> 63.000 | system_agent 0x3f -> 63.000 | ipu 0x3d -> 61.000 | display 0x3e -> 62.000 | vpu 0x3d -> 61.000 | media 0x3c -> 60.000 | graphics_min 0x37 -> 55.000 | graphics_max 0x3a -> 58.000 | package_power 0xb2ac6c83 -> 20.294 | ia_power 0x37593b2e -> 13.991 | gt_power 0x21a70db -> 0.170 | io_read 0x2a47cdce7fa -> 138433256.683 | io_write 0xb27b8f20ac -> 858452.099 | memory_write 0x156e7bb256a -> 934726840.893 | memory_read 0xaa59fad5b26 -> 8184986918.632
+  31 s load   meteor_lake XTAL 867883905956 | pch 0x43 -> 67.000 | dram 0x40 -> 64.000 | system_agent 0x44 -> 68.000 | ipu 0x40 -> 64.000 | display 0x42 -> 66.000 | vpu 0x3e -> 62.000 | media 0x3e -> 62.000 | graphics_min 0x38 -> 56.000 | graphics_max 0x3b -> 59.000 | package_power 0xb2b94f8d -> 50.979 | ia_power 0x3765379d -> 47.416 | gt_power 0x21a8200 -> 0.265 | io_read 0x2a485492134 -> 139752556.060 | io_write 0xb27c01f33e -> 7442059.318 | memory_write 0x156eb42471e -> 936563056.856 | memory_read 0xaa5bbbc6e3e -> 7448971885.569
+  32 s load   meteor_lake XTAL 867921846177 | pch 0x44 -> 68.000 | dram 0x40 -> 64.000 | system_agent 0x45 -> 69.000 | ipu 0x42 -> 66.000 | display 0x42 -> 66.000 | vpu 0x40 -> 64.000 | media 0x3f -> 63.000 | graphics_min 0x3a -> 58.000 | graphics_max 0x3d -> 61.000 | package_power 0xb2c59d9c -> 49.772 | ia_power 0x3770a422 -> 46.209 | gt_power 0x21a908f -> 0.230 | io_read 0x2a48db9c3b4 -> 143189001.336 | io_write 0xb27c15d365 -> 1317190.049 | memory_write 0x156ef549d54 -> 1105239347.666 | memory_read 0xaa5daab2e08 -> 8396627171.874
+  33 s load   meteor_lake XTAL 867960512104 | pch 0x45 -> 69.000 | dram 0x43 -> 67.000 | system_agent 0x46 -> 70.000 | ipu 0x43 -> 67.000 | display 0x44 -> 68.000 | vpu 0x41 -> 65.000 | media 0x40 -> 64.000 | graphics_min 0x3b -> 59.000 | graphics_max 0x3e -> 62.000 | package_power 0xb2d1be83 -> 48.179 | ia_power 0x377bd8b7 -> 44.536 | gt_power 0x21aa005 -> 0.240 | io_read 0x2a4961ef150 -> 140030217.412 | io_write 0xb27c263d4b -> 1069436.321 | memory_write 0x156f31e3140 -> 1010439444.928 | memory_read 0xaa5f81f490c -> 7852350401.489
+  34 s load   meteor_lake XTAL 867999372451 | pch 0x46 -> 70.000 | dram 0x43 -> 67.000 | system_agent 0x48 -> 72.000 | ipu 0x44 -> 68.000 | display 0x44 -> 68.000 | vpu 0x42 -> 66.000 | media 0x41 -> 65.000 | graphics_min 0x3c -> 60.000 | graphics_max 0x3f -> 63.000 | package_power 0xb2de4555 -> 49.571 | ia_power 0x37878310 -> 46.139 | gt_power 0x21aaba8 -> 0.180 | io_read 0x2a49e686892 -> 137400181.761 | io_write 0xb27c39d8fd -> 1269955.939 | memory_write 0x156f63211c7 -> 816777986.938 | memory_read 0xaa6133eca29 -> 7196206108.397
+  35 s load   meteor_lake XTAL 868037319338 | pch 0x47 -> 71.000 | dram 0x44 -> 68.000 | system_agent 0x48 -> 72.000 | ipu 0x44 -> 68.000 | display 0x45 -> 69.000 | vpu 0x42 -> 66.000 | media 0x42 -> 66.000 | graphics_min 0x3d -> 61.000 | graphics_max 0x40 -> 64.000 | package_power 0xb2eaa774 -> 50.122 | ia_power 0x37931003 -> 46.752 | gt_power 0x21ab871 -> 0.202 | io_read 0x2a4a66c179c -> 136058238.477 | io_write 0xb27c4cd053 -> 1257748.316 | memory_write 0x156f8f11544 -> 745930132.851 | memory_read 0xaa62c940648 -> 6888457335.059
+  36 s load   meteor_lake XTAL 868076062354 | pch 0x47 -> 71.000 | dram 0x44 -> 68.000 | system_agent 0x48 -> 72.000 | ipu 0x45 -> 69.000 | display 0x46 -> 70.000 | vpu 0x42 -> 66.000 | media 0x42 -> 66.000 | graphics_min 0x3e -> 62.000 | graphics_max 0x41 -> 65.000 | package_power 0xb2f68a07 -> 47.117 | ia_power 0x379e1b01 -> 43.778 | gt_power 0x21ac8ef -> 0.255 | io_read 0x2a4aea05c40 -> 136165196.529 | io_write 0xb27c59eaee -> 851093.963 | memory_write 0x156fbcfa380 -> 763176813.028 | memory_read 0xaa64672f61b -> 6876501284.010
+  37 s load   meteor_lake XTAL 868114110211 | pch 0x48 -> 72.000 | dram 0x45 -> 69.000 | system_agent 0x49 -> 73.000 | ipu 0x46 -> 70.000 | display 0x46 -> 70.000 | vpu 0x44 -> 68.000 | media 0x43 -> 67.000 | graphics_min 0x3e -> 62.000 | graphics_max 0x41 -> 65.000 | package_power 0xb3024149 -> 47.299 | ia_power 0x37a9021b -> 44.016 | gt_power 0x21ad289 -> 0.151 | io_read 0x2a4b68b7f82 -> 134342371.970 | io_write 0xb27c5e6f6c -> 298851.227 | memory_write 0x156fe799663 -> 721927687.204 | memory_read 0xaa65f1fa824 -> 6691532457.067
+  38 s load   meteor_lake XTAL 868152396530 | pch 0x48 -> 72.000 | dram 0x46 -> 70.000 | system_agent 0x4a -> 74.000 | ipu 0x46 -> 70.000 | display 0x46 -> 70.000 | vpu 0x44 -> 68.000 | media 0x44 -> 68.000 | graphics_min 0x3e -> 62.000 | graphics_max 0x42 -> 66.000 | package_power 0xb30db5e7 -> 45.965 | ia_power 0x37b3a14a -> 42.619 | gt_power 0x21adc1e -> 0.150 | io_read 0x2a4be8a1e76 -> 134544692.181 | io_write 0xb27c67361a -> 576939.609 | memory_write 0x15701350151 -> 735674597.033 | memory_read 0xaa6783e2edc -> 6763876356.069
+  39 s load   meteor_lake XTAL 868191184727 | pch 0x48 -> 72.000 | dram 0x46 -> 70.000 | system_agent 0x4a -> 74.000 | ipu 0x47 -> 71.000 | display 0x48 -> 72.000 | vpu 0x45 -> 69.000 | media 0x44 -> 68.000 | graphics_min 0x40 -> 64.000 | graphics_max 0x43 -> 66.000 | package_power 0xb3195d87 -> 46.168 | ia_power 0x37be67ed -> 42.686 | gt_power 0x21ae827 -> 0.186 | io_read 0x2a4c6ca7894 -> 136847004.717 | io_write 0xb27c6ffe90 -> 569999.688 | memory_write 0x1570462d4a2 -> 845093250.556 | memory_read 0xaa69360e592 -> 7213611763.756
+  40 s load   meteor_lake XTAL 868229673196 | pch 0x49 -> 73.000 | dram 0x48 -> 72.000 | system_agent 0x4b -> 75.000 | ipu 0x48 -> 72.000 | display 0x48 -> 72.000 | vpu 0x46 -> 70.000 | media 0x45 -> 69.000 | graphics_min 0x40 -> 64.000 | graphics_max 0x43 -> 67.000 | package_power 0xb324e8c6 -> 46.078 | ia_power 0x37c8f685 -> 42.138 | gt_power 0x21af52a -> 0.203 | io_read 0x2a4cf18219e -> 139260840.340 | io_write 0xb27cd17c64 -> 6375673.667 | memory_write 0x157080552ec -> 973621871.555 | memory_read 0xaa6b0855102 -> 7806211650.577
+  41 s load   meteor_lake XTAL 868267708168 | pch 0x49 -> 73.000 | dram 0x48 -> 72.000 | system_agent 0x4c -> 76.000 | ipu 0x48 -> 72.000 | display 0x48 -> 72.000 | vpu 0x46 -> 70.000 | media 0x46 -> 70.000 | graphics_min 0x41 -> 65.000 | graphics_max 0x44 -> 68.000 | package_power 0xb32f8f53 -> 42.981 | ia_power 0x37d27e4d -> 38.461 | gt_power 0x21b0218 -> 0.204 | io_read 0x2a4d74f1cb6 -> 139047026.970 | io_write 0xb27d8fc57e -> 12581493.838 | memory_write 0x1570c71984c -> 1197834335.823 | memory_read 0xaa6d3dd776e -> 9572076724.937
+  42 s load   meteor_lake XTAL 868306454733 | pch 0x49 -> 73.000 | dram 0x48 -> 72.000 | system_agent 0x4c -> 76.000 | ipu 0x48 -> 72.000 | display 0x48 -> 72.000 | vpu 0x46 -> 70.000 | media 0x46 -> 70.000 | graphics_min 0x40 -> 64.000 | graphics_max 0x44 -> 68.000 | package_power 0xb33a8e0a -> 43.578 | ia_power 0x37dca6cb -> 40.261 | gt_power 0x21b111f -> 0.232 | io_read 0x2a4df9c7fa4 -> 137754972.663 | io_write 0xb27da1de20 -> 1175074.646 | memory_write 0x1570fd8ef8f -> 903962415.621 | memory_read 0xaa6efc933c4 -> 7415596407.471
+  43 s load   meteor_lake XTAL 868344817404 | pch 0x4a -> 74.000 | dram 0x48 -> 72.000 | system_agent 0x4c -> 76.000 | ipu 0x48 -> 72.000 | display 0x49 -> 73.000 | vpu 0x46 -> 70.000 | media 0x46 -> 70.000 | graphics_min 0x41 -> 65.000 | graphics_max 0x44 -> 68.000 | package_power 0xb3457e96 -> 43.834 | ia_power 0x37e6b7ef -> 40.337 | gt_power 0x21b1baf -> 0.166 | io_read 0x2a4e7eff906 -> 140192220.100 | io_write 0xb27db6a908 -> 1365044.190 | memory_write 0x157134ff546 -> 933075811.090 | memory_read 0xaa70bf62002 -> 7587245384.499
+  44 s load   meteor_lake XTAL 868383214446 | pch 0x4a -> 74.000 | dram 0x48 -> 72.000 | system_agent 0x4c -> 76.000 | ipu 0x49 -> 73.000 | display 0x49 -> 73.000 | vpu 0x47 -> 71.000 | media 0x46 -> 70.000 | graphics_min 0x42 -> 66.000 | graphics_max 0x45 -> 69.000 | package_power 0xb3514e3d -> 47.248 | ia_power 0x37f1aceb -> 43.831 | gt_power 0x21b25b9 -> 0.157 | io_read 0x2a4f01d6748 -> 137205926.989 | io_write 0xb27dc841e6 -> 1153337.229 | memory_write 0x15716283c0a -> 763713593.745 | memory_read 0xaa7258f45f4 -> 6872017528.587
+  45 s load   meteor_lake XTAL 868421291573 | pch 0x4a -> 74.000 | dram 0x49 -> 73.000 | system_agent 0x4c -> 76.000 | ipu 0x49 -> 73.000 | display 0x4a -> 74.000 | vpu 0x47 -> 71.000 | media 0x46 -> 70.000 | graphics_min 0x41 -> 65.000 | graphics_max 0x44 -> 68.000 | package_power 0xb35bcdbe -> 42.331 | ia_power 0x37fb44d8 -> 38.684 | gt_power 0x21b337b -> 0.217 | io_read 0x2a4f8152adc -> 134365059.084 | io_write 0xb27dd119c4 -> 584175.905 | memory_write 0x15718d22d3e -> 720840498.460 | memory_read 0xaa73e77943b -> 6740013203.732
+  46 s load   meteor_lake XTAL 868459787674 | pch 0x4a -> 74.000 | dram 0x49 -> 73.000 | system_agent 0x4c -> 76.000 | ipu 0x49 -> 73.000 | display 0x4a -> 74.000 | vpu 0x47 -> 71.000 | media 0x46 -> 70.000 | graphics_min 0x42 -> 66.000 | graphics_max 0x45 -> 69.000 | package_power 0xb366bc70 -> 43.641 | ia_power 0x380554aa -> 40.165 | gt_power 0x21b441f -> 0.259 | io_read 0x2a50024ac22 -> 135346920.046 | io_write 0xb27dda4303 -> 599213.922 | memory_write 0x1571b7db996 -> 715294628.606 | memory_read 0xaa7577a2388 -> 6699917420.281
+  47 s load   meteor_lake XTAL 868498468050 | pch 0x4b -> 75.000 | dram 0x49 -> 73.000 | system_agent 0x4d -> 77.000 | ipu 0x4a -> 74.000 | display 0x4a -> 74.000 | vpu 0x48 -> 72.000 | media 0x47 -> 71.000 | graphics_min 0x43 -> 67.000 | graphics_max 0x46 -> 70.000 | package_power 0xb371c4c1 -> 43.806 | ia_power 0x380f6a82 -> 40.045 | gt_power 0x21b5298 -> 0.224 | io_read 0x2a5085c35b8 -> 136558465.221 | io_write 0xb27dfa773d -> 2095004.961 | memory_write 0x1571e41b431 -> 736924210.546 | memory_read 0xaa7714f2934 -> 6883391498.522
+  48 s load   meteor_lake XTAL 868537172144 | pch 0x4b -> 75.000 | dram 0x49 -> 73.000 | system_agent 0x4d -> 77.000 | ipu 0x4a -> 74.000 | display 0x4a -> 74.000 | vpu 0x48 -> 72.000 | media 0x47 -> 71.000 | graphics_min 0x42 -> 66.000 | graphics_max 0x46 -> 70.000 | package_power 0xb37c09cf -> 40.755 | ia_power 0x3818d886 -> 37.422 | gt_power 0x21b5d0c -> 0.162 | io_read 0x2a51079fc04 -> 135383160.941 | io_write 0xb27e07a18f -> 856036.023 | memory_write 0x157211c6bf1 -> 760172862.452 | memory_read 0xaa78b01c81d -> 6843803644.620
+  49 s load   meteor_lake XTAL 868575635740 | pch 0x4b -> 75.000 | dram 0x4a -> 74.000 | system_agent 0x4e -> 78.000 | ipu 0x4a -> 74.000 | display 0x4a -> 74.000 | vpu 0x48 -> 72.000 | media 0x48 -> 72.000 | graphics_min 0x43 -> 67.000 | graphics_max 0x46 -> 70.000 | package_power 0xb38715ec -> 44.101 | ia_power 0x382300cf -> 40.548 | gt_power 0x21b68fd -> 0.186 | io_read 0x2a518b60376 -> 137655063.102 | io_write 0xb27e15abd1 -> 918249.970 | memory_write 0x15724323fe4 -> 826428701.881 | memory_read 0xaa7a5e6c7c4 -> 7198270912.354
+  50 s load   meteor_lake XTAL 868613641986 | pch 0x4b -> 75.000 | dram 0x4a -> 74.000 | system_agent 0x4e -> 78.000 | ipu 0x4a -> 74.000 | display 0x4a -> 74.000 | vpu 0x48 -> 72.000 | media 0x48 -> 72.000 | graphics_min 0x42 -> 66.000 | graphics_max 0x46 -> 70.000 | package_power 0xb3918c8f -> 42.290 | ia_power 0x382c8595 -> 38.472 | gt_power 0x21b767d -> 0.211 | io_read 0x2a520ee1d2c -> 139555162.206 | io_write 0xb27e28d1f3 -> 1268071.542 | memory_write 0x1572796bc3e -> 918684032.052 | memory_read 0xaa7c1ee6b00 -> 7598765642.468
+  51 s load   meteor_lake XTAL 868652090117 | pch 0x4b -> 75.000 | dram 0x4a -> 74.000 | system_agent 0x4e -> 78.000 | ipu 0x4b -> 75.000 | display 0x4b -> 75.000 | vpu 0x49 -> 73.000 | media 0x48 -> 72.000 | graphics_min 0x44 -> 68.000 | graphics_max 0x47 -> 71.000 | package_power 0xb39c1ed5 -> 42.248 | ia_power 0x38361992 -> 38.278 | gt_power 0x21b8648 -> 0.249 | io_read 0x2a5294cf4b0 -> 139998735.129 | io_write 0xb27e3e7935 -> 1417773.063 | memory_write 0x1572afa96ba -> 910088371.155 | memory_read 0xaa7ddf49930 -> 7519621377.807
+  52 s load   meteor_lake XTAL 868689841213 | pch 0x4b -> 75.000 | dram 0x4a -> 74.000 | system_agent 0x4e -> 78.000 | ipu 0x4a -> 74.000 | display 0x4b -> 75.000 | vpu 0x49 -> 73.000 | media 0x48 -> 72.000 | graphics_min 0x44 -> 68.000 | graphics_max 0x47 -> 71.000 | package_power 0xb3a63784 -> 41.049 | ia_power 0x383f3de2 -> 37.168 | gt_power 0x21b938e -> 0.211 | io_read 0x2a531620828 -> 137879602.351 | io_write 0xb27e483e93 -> 650877.716 | memory_write 0x1572e302af4 -> 876335152.920 | memory_read 0xaa7f9032f8c -> 7383542795.692
+  53 s load   meteor_lake XTAL 868728778776 | pch 0x4c -> 76.000 | dram 0x4a -> 74.000 | system_agent 0x4e -> 78.000 | ipu 0x4b -> 75.000 | display 0x4b -> 75.000 | vpu 0x49 -> 73.000 | media 0x48 -> 72.000 | graphics_min 0x43 -> 67.000 | graphics_max 0x46 -> 70.000 | package_power 0xb3b0cf6e -> 41.810 | ia_power 0x3848de11 -> 37.990 | gt_power 0x21ba22b -> 0.225 | io_read 0x2a539d5060e -> 140121650.713 | io_write 0xb27e5deb7d -> 1401643.309 | memory_write 0x1573191e834 -> 895718978.683 | memory_read 0xaa815007a5e -> 7419082139.589
+  54 s load   meteor_lake XTAL 868770328130 | pch 0x4c -> 76.000 | dram 0x4a -> 74.000 | system_agent 0x4e -> 78.000 | ipu 0x4b -> 75.000 | display 0x4b -> 75.000 | vpu 0x4a -> 74.000 | media 0x48 -> 72.000 | graphics_min 0x44 -> 68.000 | graphics_max 0x46 -> 70.000 | package_power 0xb3bc3649 -> 42.148 | ia_power 0x385348d2 -> 38.507 | gt_power 0x21baf9d -> 0.194 | io_read 0x2a542b0f7f0 -> 137357789.086 | io_write 0xb27e6f5957 -> 1055591.669 | memory_write 0x15734cccc1a -> 801288008.995 | memory_read 0xaa8317bf4d0 -> 7065719162.568
+  55 s load   meteor_lake XTAL 868805660300 | pch 0x4c -> 76.000 | dram 0x4a -> 74.000 | system_agent 0x4e -> 78.000 | ipu 0x4b -> 75.000 | display 0x4c -> 76.000 | vpu 0x4a -> 74.000 | media 0x48 -> 72.000 | graphics_min 0x44 -> 68.000 | graphics_max 0x47 -> 71.000 | package_power 0xb3c5b46f -> 41.267 | ia_power 0x385bf1f3 -> 37.650 | gt_power 0x21bb932 -> 0.163 | io_read 0x2a54a39ba26 -> 137375559.188 | io_write 0xb27e84fa83 -> 1540563.587 | memory_write 0x1573758c972 -> 743005889.831 | memory_read 0xaa848f9f100 -> 6853523724.194
+  56 s load   meteor_lake XTAL 868843440651 | pch 0x4c -> 76.000 | dram 0x4a -> 74.000 | system_agent 0x4e -> 78.000 | ipu 0x4b -> 75.000 | display 0x4c -> 76.000 | vpu 0x4a -> 74.000 | media 0x48 -> 72.000 | graphics_min 0x45 -> 69.000 | graphics_max 0x47 -> 71.000 | package_power 0xb3cfa9df -> 40.474 | ia_power 0x3864f850 -> 36.678 | gt_power 0x21bc898 -> 0.244 | io_read 0x2a55230dc8e -> 135539346.147 | io_write 0xb27e9321ba -> 942385.806 | memory_write 0x1573a23e43a -> 761865371.395 | memory_read 0xaa861e953da -> 6795591357.099
+  57 s load   meteor_lake XTAL 868882458729 | pch 0x4c -> 76.000 | dram 0x4c -> 76.000 | system_agent 0x4e -> 78.000 | ipu 0x4c -> 76.000 | display 0x4c -> 76.000 | vpu 0x4a -> 74.000 | media 0x49 -> 73.000 | graphics_min 0x44 -> 68.000 | graphics_max 0x47 -> 71.000 | package_power 0xb3d9c553 -> 39.785 | ia_power 0x386e25a1 -> 36.124 | gt_power 0x21bd7c4 -> 0.233 | io_read 0x2a55a6d0a74 -> 136194685.885 | io_write 0xb27ea70ee4 -> 1285135.859 | memory_write 0x1573cf54066 -> 744358341.850 | memory_read 0xaa87ba4a118 -> 6802358061.388
+  58 s load   meteor_lake XTAL 868921015858 | pch 0x4c -> 76.000 | dram 0x4a -> 74.000 | system_agent 0x4e -> 78.000 | ipu 0x4b -> 75.000 | display 0x4c -> 76.000 | vpu 0x4a -> 74.000 | media 0x48 -> 72.000 | graphics_min 0x44 -> 68.000 | graphics_max 0x47 -> 71.000 | package_power 0xb3e39fb5 -> 39.280 | ia_power 0x38772b8e -> 35.971 | gt_power 0x21be431 -> 0.194 | io_read 0x2a56299e758 -> 136696890.745 | io_write 0xb27ec61296 -> 2025730.830 | memory_write 0x1573fc7ef90 -> 755242515.190 | memory_read 0xaa895ad1c78 -> 6964729347.694
+  59 s load   meteor_lake XTAL 868959023774 | pch 0x4c -> 76.000 | dram 0x4b -> 75.000 | system_agent 0x4e -> 78.000 | ipu 0x4c -> 76.000 | display 0x4c -> 76.000 | vpu 0x4a -> 74.000 | media 0x49 -> 73.000 | graphics_min 0x45 -> 69.000 | graphics_max 0x48 -> 72.000 | package_power 0xb3edbc70 -> 40.853 | ia_power 0x388083b6 -> 37.751 | gt_power 0x21bf05e -> 0.192 | io_read 0x2a56a9a06f2 -> 135566626.159 | io_write 0xb27ecf0b34 -> 593806.989 | memory_write 0x157428e2c1c -> 752176284.322 | memory_read 0xaa8af119f06 -> 6884367904.321
+  60 s load   meteor_lake XTAL 868998291725 | pch 0x4c -> 76.000 | dram 0x4c -> 76.000 | system_agent 0x4f -> 79.000 | ipu 0x4c -> 76.000 | display 0x4c -> 76.000 | vpu 0x4a -> 74.000 | media 0x49 -> 73.000 | graphics_min 0x44 -> 68.000 | graphics_max 0x47 -> 71.000 | package_power 0xb3f7768d -> 38.019 | ia_power 0x388956cf -> 34.492 | gt_power 0x21bfe12 -> 0.209 | io_read 0x2a57329085a -> 140308043.118 | io_write 0xb27ee287be -> 1247879.106 | memory_write 0x15745f76212 -> 894701519.227 | memory_read 0xaa8cbb70a3e -> 7513902800.616
+  61 s load   meteor_lake XTAL 869036444864 | pch 0x4c -> 76.000 | dram 0x4c -> 76.000 | system_agent 0x4f -> 79.000 | ipu 0x4c -> 76.000 | display 0x4c -> 76.000 | vpu 0x4a -> 74.000 | media 0x4a -> 74.000 | graphics_min 0x45 -> 69.000 | graphics_max 0x48 -> 72.000 | package_power 0xb4019b2c -> 40.850 | ia_power 0x38927612 -> 36.738 | gt_power 0x21c0b7b -> 0.211 | io_read 0x2a57b67765c -> 139256483.860 | io_write 0xb27ef3cd10 -> 1139610.772 | memory_write 0x157493f559e -> 886785634.673 | memory_read 0xaa8e78536e4 -> 7515071882.013
+  62 s load   meteor_lake XTAL 869074724474 | pch 0x4c -> 76.000 | dram 0x4b -> 75.000 | system_agent 0x4f -> 79.000 | ipu 0x4c -> 76.000 | display 0x4c -> 76.000 | vpu 0x4a -> 74.000 | media 0x49 -> 73.000 | graphics_min 0x45 -> 69.000 | graphics_max 0x48 -> 72.000 | package_power 0xb40bde3b -> 41.176 | ia_power 0x389bde36 -> 37.745 | gt_power 0x21c1a79 -> 0.235 | io_read 0x2a583a59b14 -> 138723315.468 | io_write 0xb27f02746a -> 963352.624 | memory_write 0x1574c8124ae -> 877049206.574 | memory_read 0xaa902e7780c -> 7373798264.383
+  63 s load   meteor_lake XTAL 869113088594 | pch 0x4c -> 76.000 | dram 0x4c -> 76.000 | system_agent 0x4f -> 79.000 | ipu 0x4c -> 76.000 | display 0x4c -> 76.000 | vpu 0x4a -> 74.000 | media 0x4a -> 74.000 | graphics_min 0x46 -> 70.000 | graphics_max 0x49 -> 73.000 | package_power 0xb415d4e4 -> 39.905 | ia_power 0x38a4ebdb -> 36.259 | gt_power 0x21c2ac4 -> 0.255 | io_read 0x2a58be927bc -> 138821534.399 | io_write 0xb27f176459 -> 1373893.615 | memory_write 0x1574fbbfd08 -> 868116105.542 | memory_read 0xaa91e0770e4 -> 7290572078.943
+  64 s load   meteor_lake XTAL 869151679353 | pch 0x4c -> 76.000 | dram 0x4c -> 76.000 | system_agent 0x4f -> 79.000 | ipu 0x4c -> 76.000 | display 0x4c -> 76.000 | vpu 0x4a -> 74.000 | media 0x4a -> 74.000 | graphics_min 0x44 -> 68.000 | graphics_max 0x48 -> 72.000 | package_power 0xb41fd04c -> 39.747 | ia_power 0x38ae0b07 -> 36.321 | gt_power 0x21c384c -> 0.210 | io_read 0x2a59437f826 -> 138749747.154 | io_write 0xb27f396fbb -> 2221003.119 | memory_write 0x15752e2701a -> 841782362.722 | memory_read 0xaa93911b516 -> 7225550766.741
+  65 s load   meteor_lake XTAL 869189923517 | pch 0x4d -> 77.000 | dram 0x4c -> 76.000 | system_agent 0x50 -> 80.000 | ipu 0x4c -> 76.000 | display 0x4c -> 76.000 | vpu 0x4a -> 74.000 | media 0x4a -> 74.000 | graphics_min 0x45 -> 69.000 | graphics_max 0x48 -> 72.000 | package_power 0xb429b4c7 -> 39.710 | ia_power 0x38b6ff98 -> 35.948 | gt_power 0x21c4307 -> 0.168 | io_read 0x2a59c3bffcc -> 134958733.677 | io_write 0xb27fcc1e77 -> 9647077.879 | memory_write 0x15755db4f3a -> 800660975.690 | memory_read 0xaa953bf118c -> 7186499156.068
+  66 s load   meteor_lake XTAL 869228595684 | pch 0x4d -> 77.000 | dram 0x4c -> 76.000 | system_agent 0x50 -> 80.000 | ipu 0x4c -> 76.000 | display 0x4c -> 76.000 | vpu 0x4a -> 74.000 | media 0x4a -> 74.000 | graphics_min 0x46 -> 70.000 | graphics_max 0x48 -> 72.000 | package_power 0xb433bce3 -> 39.844 | ia_power 0x38c00e75 -> 35.977 | gt_power 0x21c4f01 -> 0.186 | io_read 0x2a5a46caca6 -> 136439233.036 | io_write 0xb280481662 -> 8067132.877 | memory_write 0x15758e18b86 -> 806122779.288 | memory_read 0xaa96efd4fb0 -> 7261480113.856
+  67 s load   meteor_lake XTAL 869266881211 | pch 0x4d -> 77.000 | dram 0x4c -> 76.000 | system_agent 0x50 -> 80.000 | ipu 0x4c -> 76.000 | display 0x4c -> 76.000 | vpu 0x4a -> 74.000 | media 0x4a -> 74.000 | graphics_min 0x45 -> 69.000 | graphics_max 0x48 -> 72.000 | package_power 0xb43d0111 -> 37.177 | ia_power 0x38c85658 -> 33.223 | gt_power 0x21c5df3 -> 0.234 | io_read 0x2a5ac71f5f8 -> 134970425.484 | io_write 0xb28050f3b0 -> 582695.856 | memory_write 0x1575b95df5d -> 727671803.361 | memory_read 0xaa988292622 -> 6770479875.377
+  68 s load   meteor_lake XTAL 869305159734 | pch 0x4d -> 77.000 | dram 0x4c -> 76.000 | system_agent 0x50 -> 80.000 | ipu 0x4c -> 76.000 | display 0x4c -> 76.000 | vpu 0x4a -> 74.000 | media 0x4a -> 74.000 | graphics_min 0x46 -> 70.000 | graphics_max 0x48 -> 72.000 | package_power 0xb4475037 -> 41.378 | ia_power 0x38d1b043 -> 37.533 | gt_power 0x21c6d29 -> 0.238 | io_read 0x2a5b47f7152 -> 135565055.612 | io_write 0xb2805ebd70 -> 906717.973 | memory_write 0x1575e74c20c -> 773706623.730 | memory_read 0xaa9a1ab0630 -> 6877350664.358
+  69 s load   meteor_lake XTAL 869343528136 | pch 0x4d -> 77.000 | dram 0x4c -> 76.000 | system_agent 0x50 -> 80.000 | ipu 0x4c -> 76.000 | display 0x4c -> 76.000 | vpu 0x4a -> 74.000 | media 0x4a -> 74.000 | graphics_min 0x46 -> 70.000 | graphics_max 0x48 -> 72.000 | package_power 0xb4512e03 -> 39.491 | ia_power 0x38daa5a7 -> 35.857 | gt_power 0x21c7636 -> 0.142 | io_read 0x2a5bca77eee -> 136930534.017 | io_write 0xb280701f96 -> 1139969.633 | memory_write 0x157614a3bec -> 761205341.588 | memory_read 0xaa9bb3b690c -> 6866693315.770
+  70 s load   meteor_lake XTAL 869382425360 | pch 0x4d -> 77.000 | dram 0x4d -> 77.000 | system_agent 0x50 -> 80.000 | ipu 0x4d -> 77.000 | display 0x4d -> 77.000 | vpu 0x4b -> 75.000 | media 0x4a -> 74.000 | graphics_min 0x46 -> 70.000 | graphics_max 0x48 -> 72.000 | package_power 0xb45b2284 -> 39.317 | ia_power 0x38e39157 -> 35.231 | gt_power 0x21c8495 -> 0.222 | io_read 0x2a5c4ed69de -> 137044710.686 | io_write 0xb2807ab92c -> 685893.691 | memory_write 0x157653291a8 -> 1035663324.240 | memory_read 0xaa9dc508488 -> 8768207410.868
+  71 s load   meteor_lake XTAL 869420633825 | pch 0x4d -> 77.000 | dram 0x4c -> 76.000 | system_agent 0x50 -> 80.000 | ipu 0x4c -> 76.000 | display 0x4d -> 77.000 | vpu 0x4a -> 74.000 | media 0x4a -> 74.000 | graphics_min 0x45 -> 69.000 | graphics_max 0x48 -> 72.000 | package_power 0xb464646c -> 37.197 | ia_power 0x38ebe0ac -> 33.389 | gt_power 0x21c9034 -> 0.182 | io_read 0x2a5cd2a5c7a -> 138834906.575 | io_write 0xb2808c1606 -> 1143010.345 | memory_write 0x15768787e37 -> 882586958.909 | memory_read 0xaa9f888995e -> 7609138288.760
+  72 s load   meteor_lake XTAL 869459336173 | pch 0x4d -> 77.000 | dram 0x4c -> 76.000 | system_agent 0x50 -> 80.000 | ipu 0x4c -> 76.000 | display 0x4d -> 77.000 | vpu 0x4b -> 75.000 | media 0x4a -> 74.000 | graphics_min 0x46 -> 70.000 | graphics_max 0x49 -> 73.000 | package_power 0xb46df506 -> 37.984 | ia_power 0x38f46e00 -> 33.962 | gt_power 0x21c9c6e -> 0.190 | io_read 0x2a5d59d59a6 -> 140734766.511 | io_write 0xb280a70e9e -> 1754871.259 | memory_write 0x1576bef4d1e -> 923202101.744 | memory_read 0xaaa15fcf2ba -> 7849798867.142
+  73 s load   meteor_lake XTAL 869496861114 | pch 0x4d -> 77.000 | dram 0x4d -> 77.000 | system_agent 0x50 -> 80.000 | ipu 0x4d -> 77.000 | display 0x4d -> 77.000 | vpu 0x4b -> 75.000 | media 0x4a -> 74.000 | graphics_min 0x46 -> 70.000 | graphics_max 0x48 -> 72.000 | package_power 0xb478289b -> 41.731 | ia_power 0x38fd9cab -> 37.562 | gt_power 0x21cad5c -> 0.271 | io_read 0x2a5ddc08470 -> 139617425.236 | io_write 0xb280bc2afc -> 1414882.550 | memory_write 0x1576f4f09a3 -> 926225459.496 | memory_read 0xaaa31df678c -> 7654904852.815
+  74 s load   meteor_lake XTAL 869535216373 | pch 0x4d -> 77.000 | dram 0x4c -> 76.000 | system_agent 0x50 -> 80.000 | ipu 0x4c -> 76.000 | display 0x4d -> 77.000 | vpu 0x4b -> 75.000 | media 0x4a -> 74.000 | graphics_min 0x46 -> 70.000 | graphics_max 0x49 -> 73.000 | package_power 0xb481ff0b -> 39.413 | ia_power 0x39067d0d -> 35.563 | gt_power 0x21cbe50 -> 0.265 | io_read 0x2a5e5fb7b26 -> 138302275.695 | io_write 0xb280cad5a6 -> 962727.529 | memory_write 0x157728694f4 -> 864926429.309 | memory_read 0xaaa4cff7e54 -> 7293022110.920
+  75 s load   meteor_lake XTAL 869575459689 | pch 0x4d -> 77.000 | dram 0x4c -> 76.000 | system_agent 0x50 -> 80.000 | ipu 0x4c -> 76.000 | display 0x4c -> 76.000 | vpu 0x4a -> 74.000 | media 0x4a -> 74.000 | graphics_min 0x46 -> 70.000 | graphics_max 0x49 -> 73.000 | package_power 0xb48b9ac6 -> 36.661 | ia_power 0x390f3174 -> 33.213 | gt_power 0x21cc67e -> 0.122 | io_read 0x2a5ee885de2 -> 136836126.288 | io_write 0xb280de4482 -> 1214838.466 | memory_write 0x157756eb4c4 -> 744257911.697 | memory_read 0xaaa67728eca -> 6766760484.812
+  76 s load   meteor_lake XTAL 869611405399 | pch 0x4d -> 77.000 | dram 0x4c -> 76.000 | system_agent 0x50 -> 80.000 | ipu 0x4c -> 76.000 | display 0x4c -> 76.000 | vpu 0x4a -> 74.000 | media 0x4a -> 74.000 | graphics_min 0x45 -> 69.000 | graphics_max 0x48 -> 72.000 | package_power 0xb4949096 -> 38.284 | ia_power 0x39176176 -> 34.983 | gt_power 0x21ccfcd -> 0.155 | io_read 0x2a5f61ba430 -> 135755730.419 | io_write 0xb280eb4839 -> 911059.443 | memory_write 0x15777f496ad -> 723460799.414 | memory_read 0xaaa7ec45c5c -> 6693024712.992
+  77 s load   meteor_lake XTAL 869650298019 | pch 0x4d -> 77.000 | dram 0x4c -> 76.000 | system_agent 0x50 -> 80.000 | ipu 0x4c -> 76.000 | display 0x4d -> 77.000 | vpu 0x4b -> 75.000 | media 0x4a -> 74.000 | graphics_min 0x46 -> 70.000 | graphics_max 0x49 -> 73.000 | package_power 0xb49e6ab9 -> 38.882 | ia_power 0x39207aef -> 35.912 | gt_power 0x21cdc39 -> 0.191 | io_read 0x2a5fe5336e4 -> 136018736.796 | io_write 0xb280f84fdb -> 842518.429 | memory_write 0x1577aa440f8 -> 711305828.481 | memory_read 0xaaa97efec16 -> 6660248044.690
+  78 s load   meteor_lake XTAL 869688519667 | pch 0x4d -> 77.000 | dram 0x4c -> 76.000 | system_agent 0x50 -> 80.000 | ipu 0x4c -> 76.000 | display 0x4d -> 77.000 | vpu 0x4b -> 75.000 | media 0x4a -> 74.000 | graphics_min 0x47 -> 71.000 | graphics_max 0x49 -> 73.000 | package_power 0xb4a812f6 -> 38.865 | ia_power 0x39292f3d -> 35.030 | gt_power 0x21ceb05 -> 0.233 | io_read 0x2a6066f691a -> 136898755.828 | io_write 0xb2810df9f9 -> 1428499.850 | memory_write 0x1577d6bd160 -> 750834410.221 | memory_read 0xaaab129ec3c -> 6819375841.371
+  79 s load   meteor_lake XTAL 869727105063 | pch 0x4d -> 77.000 | dram 0x4c -> 76.000 | system_agent 0x50 -> 80.000 | ipu 0x4c -> 76.000 | display 0x4d -> 77.000 | vpu 0x4b -> 75.000 | media 0x4a -> 74.000 | graphics_min 0x47 -> 71.000 | graphics_max 0x4a -> 74.000 | package_power 0xb4b212f7 -> 39.793 | ia_power 0x39324183 -> 36.097 | gt_power 0x21cfa29 -> 0.235 | io_read 0x2a60ea4ecc8 -> 137010786.882 | io_write 0xb2812484a1 -> 1469628.736 | memory_write 0x15780292186 -> 730648972.749 | memory_read 0xaaaca6f61b4 -> 6736993642.235
+  80 s load   meteor_lake XTAL 869765960723 | pch 0x4d -> 77.000 | dram 0x4c -> 76.000 | system_agent 0x50 -> 80.000 | ipu 0x4d -> 77.000 | display 0x4d -> 77.000 | vpu 0x4b -> 75.000 | media 0x4a -> 74.000 | graphics_min 0x46 -> 70.000 | graphics_max 0x48 -> 72.000 | package_power 0xb4bbd29a -> 38.490 | ia_power 0x393afd70 -> 34.484 | gt_power 0x21d07bc -> 0.209 | io_read 0x2a6170e16f0 -> 139284559.420 | io_write 0xb281319e45 -> 847426.978 | memory_write 0x157837f3ca5 -> 884921790.884 | memory_read 0xaaae6a3bb80 -> 7484619543.652
+  81 s load   meteor_lake XTAL 869804013092 | pch 0x4d -> 77.000 | dram 0x4c -> 76.000 | system_agent 0x50 -> 80.000 | ipu 0x4c -> 76.000 | display 0x4d -> 77.000 | vpu 0x4b -> 75.000 | media 0x4a -> 74.000 | graphics_min 0x46 -> 70.000 | graphics_max 0x49 -> 73.000 | package_power 0xb4c57bc4 -> 39.042 | ia_power 0x3943c544 -> 35.485 | gt_power 0x21d1444 -> 0.198 | io_read 0x2a61f5e12aa -> 140899563.903 | io_write 0xb2814e942f -> 1917560.233 | memory_write 0x15786dbc3d5 -> 911646479.681 | memory_read 0xaab020ad644 -> 7431826511.680
+  82 s load   meteor_lake XTAL 869841877141 | pch 0x4d -> 77.000 | dram 0x4c -> 76.000 | system_agent 0x50 -> 80.000 | ipu 0x4d -> 77.000 | display 0x4d -> 77.000 | vpu 0x4b -> 75.000 | media 0x4a -> 74.000 | graphics_min 0x46 -> 70.000 | graphics_max 0x49 -> 73.000 | package_power 0xb4cf17fc -> 38.981 | ia_power 0x394c7b19 -> 35.331 | gt_power 0x21d2014 -> 0.187 | io_read 0x2a627979baa -> 139928630.374 | io_write 0xb281685a41 -> 1712856.815 | memory_write 0x1578a2e3afe -> 904317122.078 | memory_read 0xaab1dac6a80 -> 7521479555.817
+  83 s load   meteor_lake XTAL 869881432461 | pch 0x4d -> 77.000 | dram 0x4c -> 76.000 | system_agent 0x50 -> 80.000 | ipu 0x4d -> 77.000 | display 0x4d -> 77.000 | vpu 0x4c -> 76.000 | media 0x4a -> 74.000 | graphics_min 0x46 -> 70.000 | graphics_max 0x49 -> 73.000 | package_power 0xb4d97445 -> 40.252 | ia_power 0x3955d504 -> 36.331 | gt_power 0x21d2e03 -> 0.211 | io_read 0x2a63030537c -> 140083403.411 | io_write 0xb2817f947f -> 1478512.185 | memory_write 0x1578db33a75 -> 917626708.206 | memory_read 0xaab3ac63e1c -> 7587320443.733
+  84 s load   meteor_lake XTAL 869919218579 | pch 0x4d -> 77.000 | dram 0x4c -> 76.000 | system_agent 0x50 -> 80.000 | ipu 0x4d -> 77.000 | display 0x4d -> 77.000 | vpu 0x4b -> 75.000 | media 0x4a -> 74.000 | graphics_min 0x46 -> 70.000 | graphics_max 0x49 -> 73.000 | package_power 0xb4e29340 -> 37.080 | ia_power 0x395df11c -> 32.969 | gt_power 0x21d3b6a -> 0.213 | io_read 0x2a6385ef214 -> 139516535.455 | io_write 0xb28190ef3d -> 1155930.401 | memory_write 0x1579106c387 -> 907492918.879 | memory_read 0xaab565ec289 -> 7528752394.379
+  85 s load   meteor_lake XTAL 869958384292 | pch 0x4d -> 77.000 | dram 0x4c -> 76.000 | system_agent 0x50 -> 80.000 | ipu 0x4c -> 76.000 | display 0x4d -> 77.000 | vpu 0x4b -> 75.000 | media 0x4a -> 74.000 | graphics_min 0x46 -> 70.000 | graphics_max 0x49 -> 73.000 | package_power 0xb4eb8224 -> 35.039 | ia_power 0x396601c2 -> 31.634 | gt_power 0x21d4824 -> 0.195 | io_read 0x2a6408f2d1a -> 134711546.797 | io_write 0xb28199b6f7 -> 564247.037 | memory_write 0x15793e9463a -> 759350804.767 | memory_read 0xaab7111cfe4 -> 7027932653.329
+  86 s load   meteor_lake XTAL 869996825267 | pch 0x4d -> 77.000 | dram 0x4e -> 78.000 | system_agent 0x50 -> 80.000 | ipu 0x4d -> 77.000 | display 0x4e -> 78.000 | vpu 0x4c -> 76.000 | media 0x4b -> 75.000 | graphics_min 0x47 -> 71.000 | graphics_max 0x49 -> 73.000 | package_power 0xb4f5b25a -> 40.690 | ia_power 0x396f4710 -> 37.025 | gt_power 0x21d50bd -> 0.134 | io_read 0x2a648b477dc -> 136448974.049 | io_write 0xb281b574c6 -> 1815233.052 | memory_write 0x15796d07aaf -> 778093783.791 | memory_read 0xaab8b3db10e -> 7014397450.375
+  87 s load   meteor_lake XTAL 870034739400 | pch 0x4d -> 77.000 | dram 0x4d -> 77.000 | system_agent 0x50 -> 80.000 | ipu 0x4d -> 77.000 | display 0x4d -> 78.000 | vpu 0x4b -> 75.000 | media 0x4a -> 74.000 | graphics_min 0x46 -> 70.000 | graphics_max 0x49 -> 73.000 | package_power 0xb4ffa7ba -> 40.346 | ia_power 0x397841de -> 36.380 | gt_power 0x21d5a73 -> 0.154 | io_read 0x2a650c0e88a -> 136767006.492 | io_write 0xb28264d528 -> 11641065.246 | memory_write 0x15799e979af -> 839624636.960 | memory_read 0xaaba64beff4 -> 7355957515.358
+  88 s load   meteor_lake XTAL 870073199677 | pch 0x4d -> 77.000 | dram 0x4d -> 77.000 | system_agent 0x50 -> 80.000 | ipu 0x4d -> 77.000 | display 0x4e -> 78.000 | vpu 0x4b -> 75.000 | media 0x4a -> 74.000 | graphics_min 0x47 -> 71.000 | graphics_max 0x49 -> 73.000 | package_power 0xb50a37b0 -> 42.181 | ia_power 0x3981e16d -> 38.431 | gt_power 0x21d6760 -> 0.202 | io_read 0x2a658e78800 -> 136527811.210 | io_write 0xb282ce5636 -> 6903138.367 | memory_write 0x1579cf89696 -> 822358797.927 | memory_read 0xaabc0ce10f2 -> 7104266512.383
+  89 s load   meteor_lake XTAL 870111703241 | pch 0x4d -> 77.000 | dram 0x4d -> 77.000 | system_agent 0x50 -> 80.000 | ipu 0x4d -> 77.000 | display 0x4e -> 78.000 | vpu 0x4c -> 76.000 | media 0x4a -> 74.000 | graphics_min 0x47 -> 71.000 | graphics_max 0x49 -> 73.000 | package_power 0xb512fb83 -> 34.979 | ia_power 0x3989b09a -> 31.165 | gt_power 0x21d7548 -> 0.217 | io_read 0x2a661013142 -> 135584508.745 | io_write 0xb282db5ed8 -> 852198.428 | memory_write 0x1579fa123dc -> 711956532.171 | memory_read 0xaabd9ad33f6 -> 6660954085.754
+  90 s load   meteor_lake XTAL 870149038895 | pch 0x4d -> 77.000 | dram 0x4e -> 78.000 | system_agent 0x50 -> 80.000 | ipu 0x4d -> 77.000 | display 0x4e -> 78.000 | vpu 0x4c -> 76.000 | media 0x4b -> 75.000 | graphics_min 0x46 -> 70.000 | graphics_max 0x49 -> 73.000 | package_power 0xb51c425e -> 38.140 | ia_power 0x39920da5 -> 34.385 | gt_power 0x21d84bd -> 0.248 | io_read 0x2a6692c24e4 -> 140848549.323 | io_write 0xb282f4ce79 -> 1713397.214 | memory_write 0x157a2d3e7a4 -> 882444721.621 | memory_read 0xaabf4d6809f -> 7494096744.038
+  91 s after  meteor_lake XTAL 870187899545 | pch 0x4b -> 75.000 | dram 0x4f -> 79.000 | system_agent 0x4f -> 79.000 | ipu 0x4c -> 76.000 | display 0x4c -> 76.000 | vpu 0x4c -> 76.000 | media 0x4b -> 75.000 | graphics_min 0x48 -> 72.000 | graphics_max 0x4a -> 74.000 | package_power 0xb5241813 -> 30.968 | ia_power 0x399809e1 -> 23.658 | gt_power 0x21d9847 -> 0.302 | io_read 0x2a6726bc434 -> 153328176.428 | io_write 0xb2836b40c9 -> 7670645.284 | memory_write 0x157aabaaac2 -> 2095635336.951 | memory_read 0xaac20afa60e -> 11622683611.989
+  92 s after  meteor_lake XTAL 870226113587 | pch 0x4a -> 74.000 | dram 0x4e -> 78.000 | system_agent 0x4e -> 78.000 | ipu 0x4b -> 75.000 | display 0x4b -> 75.000 | vpu 0x4b -> 75.000 | media 0x4a -> 74.000 | graphics_min 0x46 -> 70.000 | graphics_max 0x48 -> 72.000 | package_power 0xb5296079 -> 21.232 | ia_power 0x399b8eeb -> 14.146 | gt_power 0x21db417 -> 0.437 | io_read 0x2a67c32ec66 -> 164827073.989 | io_write 0xb2838438b4 -> 1644113.080 | memory_write 0x157b06ddaaf -> 1537633134.918 | memory_read 0xaac42f6f8a2 -> 9253931682.834
+  93 s after  meteor_lake XTAL 870264316180 | pch 0x4a -> 74.000 | dram 0x4c -> 76.000 | system_agent 0x4c -> 76.000 | ipu 0x4a -> 74.000 | display 0x4a -> 74.000 | vpu 0x4a -> 74.000 | media 0x4a -> 74.000 | graphics_min 0x45 -> 69.000 | graphics_max 0x48 -> 72.000 | package_power 0xb52f30a8 -> 23.374 | ia_power 0x399fb7f2 -> 16.728 | gt_power 0x21dbe09 -> 0.156 | io_read 0x2a6844eefe8 -> 136764824.765 | io_write 0xb28399c112 -> 1418542.563 | memory_write 0x157b3b0c8c6 -> 880064020.915 | memory_read 0xaac60a7a240 -> 8011533125.405
+  94 s after  meteor_lake XTAL 870303100979 | pch 0x49 -> 73.000 | dram 0x4c -> 76.000 | system_agent 0x4c -> 76.000 | ipu 0x4a -> 74.000 | display 0x4a -> 74.000 | vpu 0x4a -> 74.000 | media 0x49 -> 73.000 | graphics_min 0x44 -> 68.000 | graphics_max 0x47 -> 71.000 | package_power 0xb534720b -> 20.819 | ia_power 0x39a34f27 -> 14.224 | gt_power 0x21dca5a -> 0.191 | io_read 0x2a68cac120e -> 138965363.466 | io_write 0xb283b48c14 -> 1738938.309 | memory_write 0x157b6e23c15 -> 848875988.542 | memory_read 0xaac7dc84cca -> 7743325683.642
+  95 s after  meteor_lake XTAL 870341434514 | pch 0x49 -> 73.000 | dram 0x4c -> 76.000 | system_agent 0x4c -> 76.000 | ipu 0x4a -> 74.000 | display 0x4a -> 74.000 | vpu 0x49 -> 73.000 | media 0x48 -> 72.000 | graphics_min 0x45 -> 69.000 | graphics_max 0x47 -> 71.000 | package_power 0xb53a42bc -> 23.305 | ia_power 0x39a7805c -> 16.800 | gt_power 0x21dd436 -> 0.154 | io_read 0x2a694b384c6 -> 134959058.185 | io_write 0xb283c19176 -> 854950.057 | memory_write 0x157b9a72d46 -> 744777078.755 | memory_read 0xaac9900159a -> 7319985276.376
+  96 s after  meteor_lake XTAL 870379746456 | pch 0x49 -> 73.000 | dram 0x4c -> 76.000 | system_agent 0x4c -> 76.000 | ipu 0x4a -> 74.000 | display 0x4a -> 74.000 | vpu 0x49 -> 73.000 | media 0x48 -> 72.000 | graphics_min 0x44 -> 68.000 | graphics_max 0x47 -> 71.000 | package_power 0xb540c991 -> 26.173 | ia_power 0x39ac5e1a -> 19.514 | gt_power 0x21de0af -> 0.195 | io_read 0x2a69d2f69c6 -> 142700481.265 | io_write 0xb283dd97d0 -> 1841320.529 | memory_write 0x157bd86e8f8 -> 1042561142.620 | memory_read 0xaacb8a74508 -> 8518486852.738
+  97 s after  meteor_lake XTAL 870418070358 | pch 0x49 -> 73.000 | dram 0x4c -> 76.000 | system_agent 0x4c -> 76.000 | ipu 0x4a -> 74.000 | display 0x4a -> 74.000 | vpu 0x49 -> 73.000 | media 0x48 -> 72.000 | graphics_min 0x44 -> 68.000 | graphics_max 0x47 -> 71.000 | package_power 0xb5477472 -> 26.712 | ia_power 0x39b156da -> 19.918 | gt_power 0x21df241 -> 0.275 | io_read 0x2a6a62648d6 -> 150633257.531 | io_write 0xb283f0b3ab -> 1254284.854 | memory_write 0x157c26048b4 -> 1303722440.092 | memory_read 0xaacda2c0f2e -> 9011763053.876
+  98 s after  meteor_lake XTAL 870456358168 | pch 0x47 -> 71.000 | dram 0x4b -> 75.000 | system_agent 0x4b -> 75.000 | ipu 0x48 -> 72.000 | display 0x48 -> 72.000 | vpu 0x48 -> 72.000 | media 0x48 -> 72.000 | graphics_min 0x44 -> 68.000 | graphics_max 0x46 -> 70.000 | package_power 0xb54d7413 -> 24.057 | ia_power 0x39b59c41 -> 17.129 | gt_power 0x21e0fde -> 0.464 | io_read 0x2a6b0542c08 -> 171227218.299 | io_write 0xb2840971f0 -> 1625824.694 | memory_write 0x157c9c34bfd -> 1988069673.002 | memory_read 0xaad037a3ec6 -> 11116909397.766
+  99 s after  meteor_lake XTAL 870495101642 | pch 0x45 -> 69.000 | dram 0x4b -> 75.000 | system_agent 0x4b -> 75.000 | ipu 0x48 -> 72.000 | display 0x48 -> 72.000 | vpu 0x48 -> 72.000 | media 0x48 -> 72.000 | graphics_min 0x43 -> 67.000 | graphics_max 0x46 -> 70.000 | package_power 0xb552a20f -> 20.543 | ia_power 0x39b91d47 -> 13.897 | gt_power 0x21e1b25 -> 0.175 | io_read 0x2a6b8c67560 -> 140504203.547 | io_write 0xb28420ab5e -> 1509104.669 | memory_write 0x157cdb6567a -> 1051150298.806 | memory_read 0xaad22d9cbcc -> 8350173090.497
+ 100 s after  meteor_lake XTAL 870533365482 | pch 0x45 -> 69.000 | dram 0x4a -> 74.000 | system_agent 0x4a -> 74.000 | ipu 0x48 -> 72.000 | display 0x47 -> 71.000 | vpu 0x48 -> 72.000 | media 0x47 -> 71.000 | graphics_min 0x42 -> 66.000 | graphics_max 0x45 -> 69.000 | package_power 0xb55816ee -> 21.903 | ia_power 0x39bcf3b2 -> 15.404 | gt_power 0x21e28f5 -> 0.217 | io_read 0x2a6c11c4e96 -> 140021003.253 | io_write 0xb28437554a -> 1490442.215 | memory_write 0x157d13745ac -> 943795515.620 | memory_read 0xaad410018e0 -> 8121550812.770
+ 101 s after  meteor_lake XTAL 870571691405 | pch 0x45 -> 69.000 | dram 0x4a -> 74.000 | system_agent 0x4a -> 74.000 | ipu 0x47 -> 71.000 | display 0x46 -> 70.000 | vpu 0x47 -> 71.000 | media 0x46 -> 70.000 | graphics_min 0x42 -> 66.000 | graphics_max 0x45 -> 69.000 | package_power 0xb55d2b14 -> 20.363 | ia_power 0x39c063b9 -> 13.783 | gt_power 0x21e352e -> 0.191 | io_read 0x2a6c97ad0c0 -> 141054322.924 | io_write 0xb2844f00d0 -> 1554941.980 | memory_write 0x157d4a87678 -> 926172945.830 | memory_read 0xaad5ea5d2ca -> 7977160668.163
+ 102 s after  meteor_lake XTAL 870609954918 | pch 0x44 -> 68.000 | dram 0x49 -> 73.000 | system_agent 0x49 -> 73.000 | ipu 0x46 -> 70.000 | display 0x46 -> 70.000 | vpu 0x46 -> 70.000 | media 0x46 -> 70.000 | graphics_min 0x41 -> 65.000 | graphics_max 0x45 -> 69.000 | package_power 0xb5626663 -> 20.735 | ia_power 0x39c4006c -> 14.287 | gt_power 0x21e4038 -> 0.173 | io_read 0x2a6d1a80842 -> 137537555.343 | io_write 0xb28457c6de -> 576484.247 | memory_write 0x157d7ebea22 -> 877842985.017 | memory_read 0xaad7bace630 -> 7803900381.790
+ 103 s after  meteor_lake XTAL 870648211273 | pch 0x44 -> 68.000 | dram 0x48 -> 72.000 | system_agent 0x48 -> 72.000 | ipu 0x46 -> 70.000 | display 0x46 -> 70.000 | vpu 0x46 -> 70.000 | media 0x46 -> 70.000 | graphics_min 0x42 -> 66.000 | graphics_max 0x44 -> 68.000 | package_power 0xb5672bde -> 19.408 | ia_power 0x39c72f0b -> 12.978 | gt_power 0x21e4921 -> 0.140 | io_read 0x2a6d9cc0b9e -> 137126004.063 | io_write 0xb2846dcd98 -> 1449307.171 | memory_write 0x157dadbb00f -> 791393598.492 | memory_read 0xaad96e94784 -> 7340501259.635
+ 104 s after  meteor_lake XTAL 870687101536 | pch 0x43 -> 67.000 | dram 0x48 -> 72.000 | system_agent 0x48 -> 72.000 | ipu 0x46 -> 70.000 | display 0x46 -> 70.000 | vpu 0x46 -> 70.000 | media 0x45 -> 69.000 | graphics_min 0x41 -> 65.000 | graphics_max 0x44 -> 68.000 | package_power 0xb56c51f3 -> 20.346 | ia_power 0x39cab8bc -> 13.980 | gt_power 0x21e516b -> 0.128 | io_read 0x2a6e2177192 -> 137473071.992 | io_write 0xb2848377d6 -> 1402636.210 | memory_write 0x157ddb69d78 -> 757669078.192 | memory_read 0xaadb21e373e -> 7222969172.367
+ 105 s after  meteor_lake XTAL 870725236690 | pch 0x43 -> 67.000 | dram 0x48 -> 72.000 | system_agent 0x48 -> 72.000 | ipu 0x45 -> 69.000 | display 0x44 -> 68.000 | vpu 0x45 -> 69.000 | media 0x44 -> 68.000 | graphics_min 0x40 -> 64.000 | graphics_max 0x43 -> 67.000 | package_power 0xb570bd3f -> 17.800 | ia_power 0x39cd8c41 -> 11.384 | gt_power 0x21e5c69 -> 0.173 | io_read 0x2a6ea3c044c -> 137566865.110 | io_write 0xb284994e64 -> 1441158.129 | memory_write 0x157e081d9e6 -> 755207130.318 | memory_read 0xaadcc81683c -> 7132706284.715
+ 106 s after  meteor_lake XTAL 870763956963 | pch 0x42 -> 66.000 | dram 0x47 -> 71.000 | system_agent 0x47 -> 71.000 | ipu 0x44 -> 68.000 | display 0x44 -> 68.000 | vpu 0x45 -> 69.000 | media 0x44 -> 68.000 | graphics_min 0x40 -> 64.000 | graphics_max 0x42 -> 67.000 | package_power 0xb5753f2b -> 17.881 | ia_power 0x39d07094 -> 11.472 | gt_power 0x21e6710 -> 0.165 | io_read 0x2a6f27b6028 -> 137226394.672 | io_write 0xb284af6b7b -> 1437261.153 | memory_write 0x157e3a6e6cb -> 837179608.578 | memory_read 0xaade8f9edce -> 7579403756.970
+ 107 s after  meteor_lake XTAL 870802304689 | pch 0x42 -> 66.000 | dram 0x46 -> 70.000 | system_agent 0x46 -> 70.000 | ipu 0x44 -> 68.000 | display 0x44 -> 68.000 | vpu 0x44 -> 68.000 | media 0x44 -> 68.000 | graphics_min 0x3f -> 63.000 | graphics_max 0x43 -> 67.000 | package_power 0xb579e040 -> 18.543 | ia_power 0x39d37b4e -> 12.185 | gt_power 0x21e6f03 -> 0.124 | io_read 0x2a6faa20ed4 -> 136948895.428 | io_write 0xb284c29905 -> 1258644.127 | memory_write 0x157e6b28611 -> 818665252.909 | memory_read 0xaae04c8c7a2 -> 7475359411.606
+ 108 s after  meteor_lake XTAL 870840475254 | pch 0x42 -> 66.000 | dram 0x47 -> 71.000 | system_agent 0x47 -> 71.000 | ipu 0x44 -> 68.000 | display 0x44 -> 68.000 | vpu 0x44 -> 68.000 | media 0x44 -> 68.000 | graphics_min 0x40 -> 64.000 | graphics_max 0x42 -> 66.000 | package_power 0xb57e6b87 -> 18.289 | ia_power 0x39d66b7d -> 11.826 | gt_power 0x21e7896 -> 0.151 | io_read 0x2a702dfd02e -> 139122052.968 | io_write 0xb284d3dec7 -> 1138987.301 | memory_write 0x157ea635862 -> 996858847.359 | memory_read 0xaae22e38002 -> 8131178043.929
+ 109 s after  meteor_lake XTAL 870879099241 | pch 0x42 -> 66.000 | dram 0x46 -> 70.000 | system_agent 0x46 -> 70.000 | ipu 0x44 -> 68.000 | display 0x44 -> 68.000 | vpu 0x44 -> 68.000 | media 0x44 -> 68.000 | graphics_min 0x3f -> 63.000 | graphics_max 0x42 -> 66.000 | package_power 0xb583490e -> 19.331 | ia_power 0x39d9a9c9 -> 12.887 | gt_power 0x21e8120 -> 0.133 | io_read 0x2a70b3aa9b4 -> 139235255.139 | io_write 0xb284e528c3 -> 1125482.791 | memory_write 0x157ee11c23b -> 981590652.386 | memory_read 0xaae417472da -> 8150240499.568
+ 110 s after  meteor_lake XTAL 870917361102 | pch 0x41 -> 65.000 | dram 0x46 -> 70.000 | system_agent 0x46 -> 70.000 | ipu 0x44 -> 68.000 | display 0x43 -> 67.000 | vpu 0x44 -> 68.000 | media 0x43 -> 67.000 | graphics_min 0x3e -> 62.000 | graphics_max 0x41 -> 65.000 | package_power 0xb58822a1 -> 19.478 | ia_power 0x39dceff3 -> 13.149 | gt_power 0x21e8b0d -> 0.156 | io_read 0x2a71395d99a -> 140763011.619 | io_write 0xb284fad017 -> 1424854.110 | memory_write 0x157f1c0055b -> 992045367.466 | memory_read 0xaae604b6f8c -> 8312108149.356
+ 111 s after  meteor_lake XTAL 870955905786 | pch 0x43 -> 67.000 | dram 0x46 -> 70.000 | system_agent 0x46 -> 70.000 | ipu 0x44 -> 68.000 | display 0x44 -> 68.000 | vpu 0x44 -> 68.000 | media 0x44 -> 68.000 | graphics_min 0x3f -> 63.000 | graphics_max 0x41 -> 65.000 | package_power 0xb58e4c65 -> 24.554 | ia_power 0x39e17142 -> 17.949 | gt_power 0x21e98d2 -> 0.214 | io_read 0x2a71c0622d6 -> 141012781.205 | io_write 0xb28595fcf9 -> 10129076.989 | memory_write 0x157f5b804ba -> 1061108645.966 | memory_read 0xaae8065c024 -> 8583214563.141
+ 112 s after  meteor_lake XTAL 870994073125 | pch 0x41 -> 65.000 | dram 0x46 -> 70.000 | system_agent 0x46 -> 70.000 | ipu 0x44 -> 68.000 | display 0x43 -> 67.000 | vpu 0x44 -> 68.000 | media 0x43 -> 67.000 | graphics_min 0x3f -> 63.000 | graphics_max 0x41 -> 65.000 | package_power 0xb59363e7 -> 20.503 | ia_power 0x39e4ec90 -> 14.019 | gt_power 0x21ea455 -> 0.181 | io_read 0x2a7246e541e -> 141983748.676 | io_write 0xb28619dc95 -> 8699914.234 | memory_write 0x157f99b2537 -> 1050403053.767 | memory_read 0xaae9f39cda0 -> 8330431191.589
+ 113 s after  meteor_lake XTAL 871032317695 | pch 0x41 -> 65.000 | dram 0x46 -> 70.000 | system_agent 0x46 -> 70.000 | ipu 0x43 -> 67.000 | display 0x42 -> 66.000 | vpu 0x43 -> 67.000 | media 0x42 -> 66.000 | graphics_min 0x3e -> 62.000 | graphics_max 0x41 -> 65.000 | package_power 0xb597bbd8 -> 17.433 | ia_power 0x39e7b087 -> 11.099 | gt_power 0x21eac6e -> 0.127 | io_read 0x2a72c89dc02 -> 136483274.170 | io_write 0xb2862d4aaf -> 1277688.331 | memory_write 0x157fc933d65 -> 799719692.617 | memory_read 0xaaeba7b4744 -> 7341224863.795
+ 114 s after  meteor_lake XTAL 871070561047 | pch 0x40 -> 64.000 | dram 0x44 -> 69.000 | system_agent 0x44 -> 69.000 | ipu 0x42 -> 66.000 | display 0x42 -> 66.000 | vpu 0x43 -> 67.000 | media 0x42 -> 66.000 | graphics_min 0x3e -> 62.000 | graphics_max 0x40 -> 64.000 | package_power 0xb59c2f50 -> 17.865 | ia_power 0x39ea8ec3 -> 11.512 | gt_power 0x21eb549 -> 0.136 | io_read 0x2a73494a070 -> 135122366.141 | io_write 0xb286361459 -> 577844.765 | memory_write 0x157ff8857a9 -> 794211409.896 | memory_read 0xaaed614a749 -> 7414324299.348
+ 115 s after  meteor_lake XTAL 871109561693 | pch 0x40 -> 64.000 | dram 0x44 -> 68.000 | system_agent 0x44 -> 68.000 | ipu 0x42 -> 66.000 | display 0x42 -> 66.000 | vpu 0x42 -> 66.000 | media 0x42 -> 66.000 | graphics_min 0x3e -> 62.000 | graphics_max 0x40 -> 64.000 | package_power 0xb5a09130 -> 17.282 | ia_power 0x39ed5780 -> 10.979 | gt_power 0x21ebdf5 -> 0.136 | io_read 0x2a73ccac386 -> 136077881.247 | io_write 0xb286431c1f -> 841938.907 | memory_write 0x1580273022e -> 774220246.502 | memory_read 0xaaef1947a7a -> 7296791550.147
+ 116 s after  meteor_lake XTAL 871147718706 | pch 0x40 -> 64.000 | dram 0x44 -> 68.000 | system_agent 0x44 -> 68.000 | ipu 0x42 -> 66.000 | display 0x42 -> 66.000 | vpu 0x42 -> 66.000 | media 0x42 -> 66.000 | graphics_min 0x3e -> 62.000 | graphics_max 0x41 -> 65.000 | package_power 0xb5a528a7 -> 18.478 | ia_power 0x39f05f4b -> 12.195 | gt_power 0x21ec785 -> 0.150 | io_read 0x2a744d6be18 -> 135821105.744 | io_write 0xb28650f52a -> 913032.110 | memory_write 0x1580559d3b8 -> 783623071.367 | memory_read 0xaaf0cc9339e -> 7347309876.738
+ 117 s after  meteor_lake XTAL 871185881580 | pch 0x40 -> 64.000 | dram 0x44 -> 68.000 | system_agent 0x44 -> 68.000 | ipu 0x42 -> 66.000 | display 0x42 -> 66.000 | vpu 0x42 -> 66.000 | media 0x42 -> 66.000 | graphics_min 0x3d -> 61.000 | graphics_max 0x40 -> 64.000 | package_power 0xb5a98a69 -> 17.479 | ia_power 0x39f32d2d -> 11.177 | gt_power 0x21ed3b5 -> 0.192 | io_read 0x2a74cdff32a -> 135612095.547 | io_write 0xb2865df998 -> 858106.909 | memory_write 0x15808408550 -> 783291781.315 | memory_read 0xaaf27c2bee0 -> 7277159038.090
+ 118 s after  meteor_lake XTAL 871224664581 | pch 0x40 -> 64.000 | dram 0x44 -> 68.000 | system_agent 0x44 -> 68.000 | ipu 0x42 -> 66.000 | display 0x42 -> 66.000 | vpu 0x42 -> 66.000 | media 0x41 -> 65.000 | graphics_min 0x3d -> 61.000 | graphics_max 0x40 -> 64.000 | package_power 0xb5ae574f -> 19.167 | ia_power 0x39f6624a -> 12.811 | gt_power 0x21edc17 -> 0.130 | io_read 0x2a75533908a -> 138358169.250 | io_write 0xb2866b011e -> 845707.383 | memory_write 0x1580bd9f345 -> 956972776.132 | memory_read 0xaaf460c7bfe -> 8058647702.510
+ 119 s after  meteor_lake XTAL 871262876097 | pch 0x3f -> 63.000 | dram 0x44 -> 68.000 | system_agent 0x44 -> 68.000 | ipu 0x42 -> 66.000 | display 0x41 -> 65.000 | vpu 0x42 -> 66.000 | media 0x41 -> 65.000 | graphics_min 0x3c -> 60.000 | graphics_max 0x3f -> 63.000 | package_power 0xb5b2f40b -> 18.532 | ia_power 0x39f9668f -> 12.121 | gt_power 0x21ee4db -> 0.138 | io_read 0x2a75d5ffc0c -> 137748426.422 | io_write 0xb28673ca58 -> 578403.660 | memory_write 0x1580f68b25c -> 959301803.512 | memory_read 0xaaf643c9b14 -> 8140136992.191
+ 120 s after  meteor_lake XTAL 871301156950 | pch 0x3f -> 63.000 | dram 0x44 -> 68.000 | system_agent 0x44 -> 68.000 | ipu 0x42 -> 66.000 | display 0x41 -> 65.000 | vpu 0x42 -> 66.000 | media 0x41 -> 65.000 | graphics_min 0x3c -> 60.000 | graphics_max 0x3f -> 63.000 | package_power 0xb5b7c982 -> 19.395 | ia_power 0x39fca2a7 -> 12.979 | gt_power 0x21eedf1 -> 0.142 | io_read 0x2a765a8efe2 -> 139426614.394 | io_write 0xb2868736f8 -> 1276910.583 | memory_write 0x158130159f5 -> 968348066.547 | memory_read 0xaaf82fd1584 -> 8280302367.907
+
+nothing was written
+
+Detailed: notebook-fans - an ASUS notebook's fans through its firmware
+----------------------------------------------------------------------
+board:     ASUSTeK COMPUTER INC. / S5606MA
+firmware:  S5606MA.318
+model:     S5606MA is listed - its tables were read on S5606MA.318, the firmware running
+plan:      the status query DSTS of AsusAtkWmi_WMNB in ROOT\WMI for fixed IDs, once a second each, for 120 s:
+             0x00110013  cpu
+             0x00110014  gpu
+             0x00110019  mode
+           nothing is set, the fans run as the firmware drives them.
+instance:  ACPI\PNP0C14\ATK_0
+
+   1 s before  | cpu 0x0001002a 4200 rpm          6.21 ms | gpu 0x0001002a 4200 rpm          5.87 ms | mode 0x0a070000 value 0    5.23 ms
+   2 s before  | cpu 0x0001002a 4200 rpm          6.08 ms | gpu 0x0001002a 4200 rpm          6.74 ms | mode 0x0a070000 value 0    5.53 ms
+   3 s before  | cpu 0x0001002a 4200 rpm          6.82 ms | gpu 0x0001002a 4200 rpm          5.84 ms | mode 0x0a070000 value 0    8.07 ms
+   4 s before  | cpu 0x0001002a 4200 rpm          9.41 ms | gpu 0x0001002a 4200 rpm          5.68 ms | mode 0x0a070000 value 0    6.85 ms
+   5 s before  | cpu 0x0001002a 4200 rpm          6.61 ms | gpu 0x0001002a 4200 rpm         12.57 ms | mode 0x0a070000 value 0    5.15 ms
+   6 s before  | cpu 0x0001002a 4200 rpm          6.35 ms | gpu 0x0001002a 4200 rpm          5.32 ms | mode 0x0a070000 value 0    5.18 ms
+   7 s before  | cpu 0x0001002a 4200 rpm          5.65 ms | gpu 0x0001002a 4200 rpm          4.86 ms | mode 0x0a070000 value 0    5.36 ms
+   8 s before  | cpu 0x0001002a 4200 rpm          6.90 ms | gpu 0x0001002a 4200 rpm          5.55 ms | mode 0x0a070000 value 0    5.52 ms
+   9 s before  | cpu 0x0001002a 4200 rpm          7.23 ms | gpu 0x0001002a 4200 rpm          5.31 ms | mode 0x0a070000 value 0    5.16 ms
+  10 s before  | cpu 0x0001002a 4200 rpm          6.26 ms | gpu 0x0001002a 4200 rpm          7.24 ms | mode 0x0a070000 value 0    6.39 ms
+  11 s before  | cpu 0x0001002a 4200 rpm         12.21 ms | gpu 0x0001002a 4200 rpm          7.91 ms | mode 0x0a070000 value 0    4.79 ms
+  12 s before  | cpu 0x0001002a 4200 rpm          6.52 ms | gpu 0x0001002a 4200 rpm          5.98 ms | mode 0x0a070000 value 0    4.92 ms
+  13 s before  | cpu 0x0001002a 4200 rpm          7.24 ms | gpu 0x0001002a 4200 rpm          5.26 ms | mode 0x0a070000 value 0    4.56 ms
+  14 s before  | cpu 0x0001002a 4200 rpm          5.99 ms | gpu 0x0001002a 4200 rpm          5.93 ms | mode 0x0a070000 value 0    6.02 ms
+  15 s before  | cpu 0x0001002a 4200 rpm          5.11 ms | gpu 0x0001002a 4200 rpm          3.55 ms | mode 0x0a070000 value 0    5.11 ms
+  16 s before  | cpu 0x0001002a 4200 rpm         13.22 ms | gpu 0x0001002a 4200 rpm          6.91 ms | mode 0x0a070000 value 0    5.47 ms
+  17 s before  | cpu 0x0001002a 4200 rpm          6.77 ms | gpu 0x0001002a 4200 rpm          5.32 ms | mode 0x0a070000 value 0    5.05 ms
+  18 s before  | cpu 0x0001002a 4200 rpm          8.78 ms | gpu 0x0001002a 4200 rpm          7.59 ms | mode 0x0a070000 value 0    7.63 ms
+  19 s before  | cpu 0x0001002a 4200 rpm          6.16 ms | gpu 0x0001002a 4200 rpm          5.02 ms | mode 0x0a070000 value 0    3.69 ms
+  20 s before  | cpu 0x0001002a 4200 rpm          7.51 ms | gpu 0x0001002a 4200 rpm          5.28 ms | mode 0x0a070000 value 0    5.75 ms
+  21 s before  | cpu 0x0001002a 4200 rpm         10.06 ms | gpu 0x0001002a 4200 rpm          5.79 ms | mode 0x0a070000 value 0    5.55 ms
+  22 s before  | cpu 0x0001002a 4200 rpm         13.48 ms | gpu 0x0001002a 4200 rpm          6.79 ms | mode 0x0a070000 value 0    5.48 ms
+  23 s before  | cpu 0x0001002a 4200 rpm          9.21 ms | gpu 0x0001002a 4200 rpm          7.73 ms | mode 0x0a070000 value 0    7.96 ms
+  24 s before  | cpu 0x0001002a 4200 rpm          6.60 ms | gpu 0x0001002a 4200 rpm          5.57 ms | mode 0x0a070000 value 0    5.55 ms
+  25 s before  | cpu 0x0001002a 4200 rpm          6.56 ms | gpu 0x0001002a 4200 rpm          5.39 ms | mode 0x0a070000 value 0    5.49 ms
+  26 s before  | cpu 0x0001002a 4200 rpm          5.94 ms | gpu 0x0001002a 4200 rpm          5.05 ms | mode 0x0a070000 value 0    4.59 ms
+  27 s before  | cpu 0x0001002a 4200 rpm         12.89 ms | gpu 0x0001002a 4200 rpm          5.05 ms | mode 0x0a070000 value 0    5.16 ms
+  28 s before  | cpu 0x0001002a 4200 rpm          6.71 ms | gpu 0x0001002a 4200 rpm          5.69 ms | mode 0x0a070000 value 0    4.83 ms
+  29 s before  | cpu 0x0001002a 4200 rpm          6.33 ms | gpu 0x0001002a 4200 rpm          6.13 ms | mode 0x0a070000 value 0    5.66 ms
+  30 s before  | cpu 0x0001002a 4200 rpm          8.96 ms | gpu 0x00010029 4100 rpm          5.33 ms | mode 0x0a070000 value 0   31.40 ms
+  31 s load    | cpu 0x0001002a 4200 rpm         21.14 ms | gpu 0x0001002a 4200 rpm          4.04 ms | mode 0x0a070000 value 0    6.54 ms
+  32 s load    | cpu 0x0001002a 4200 rpm         27.49 ms | gpu 0x0001002a 4200 rpm         21.83 ms | mode 0x0a070000 value 0   42.07 ms
+  33 s load    | cpu 0x0001002a 4200 rpm         22.10 ms | gpu 0x0001002a 4200 rpm          4.41 ms | mode 0x0a070000 value 0   15.12 ms
+  34 s load    | cpu 0x0001002a 4200 rpm         18.92 ms | gpu 0x0001002a 4200 rpm          4.00 ms | mode 0x0a070000 value 0    5.65 ms
+  35 s load    | cpu 0x0001002a 4200 rpm         30.68 ms | gpu 0x0001002a 4200 rpm          4.87 ms | mode 0x0a070000 value 0    3.75 ms
+  36 s load    | cpu 0x0001002a 4200 rpm         21.29 ms | gpu 0x0001002a 4200 rpm          4.73 ms | mode 0x0a070000 value 0    3.38 ms
+  37 s load    | cpu 0x0001002a 4200 rpm         22.99 ms | gpu 0x0001002a 4200 rpm          5.13 ms | mode 0x0a070000 value 0   16.26 ms
+  38 s load    | cpu 0x0001002a 4200 rpm         21.90 ms | gpu 0x0001002a 4200 rpm          4.15 ms | mode 0x0a070000 value 0    3.93 ms
+  39 s load    | cpu 0x0001002a 4200 rpm         23.02 ms | gpu 0x0001002a 4200 rpm         16.28 ms | mode 0x0a070000 value 0    4.61 ms
+  40 s load    | cpu 0x0001002a 4200 rpm         15.28 ms | gpu 0x0001002a 4200 rpm          5.13 ms | mode 0x0a070000 value 0    4.44 ms
+  41 s load    | cpu 0x0001002a 4200 rpm         12.16 ms | gpu 0x0001002a 4200 rpm          4.64 ms | mode 0x0a070000 value 0   17.80 ms
+  42 s load    | cpu 0x0001002a 4200 rpm         22.98 ms | gpu 0x0001002a 4200 rpm          4.77 ms | mode 0x0a070000 value 0    5.97 ms
+  43 s load    | cpu 0x0001002a 4200 rpm         47.22 ms | gpu 0x0001002a 4200 rpm          5.32 ms | mode 0x0a070000 value 0    3.87 ms
+  44 s load    | cpu 0x0001002a 4200 rpm         15.68 ms | gpu 0x0001002a 4200 rpm          4.67 ms | mode 0x0a070000 value 0    4.70 ms
+  45 s load    | cpu 0x0001002a 4200 rpm         24.65 ms | gpu 0x0001002a 4200 rpm          5.37 ms | mode 0x0a070000 value 0    4.72 ms
+  46 s load    | cpu 0x0001002a 4200 rpm         16.17 ms | gpu 0x0001002a 4200 rpm          4.21 ms | mode 0x0a070000 value 0    4.52 ms
+  47 s load    | cpu 0x0001002a 4200 rpm         12.59 ms | gpu 0x0001002a 4200 rpm          4.43 ms | mode 0x0a070000 value 0    4.40 ms
+  48 s load    | cpu 0x0001002a 4200 rpm         37.57 ms | gpu 0x0001002a 4200 rpm          5.33 ms | mode 0x0a070000 value 0    4.45 ms
+  49 s load    | cpu 0x0001002a 4200 rpm         42.62 ms | gpu 0x0001002a 4200 rpm          4.53 ms | mode 0x0a070000 value 0    9.23 ms
+  50 s load    | cpu 0x0001002a 4200 rpm          9.89 ms | gpu 0x0001002a 4200 rpm          4.36 ms | mode 0x0a070000 value 0    4.79 ms
+  51 s load    | cpu 0x0001002a 4200 rpm         72.13 ms | gpu 0x0001002a 4200 rpm          4.44 ms | mode 0x0a070000 value 0    4.00 ms
+  52 s load    | cpu 0x0001002a 4200 rpm         21.76 ms | gpu 0x0001002a 4200 rpm          5.46 ms | mode 0x0a070000 value 0    4.85 ms
+  53 s load    | cpu 0x0001002a 4200 rpm         39.49 ms | gpu 0x0001002a 4200 rpm          5.07 ms | mode 0x0a070000 value 0    4.87 ms
+  54 s load    | cpu 0x0001002a 4200 rpm         27.93 ms | gpu 0x0001002a 4200 rpm         94.64 ms | mode 0x0a070000 value 0   25.26 ms
+  55 s load    | cpu 0x0001002a 4200 rpm         46.56 ms | gpu 0x0001002a 4200 rpm          4.79 ms | mode 0x0a070000 value 0   23.06 ms
+  56 s load    | cpu 0x0001002a 4200 rpm         39.76 ms | gpu 0x0001002a 4200 rpm          5.20 ms | mode 0x0a070000 value 0    4.73 ms
+  57 s load    | cpu 0x0001002a 4200 rpm         21.53 ms | gpu 0x0001002a 4200 rpm          4.36 ms | mode 0x0a070000 value 0    4.33 ms
+  58 s load    | cpu 0x0001002a 4200 rpm         22.06 ms | gpu 0x0001002a 4200 rpm          5.35 ms | mode 0x0a070000 value 0   45.14 ms
+  59 s load    | cpu 0x0001002a 4200 rpm         33.34 ms | gpu 0x0001002a 4200 rpm          5.46 ms | mode 0x0a070000 value 0    4.32 ms
+  60 s load    | cpu 0x0001002a 4200 rpm          6.37 ms | gpu 0x0001002a 4200 rpm          4.37 ms | mode 0x0a070000 value 0   10.49 ms
+  61 s load    | cpu 0x0001002a 4200 rpm         31.31 ms | gpu 0x0001002a 4200 rpm          4.88 ms | mode 0x0a070000 value 0   52.58 ms
+  62 s load    | cpu 0x0001002a 4200 rpm         23.60 ms | gpu 0x0001002a 4200 rpm          4.80 ms | mode 0x0a070000 value 0    7.69 ms
+  63 s load    | cpu 0x0001002a 4200 rpm         27.09 ms | gpu 0x0001002a 4200 rpm          4.46 ms | mode 0x0a070000 value 0    8.54 ms
+  64 s load    | cpu 0x0001002a 4200 rpm         33.73 ms | gpu 0x0001002a 4200 rpm          4.45 ms | mode 0x0a070000 value 0    4.42 ms
+  65 s load    | cpu 0x0001002a 4200 rpm         23.87 ms | gpu 0x0001002a 4200 rpm          5.16 ms | mode 0x0a070000 value 0  133.15 ms
+  66 s load    | cpu 0x0001002a 4200 rpm         47.80 ms | gpu 0x0001002a 4200 rpm          4.76 ms | mode 0x0a070000 value 0    4.58 ms
+  67 s load    | cpu 0x0001002a 4200 rpm         31.41 ms | gpu 0x0001002a 4200 rpm          4.97 ms | mode 0x0a070000 value 0    4.55 ms
+  68 s load    | cpu 0x0001002a 4200 rpm         21.72 ms | gpu 0x0001002a 4200 rpm          4.90 ms | mode 0x0a070000 value 0   15.46 ms
+  69 s load    | cpu 0x0001002a 4200 rpm         26.46 ms | gpu 0x0001002a 4200 rpm          4.93 ms | mode 0x0a070000 value 0   75.10 ms
+  70 s load    | cpu 0x0001002a 4200 rpm         32.20 ms | gpu 0x0001002a 4200 rpm          4.66 ms | mode 0x0a070000 value 0   27.10 ms
+  71 s load    | cpu 0x0001002a 4200 rpm         24.82 ms | gpu 0x0001002a 4200 rpm          4.33 ms | mode 0x0a070000 value 0    4.32 ms
+  72 s load    | cpu 0x0001002a 4200 rpm         46.02 ms | gpu 0x0001002a 4200 rpm          5.20 ms | mode 0x0a070000 value 0   16.25 ms
+  73 s load    | cpu 0x0001002a 4200 rpm         35.78 ms | gpu 0x0001002a 4200 rpm          4.84 ms | mode 0x0a070000 value 0    4.16 ms
+  74 s load    | cpu 0x0001002a 4200 rpm         16.17 ms | gpu 0x0001002a 4200 rpm          4.54 ms | mode 0x0a070000 value 0    4.36 ms
+  75 s load    | cpu 0x0001002a 4200 rpm         67.66 ms | gpu 0x0001002a 4200 rpm          5.18 ms | mode 0x0a070000 value 0    6.79 ms
+  76 s load    | cpu 0x0001002a 4200 rpm          7.50 ms | gpu 0x0001002a 4200 rpm          4.36 ms | mode 0x0a070000 value 0    4.62 ms
+  77 s load    | cpu 0x0001002a 4200 rpm         20.25 ms | gpu 0x0001002a 4200 rpm          7.79 ms | mode 0x0a070000 value 0   18.40 ms
+  78 s load    | cpu 0x0001002a 4200 rpm         39.62 ms | gpu 0x0001002a 4200 rpm          4.98 ms | mode 0x0a070000 value 0    4.57 ms
+  79 s load    | cpu 0x0001002a 4200 rpm         30.77 ms | gpu 0x0001002a 4200 rpm         46.03 ms | mode 0x0a070000 value 0   19.26 ms
+  80 s load    | cpu 0x0001002a 4200 rpm         33.51 ms | gpu 0x0001002a 4200 rpm          4.66 ms | mode 0x0a070000 value 0   36.62 ms
+  81 s load    | cpu 0x0001002a 4200 rpm         24.92 ms | gpu 0x0001002a 4200 rpm          4.73 ms | mode 0x0a070000 value 0   54.45 ms
+  82 s load    | cpu 0x0001002a 4200 rpm         29.53 ms | gpu 0x0001002a 4200 rpm         17.48 ms | mode 0x0a070000 value 0    4.40 ms
+  83 s load    | cpu 0x0001002a 4200 rpm         32.18 ms | gpu 0x0001002a 4200 rpm          7.16 ms | mode 0x0a070000 value 0    4.49 ms
+  84 s load    | cpu 0x0001002a 4200 rpm         64.10 ms | gpu 0x0001002a 4200 rpm          4.27 ms | mode 0x0a070000 value 0    4.48 ms
+  85 s load    | cpu 0x0001002a 4200 rpm         41.04 ms | gpu 0x0001002a 4200 rpm          5.53 ms | mode 0x0a070000 value 0    4.85 ms
+  86 s load    | cpu 0x0001002a 4200 rpm        119.70 ms | gpu 0x0001002a 4200 rpm          5.01 ms | mode 0x0a070000 value 0    5.84 ms
+  87 s load    | cpu 0x0001002a 4200 rpm         26.35 ms | gpu 0x0001002a 4200 rpm          5.20 ms | mode 0x0a070000 value 0   22.79 ms
+  88 s load    | cpu 0x0001002a 4200 rpm         24.30 ms | gpu 0x0001002a 4200 rpm         16.25 ms | mode 0x0a070000 value 0   19.34 ms
+  89 s load    | cpu 0x0001002a 4200 rpm         28.94 ms | gpu 0x0001002a 4200 rpm         36.74 ms | mode 0x0a070000 value 0    5.73 ms
+  90 s load    | cpu 0x0001002a 4200 rpm          8.17 ms | gpu 0x0001002a 4200 rpm          8.06 ms | mode 0x0a070000 value 0    6.96 ms
+  91 s after   | cpu 0x0001002a 4200 rpm          7.04 ms | gpu 0x0001002a 4200 rpm          6.05 ms | mode 0x0a070000 value 0    7.95 ms
+  92 s after   | cpu 0x0001002a 4200 rpm          6.52 ms | gpu 0x0001002a 4200 rpm          5.47 ms | mode 0x0a070000 value 0    5.77 ms
+  93 s after   | cpu 0x0001002a 4200 rpm          6.35 ms | gpu 0x0001002a 4200 rpm          7.20 ms | mode 0x0a070000 value 0    6.09 ms
+  94 s after   | cpu 0x0001002a 4200 rpm          7.37 ms | gpu 0x0001002a 4200 rpm          6.94 ms | mode 0x0a070000 value 0    7.24 ms
+  95 s after   | cpu 0x0001002a 4200 rpm          6.18 ms | gpu 0x0001002a 4200 rpm         12.49 ms | mode 0x0a070000 value 0    5.58 ms
+  96 s after   | cpu 0x0001002a 4200 rpm          5.60 ms | gpu 0x0001002a 4200 rpm          5.26 ms | mode 0x0a070000 value 0    5.25 ms
+  97 s after   | cpu 0x0001002a 4200 rpm          8.68 ms | gpu 0x0001002a 4200 rpm          8.38 ms | mode 0x0a070000 value 0    8.00 ms
+  98 s after   | cpu 0x0001002a 4200 rpm          6.95 ms | gpu 0x0001002a 4200 rpm          6.06 ms | mode 0x0a070000 value 0    7.36 ms
+  99 s after   | cpu 0x0001002a 4200 rpm          6.83 ms | gpu 0x0001002a 4200 rpm          5.94 ms | mode 0x0a070000 value 0    5.86 ms
+ 100 s after   | cpu 0x0001002a 4200 rpm          7.35 ms | gpu 0x0001002a 4200 rpm          5.19 ms | mode 0x0a070000 value 0    5.30 ms
+ 101 s after   | cpu 0x0001002a 4200 rpm          6.18 ms | gpu 0x0001002a 4200 rpm          5.54 ms | mode 0x0a070000 value 0   12.58 ms
+ 102 s after   | cpu 0x0001002a 4200 rpm          7.42 ms | gpu 0x0001002a 4200 rpm          5.30 ms | mode 0x0a070000 value 0    4.51 ms
+ 103 s after   | cpu 0x0001002a 4200 rpm          7.18 ms | gpu 0x0001002a 4200 rpm          5.18 ms | mode 0x0a070000 value 0    5.61 ms
+ 104 s after   | cpu 0x0001002a 4200 rpm          6.37 ms | gpu 0x0001002a 4200 rpm          6.29 ms | mode 0x0a070000 value 0    5.04 ms
+ 105 s after   | cpu 0x0001002a 4200 rpm          7.07 ms | gpu 0x0001002a 4200 rpm          6.76 ms | mode 0x0a070000 value 0    5.43 ms
+ 106 s after   | cpu 0x0001002a 4200 rpm          6.90 ms | gpu 0x0001002a 4200 rpm          5.67 ms | mode 0x0a070000 value 0    5.77 ms
+ 107 s after   | cpu 0x0001002a 4200 rpm          6.64 ms | gpu 0x0001002a 4200 rpm         11.42 ms | mode 0x0a070000 value 0    7.37 ms
+ 108 s after   | cpu 0x0001002a 4200 rpm          6.93 ms | gpu 0x0001002a 4200 rpm          5.85 ms | mode 0x0a070000 value 0    4.93 ms
+ 109 s after   | cpu 0x0001002a 4200 rpm          7.20 ms | gpu 0x0001002a 4200 rpm          5.94 ms | mode 0x0a070000 value 0    5.87 ms
+ 110 s after   | cpu 0x0001002a 4200 rpm          6.40 ms | gpu 0x0001002a 4200 rpm          5.73 ms | mode 0x0a070000 value 0    5.52 ms
+ 111 s after   | cpu 0x0001002a 4200 rpm          5.78 ms | gpu 0x0001002a 4200 rpm          6.24 ms | mode 0x0a070000 value 0    5.16 ms
+ 112 s after   | cpu 0x0001002a 4200 rpm          7.69 ms | gpu 0x0001002a 4200 rpm          5.35 ms | mode 0x0a070000 value 0   15.56 ms
+ 113 s after   | cpu 0x0001002a 4200 rpm          6.57 ms | gpu 0x0001002a 4200 rpm          5.53 ms | mode 0x0a070000 value 0    6.42 ms
+ 114 s after   | cpu 0x0001002a 4200 rpm          6.97 ms | gpu 0x0001002a 4200 rpm          5.52 ms | mode 0x0a070000 value 0    6.27 ms
+ 115 s after   | cpu 0x0001002a 4200 rpm          6.72 ms | gpu 0x0001002a 4200 rpm          4.51 ms | mode 0x0a070000 value 0    4.60 ms
+ 116 s after   | cpu 0x0001002a 4200 rpm          6.13 ms | gpu 0x0001002a 4200 rpm          5.14 ms | mode 0x0a070000 value 0    4.93 ms
+ 117 s after   | cpu 0x0001002a 4200 rpm          5.26 ms | gpu 0x0001002a 4200 rpm          5.24 ms | mode 0x0a070000 value 0    4.85 ms
+ 118 s after   | cpu 0x0001002a 4200 rpm         12.61 ms | gpu 0x0001002a 4200 rpm          5.94 ms | mode 0x0a070000 value 0    4.19 ms
+ 119 s after   | cpu 0x0001002a 4200 rpm          6.43 ms | gpu 0x0001002a 4200 rpm          5.88 ms | mode 0x0a070000 value 0    7.04 ms
+ 120 s after   | cpu 0x0001002a 4200 rpm          7.69 ms | gpu 0x0001002a 4200 rpm          4.69 ms | mode 0x0a070000 value 0    5.74 ms
+
+summary after 120 s
+  0x00110013 cpu   120 answered, 0 failed (0 timed out); took 5.11 ms lowest, 12.21 ms median, 119.70 ms highest
+                  speed 4200 rpm lowest, 4200 rpm highest; bit 19 never set; 0 unexpected answers
+  0x00110014 gpu   120 answered, 0 failed (0 timed out); took 3.55 ms lowest, 5.32 ms median, 94.64 ms highest
+                  speed 4100 rpm lowest, 4200 rpm highest; bit 19 never set; 0 unexpected answers; the second fan turned
+  0x00110019 mode  120 answered, 0 failed (0 timed out); took 3.38 ms lowest, 5.53 ms median, 133.15 ms highest
+                  words seen: 0x0a070000
+
+nothing was set
+
+Detailed: battery - the batteries, once a second
+------------------------------------------------
+ [0] a system battery, units mWh, design 75002, full 75034
+Never asked: the serial number, the unique ID, the manufacture date (ADR-0186).
+Each tick: the mains, then per battery its level, energy left, rate, voltage and time left.
+   1 s before ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.534 V time -
+   2 s before ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.534 V time -
+   3 s before ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.534 V time -
+   4 s before ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.533 V time -
+   5 s before ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.535 V time -
+   6 s before ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.535 V time -
+   7 s before ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.534 V time -
+   8 s before ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.535 V time -
+   9 s before ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.535 V time -
+  10 s before ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.534 V time -
+  11 s before ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.534 V time -
+  12 s before ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.534 V time -
+  13 s before ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.535 V time -
+  14 s before ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.532 V time -
+  15 s before ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.532 V time -
+  16 s before ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.535 V time -
+  17 s before ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.535 V time -
+  18 s before ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.535 V time -
+  19 s before ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.537 V time -
+  20 s before ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.537 V time -
+  21 s before ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.535 V time -
+  22 s before ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.535 V time -
+  23 s before ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.535 V time -
+  24 s before ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.535 V time -
+  25 s before ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.533 V time -
+  26 s before ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.538 V time -
+  27 s before ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.538 V time -
+  28 s before ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.538 V time -
+  29 s before ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.538 V time -
+  30 s before ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.534 V time -
+  31 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.538 V time -
+  32 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.538 V time -
+  33 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.537 V time -
+  34 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.535 V time -
+  35 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.535 V time -
+  36 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.538 V time -
+  37 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.538 V time -
+  38 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.534 V time -
+  39 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.533 V time -
+  40 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.533 V time -
+  41 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.533 V time -
+  42 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.533 V time -
+  43 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.533 V time -
+  44 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.533 V time -
+  45 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.533 V time -
+  46 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.533 V time -
+  47 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.533 V time -
+  48 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.533 V time -
+  49 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.534 V time -
+  50 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.534 V time -
+  51 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.533 V time -
+  52 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.533 V time -
+  53 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.534 V time -
+  54 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.534 V time -
+  55 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.534 V time -
+  56 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.533 V time -
+  57 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.533 V time -
+  58 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.538 V time -
+  59 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.538 V time -
+  60 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.534 V time -
+  61 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.535 V time -
+  62 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.535 V time -
+  63 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.534 V time -
+  64 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.538 V time -
+  65 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.538 V time -
+  66 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.538 V time -
+  67 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.538 V time -
+  68 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.535 V time -
+  69 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.535 V time -
+  70 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.534 V time -
+  71 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.536 V time -
+  72 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.534 V time -
+  73 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.534 V time -
+  74 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.535 V time -
+  75 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.535 V time -
+  76 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.535 V time -
+  77 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.536 V time -
+  78 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.536 V time -
+  79 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.538 V time -
+  80 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.533 V time -
+  81 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.533 V time -
+  82 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.533 V time -
+  83 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.533 V time -
+  84 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.533 V time -
+  85 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.534 V time -
+  86 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.533 V time -
+  87 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.533 V time -
+  88 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.534 V time -
+  89 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.533 V time -
+  90 s load   ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.533 V time -
+  91 s after  ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.534 V time -
+  92 s after  ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.534 V time -
+  93 s after  ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.534 V time -
+  94 s after  ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.533 V time -
+  95 s after  ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.533 V time -
+  96 s after  ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.534 V time -
+  97 s after  ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.534 V time -
+  98 s after  ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.534 V time -
+  99 s after  ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.533 V time -
+ 100 s after  ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.533 V time -
+ 101 s after  ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.534 V time -
+ 102 s after  ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.534 V time -
+ 103 s after  ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.534 V time -
+ 104 s after  ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.534 V time -
+ 105 s after  ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.534 V time -
+ 106 s after  ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.533 V time -
+ 107 s after  ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.533 V time -
+ 108 s after  ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.534 V time -
+ 109 s after  ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.534 V time -
+ 110 s after  ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.534 V time -
+ 111 s after  ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.533 V time -
+ 112 s after  ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.533 V time -
+ 113 s after  ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.533 V time -
+ 114 s after  ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.533 V time -
+ 115 s after  ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.536 V time -
+ 116 s after  ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.534 V time -
+ 117 s after  ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.534 V time -
+ 118 s after  ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.533 V time -
+ 119 s after  ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.533 V time -
+ 120 s after  ac 1 percent 80 | [0] level 79.5 % left 59.665 Wh rate 0.000 W voltage 16.534 V time -
+
+Detailed: graphics - the graphics, once a second
+------------------------------------------------
+No NVIDIA driver on this machine (nvapi64.dll absent).
+No AMD display library on this machine (atiadlxx.dll absent).
+ kernel[0] VEN_8086 DEV_7D55, integrated true, dedicated false, engines 3d video-decode copy video-processing video-decode-2 compute gsc node-7 node-8 node-9 node-10 node-11
+   1 s before kernel[0] load 24.9 engines 24.9 11.9 0.0 16.9 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1958526976
+   2 s before kernel[0] load 24.2 engines 24.2 12.1 0.0 16.8 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1958420480
+   3 s before kernel[0] load 22.7 engines 22.7 10.2 0.0 16.3 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1958526976
+   4 s before kernel[0] load 23.0 engines 23.0 10.3 0.0 15.8 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1958526976
+   5 s before kernel[0] load 21.9 engines 21.9 10.5 0.0 15.9 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1958526976
+   6 s before kernel[0] load 20.5 engines 20.5 12.1 0.0 17.5 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1958473728
+   7 s before kernel[0] load 18.6 engines 18.6 13.5 0.0 17.7 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1958526976
+   8 s before kernel[0] load 18.8 engines 18.8 12.6 0.0 18.1 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1956245504
+   9 s before kernel[0] load 21.5 engines 21.5 11.4 0.0 19.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1956245504
+  10 s before kernel[0] load 21.0 engines 21.0 11.1 0.0 18.4 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1960579072
+  11 s before kernel[0] load 24.4 engines 24.4 10.3 0.0 16.6 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1960579072
+  12 s before kernel[0] load 26.0 engines 26.0 12.8 0.0 17.4 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1960579072
+  13 s before kernel[0] load 23.2 engines 23.2 12.1 0.0 17.2 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1960579072
+  14 s before kernel[0] load 24.3 engines 24.3 11.9 0.0 18.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1960579072
+  15 s before kernel[0] load 23.5 engines 23.5 10.7 0.0 16.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1960632320
+  16 s before kernel[0] load 24.1 engines 24.1 10.0 0.0 15.6 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1960632320
+  17 s before kernel[0] load 23.4 engines 23.4 10.9 0.0 15.9 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1960579072
+  18 s before kernel[0] load 21.5 engines 21.5 10.7 0.0 16.2 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1968812032
+  19 s before kernel[0] load 23.0 engines 23.0 10.0 0.0 16.7 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1968775168
+  20 s before kernel[0] load 24.0 engines 24.0 9.5 0.0 16.9 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1948073984
+  21 s before kernel[0] load 25.2 engines 25.2 10.2 0.0 17.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1963163648
+  22 s before kernel[0] load 31.8 engines 31.8 12.0 0.0 17.4 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1980297216
+  23 s before kernel[0] load 32.7 engines 32.7 11.2 0.0 16.2 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1974804480
+  24 s before kernel[0] load 21.7 engines 21.7 11.0 0.0 16.3 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1985245184
+  25 s before kernel[0] load 23.6 engines 23.6 10.8 0.0 15.7 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1989566464
+  26 s before kernel[0] load 26.3 engines 26.3 11.0 0.0 16.8 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1985384448
+  27 s before kernel[0] load 23.9 engines 23.9 10.7 0.0 15.8 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1985597440
+  28 s before kernel[0] load 23.2 engines 23.2 11.2 0.0 16.7 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1985277952
+  29 s before kernel[0] load 24.9 engines 24.9 11.3 0.0 16.7 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1983156224
+  30 s before kernel[0] load 22.8 engines 22.8 10.1 0.0 16.4 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1983369216
+  31 s load   kernel[0] load 27.8 engines 27.8 13.6 0.0 21.2 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1971417088
+  32 s load   kernel[0] load 28.2 engines 28.2 14.3 0.0 22.4 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1980256256
+  33 s load   kernel[0] load 26.4 engines 26.4 14.9 0.0 21.8 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1980399616
+  34 s load   kernel[0] load 24.6 engines 24.6 14.6 0.0 20.1 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1980694528
+  35 s load   kernel[0] load 24.5 engines 24.5 13.2 0.0 19.5 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1980956672
+  36 s load   kernel[0] load 26.0 engines 26.0 13.9 0.0 19.4 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1980956672
+  37 s load   kernel[0] load 25.3 engines 25.3 13.4 0.0 19.1 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1964417024
+  38 s load   kernel[0] load 24.3 engines 24.3 13.0 0.0 18.1 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1964363776
+  39 s load   kernel[0] load 26.6 engines 26.6 13.0 0.0 18.5 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1969504256
+  40 s load   kernel[0] load 25.7 engines 25.7 12.4 0.0 18.9 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1969504256
+  41 s load   kernel[0] load 25.2 engines 25.2 11.6 0.0 19.2 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1969557504
+  42 s load   kernel[0] load 26.8 engines 26.8 12.9 0.0 18.4 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1969504256
+  43 s load   kernel[0] load 24.7 engines 24.7 12.9 0.0 19.1 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1969504256
+  44 s load   kernel[0] load 22.9 engines 22.9 13.1 0.0 18.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1969397760
+  45 s load   kernel[0] load 20.7 engines 20.7 13.5 0.0 18.1 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1969397760
+  46 s load   kernel[0] load 20.2 engines 20.2 12.9 0.0 19.2 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1969504256
+  47 s load   kernel[0] load 21.2 engines 21.2 12.7 0.0 17.8 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1969504256
+  48 s load   kernel[0] load 26.4 engines 26.4 13.0 0.0 18.4 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1969504256
+  49 s load   kernel[0] load 27.1 engines 27.1 13.2 0.0 19.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1958481920
+  50 s load   kernel[0] load 27.3 engines 27.3 13.9 0.0 18.9 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1962819584
+  51 s load   kernel[0] load 25.8 engines 25.8 12.8 0.0 19.5 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1954590720
+  52 s load   kernel[0] load 25.5 engines 25.5 12.4 0.0 19.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1954590720
+  53 s load   kernel[0] load 25.3 engines 25.3 12.6 0.0 19.8 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1954484224
+  54 s load   kernel[0] load 23.8 engines 23.8 12.9 0.0 19.7 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1954590720
+  55 s load   kernel[0] load 22.1 engines 22.1 13.6 0.0 18.7 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1954590720
+  56 s load   kernel[0] load 20.1 engines 20.1 13.5 0.0 19.1 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1954590720
+  57 s load   kernel[0] load 20.6 engines 20.6 13.9 0.0 19.4 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1954590720
+  58 s load   kernel[0] load 23.1 engines 23.1 12.9 0.0 20.3 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1954430976
+  59 s load   kernel[0] load 23.8 engines 23.8 12.3 0.0 18.9 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1962823680
+  60 s load   kernel[0] load 28.2 engines 28.2 13.4 0.0 18.8 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1962770432
+  61 s load   kernel[0] load 26.1 engines 26.1 12.6 0.0 18.7 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1962770432
+  62 s load   kernel[0] load 25.4 engines 25.4 12.8 0.0 18.9 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1962770432
+  63 s load   kernel[0] load 25.0 engines 25.0 11.6 0.0 19.4 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1962770432
+  64 s load   kernel[0] load 24.6 engines 24.6 12.5 0.0 19.4 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1962770432
+  65 s load   kernel[0] load 22.7 engines 22.7 13.4 0.0 17.7 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1962770432
+  66 s load   kernel[0] load 21.3 engines 21.3 13.1 0.0 18.3 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1962770432
+  67 s load   kernel[0] load 20.5 engines 20.5 13.7 0.0 18.7 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1962770432
+  68 s load   kernel[0] load 21.0 engines 21.0 12.7 0.0 18.9 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1962770432
+  69 s load   kernel[0] load 22.0 engines 22.0 12.4 0.0 18.4 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1950257152
+  70 s load   kernel[0] load 27.2 engines 27.2 12.8 0.0 18.6 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1950257152
+  71 s load   kernel[0] load 26.1 engines 26.1 12.8 0.0 17.6 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1950257152
+  72 s load   kernel[0] load 25.9 engines 25.9 12.2 0.0 18.1 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1950257152
+  73 s load   kernel[0] load 24.7 engines 24.7 11.4 0.0 18.8 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1950150656
+  74 s load   kernel[0] load 22.6 engines 22.6 11.5 0.0 19.7 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1950310400
+  75 s load   kernel[0] load 22.2 engines 22.2 12.2 0.0 18.5 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1950257152
+  76 s load   kernel[0] load 22.8 engines 22.8 12.3 0.0 18.5 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1950257152
+  77 s load   kernel[0] load 20.5 engines 20.5 13.0 0.0 18.1 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1950257152
+  78 s load   kernel[0] load 20.0 engines 20.0 13.5 0.0 18.6 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1950097408
+  79 s load   kernel[0] load 21.2 engines 21.2 12.7 0.0 18.7 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1950797824
+  80 s load   kernel[0] load 26.0 engines 26.0 12.1 0.0 18.5 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1962770432
+  81 s load   kernel[0] load 27.6 engines 27.6 12.3 0.0 18.3 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1962770432
+  82 s load   kernel[0] load 27.1 engines 27.1 12.7 0.0 17.5 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1962770432
+  83 s load   kernel[0] load 25.8 engines 25.8 13.2 0.0 17.7 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1962770432
+  84 s load   kernel[0] load 23.9 engines 23.9 12.6 0.0 18.1 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1962770432
+  85 s load   kernel[0] load 22.9 engines 22.9 12.4 0.0 18.1 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1962770432
+  86 s load   kernel[0] load 22.4 engines 22.4 12.9 0.0 17.9 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1962770432
+  87 s load   kernel[0] load 24.2 engines 24.2 12.9 0.0 17.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1962770432
+  88 s load   kernel[0] load 22.5 engines 22.5 12.0 0.0 17.4 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1962770432
+  89 s load   kernel[0] load 20.3 engines 20.3 12.3 0.0 17.3 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1962823680
+  90 s load   kernel[0] load 22.6 engines 22.6 12.9 0.0 19.5 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1990852608
+  91 s after  kernel[0] load 32.7 engines 32.7 12.5 0.0 17.9 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1954258944
+  92 s after  kernel[0] load 29.2 engines 29.2 11.5 0.0 16.2 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1954099200
+  93 s after  kernel[0] load 23.7 engines 23.7 12.6 0.0 17.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1954574336
+  94 s after  kernel[0] load 21.5 engines 21.5 11.9 0.0 16.8 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1954656256
+  95 s after  kernel[0] load 22.9 engines 22.9 9.5 0.0 16.2 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1949564928
+  96 s after  kernel[0] load 26.2 engines 26.2 10.4 0.0 17.7 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1974001664
+  97 s after  kernel[0] load 28.5 engines 28.5 10.6 0.0 17.8 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1963671552
+  98 s after  kernel[0] load 33.6 engines 33.6 10.0 0.0 17.3 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1963511808
+  99 s after  kernel[0] load 25.9 engines 25.9 11.5 0.0 17.1 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1963778048
+ 100 s after  kernel[0] load 23.0 engines 23.0 9.7 0.0 16.9 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1944977408
+ 101 s after  kernel[0] load 24.1 engines 24.1 10.6 0.0 17.1 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1944924160
+ 102 s after  kernel[0] load 24.5 engines 24.5 9.7 0.0 16.7 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1944924160
+ 103 s after  kernel[0] load 22.2 engines 22.2 10.8 0.0 16.5 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1944764416
+ 104 s after  kernel[0] load 21.1 engines 21.1 10.9 0.0 16.9 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1925312512
+ 105 s after  kernel[0] load 20.8 engines 20.8 10.3 0.0 16.1 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1925312512
+ 106 s after  kernel[0] load 21.7 engines 21.7 10.3 0.0 15.8 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1925312512
+ 107 s after  kernel[0] load 21.9 engines 21.9 11.0 0.0 16.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1926066176
+ 108 s after  kernel[0] load 25.0 engines 25.0 11.1 0.0 16.3 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1933545472
+ 109 s after  kernel[0] load 25.2 engines 25.2 11.2 0.0 16.6 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1933492224
+ 110 s after  kernel[0] load 24.3 engines 24.3 11.4 0.0 16.3 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1937829888
+ 111 s after  kernel[0] load 23.3 engines 23.3 10.8 0.0 18.1 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1937829888
+ 112 s after  kernel[0] load 24.8 engines 24.8 11.6 0.0 17.4 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1937776640
+ 113 s after  kernel[0] load 22.6 engines 22.6 10.2 0.0 15.3 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1937829888
+ 114 s after  kernel[0] load 22.4 engines 22.4 11.1 0.0 15.7 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1937829888
+ 115 s after  kernel[0] load 20.3 engines 20.3 10.9 0.0 16.2 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1934848000
+ 116 s after  kernel[0] load 20.9 engines 20.9 11.1 0.0 16.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1934794752
+ 117 s after  kernel[0] load 21.5 engines 21.5 10.8 0.0 16.1 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1934794752
+ 118 s after  kernel[0] load 23.4 engines 23.4 11.1 0.0 16.6 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1928491008
+ 119 s after  kernel[0] load 24.4 engines 24.4 10.9 0.0 15.8 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1928491008
+ 120 s after  kernel[0] load 25.1 engines 25.1 11.7 0.0 16.2 0.0 0.0 0.0 0.0 0.0 0.0 0.0 0.0 | dedicated used - | shared used 1928544256
+
+Detailed: drives - the drives, at the start and at the end
+----------------------------------------------------------
+ PhysicalDrive0  Nvme  NVMe WD PC SN560 SDDPNQE-1T00-1102
+ PhysicalDrive1  Usb  USB SanDisk 3.2Gen1
+ PhysicalDrive2  Usb  Generic Mass-Storage
+ PhysicalDrive0 at the start: 31 °C
+ PhysicalDrive1 at the start: - (the storage stack said nothing)
+ PhysicalDrive2 at the start: - (the storage stack said nothing)
+ PhysicalDrive0 at the end: 31 °C
+ PhysicalDrive1 at the end: - asleep, not read so as not to wake it (ADR-0166)
+ PhysicalDrive2 at the end: - (the storage stack said nothing)
+
+Detailed: smbios - the firmware's board and memory structures
+-------------------------------------------------------------
+# SMBIOS board and memory structures (types 2, 16 and 17), ASUSTeK COMPUTER INC. S5606MA
+#
+# Origin:    GetSystemFirmwareTable('RSMB', 0) without elevation, as RawSMBIOSData:
+#            an 8-byte header (calling method, major, minor, DMI revision,
+#            length of the table) and the structures. SMBIOS 3.6.
+# Recorded:  2026-10-21 (UTC)
+#
+# Only the Baseboard (type 2), the Physical Memory Array (type 16) and the
+# Memory Devices (type 17) are kept, followed by an end-of-table structure
+# (type 127); the rest of the table - the system's serial number and UUID
+# among it - is left out. Serial numbers are replaced by "00000000", asset
+# tags by "AssetTag" (README.md in this directory); the header's length is
+# that of what is kept. Otherwise the bytes are as read.
+#
+# Hex bytes, sixteen to a line, from the header on.
+00 03 06 00 b2 05 00 00 02 0f 02 00 01 02 03 04
+05 09 06 03 00 0a 00 41 53 55 53 54 65 4b 20 43
+4f 4d 50 55 54 45 52 20 49 4e 43 2e 00 53 35 36
+30 36 4d 41 00 31 2e 30 00 30 30 30 30 30 30 30
+30 00 41 73 73 65 74 54 61 67 00 44 65 66 61 75
+6c 74 20 73 74 72 69 6e 67 00 00 10 17 12 00 03
+03 03 00 00 00 01 fe ff 08 00 00 00 00 00 00 00
+00 00 00 00 11 5c 13 00 12 00 fe ff 10 00 10 00
+00 08 0b 00 01 02 23 80 00 2b 1d 03 04 05 06 01
+00 00 00 00 2b 1d f4 01 f4 01 f4 01 03 08 00 00
+00 ce 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 80 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+43 6f 6e 74 72 6f 6c 6c 65 72 30 2d 43 68 61 6e
+6e 65 6c 41 00 42 41 4e 4b 20 30 00 53 61 6d 73
+75 6e 67 00 30 30 30 30 30 30 30 30 00 41 73 73
+65 74 54 61 67 00 4b 33 4b 4c 38 4c 38 30 43 4d
+2d 4d 47 43 54 20 20 20 20 20 00 00 11 5c 14 00
+12 00 fe ff 10 00 10 00 00 08 0b 00 01 02 23 80
+00 2b 1d 03 04 05 06 01 00 00 00 00 2b 1d f4 01
+f4 01 f4 01 03 08 00 00 00 ce 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 80 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 43 6f 6e 74 72 6f 6c 6c
+65 72 30 2d 43 68 61 6e 6e 65 6c 42 00 42 41 4e
+4b 20 31 00 53 61 6d 73 75 6e 67 00 30 30 30 30
+30 30 30 30 00 41 73 73 65 74 54 61 67 00 4b 33
+4b 4c 38 4c 38 30 43 4d 2d 4d 47 43 54 20 20 20
+20 20 00 00 11 5c 15 00 12 00 fe ff 10 00 10 00
+00 08 0b 00 01 02 23 80 00 2b 1d 03 04 05 06 01
+00 00 00 00 2b 1d f4 01 f4 01 f4 01 03 08 00 00
+00 ce 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 80 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+43 6f 6e 74 72 6f 6c 6c 65 72 30 2d 43 68 61 6e
+6e 65 6c 43 00 42 41 4e 4b 20 32 00 53 61 6d 73
+75 6e 67 00 30 30 30 30 30 30 30 30 00 41 73 73
+65 74 54 61 67 00 4b 33 4b 4c 38 4c 38 30 43 4d
+2d 4d 47 43 54 20 20 20 20 20 00 00 11 5c 16 00
+12 00 fe ff 10 00 10 00 00 08 0b 00 01 02 23 80
+00 2b 1d 03 04 05 06 01 00 00 00 00 2b 1d f4 01
+f4 01 f4 01 03 08 00 00 00 ce 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 80 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 43 6f 6e 74 72 6f 6c 6c
+65 72 30 2d 43 68 61 6e 6e 65 6c 44 00 42 41 4e
+4b 20 33 00 53 61 6d 73 75 6e 67 00 30 30 30 30
+30 30 30 30 00 41 73 73 65 74 54 61 67 00 4b 33
+4b 4c 38 4c 38 30 43 4d 2d 4d 47 43 54 20 20 20
+20 20 00 00 11 5c 17 00 12 00 fe ff 10 00 10 00
+00 08 0b 00 01 02 23 80 00 2b 1d 03 04 05 06 01
+00 00 00 00 2b 1d f4 01 f4 01 f4 01 03 08 00 00
+00 ce 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 80 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+43 6f 6e 74 72 6f 6c 6c 65 72 31 2d 43 68 61 6e
+6e 65 6c 41 00 42 41 4e 4b 20 30 00 53 61 6d 73
+75 6e 67 00 30 30 30 30 30 30 30 30 00 41 73 73
+65 74 54 61 67 00 4b 33 4b 4c 38 4c 38 30 43 4d
+2d 4d 47 43 54 20 20 20 20 20 00 00 11 5c 18 00
+12 00 fe ff 10 00 10 00 00 08 0b 00 01 02 23 80
+00 2b 1d 03 04 05 06 01 00 00 00 00 2b 1d f4 01
+f4 01 f4 01 03 08 00 00 00 ce 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 80 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 43 6f 6e 74 72 6f 6c 6c
+65 72 31 2d 43 68 61 6e 6e 65 6c 42 00 42 41 4e
+4b 20 31 00 53 61 6d 73 75 6e 67 00 30 30 30 30
+30 30 30 30 00 41 73 73 65 74 54 61 67 00 4b 33
+4b 4c 38 4c 38 30 43 4d 2d 4d 47 43 54 20 20 20
+20 20 00 00 11 5c 19 00 12 00 fe ff 10 00 10 00
+00 08 0b 00 01 02 23 80 00 2b 1d 03 04 05 06 01
+00 00 00 00 2b 1d f4 01 f4 01 f4 01 03 08 00 00
+00 ce 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 80 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+43 6f 6e 74 72 6f 6c 6c 65 72 31 2d 43 68 61 6e
+6e 65 6c 43 00 42 41 4e 4b 20 32 00 53 61 6d 73
+75 6e 67 00 30 30 30 30 30 30 30 30 00 41 73 73
+65 74 54 61 67 00 4b 33 4b 4c 38 4c 38 30 43 4d
+2d 4d 47 43 54 20 20 20 20 20 00 00 11 5c 1a 00
+12 00 fe ff 10 00 10 00 00 08 0b 00 01 02 23 80
+00 2b 1d 03 04 05 06 01 00 00 00 00 2b 1d f4 01
+f4 01 f4 01 03 08 00 00 00 ce 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 80 00 00 00 00
+00 00 00 00 00 00 00 00 00 00 00 00 00 00 00 00
+00 00 00 00 00 00 00 00 43 6f 6e 74 72 6f 6c 6c
+65 72 31 2d 43 68 61 6e 6e 65 6c 44 00 42 41 4e
+4b 20 33 00 53 61 6d 73 75 6e 67 00 30 30 30 30
+30 30 30 30 00 41 73 73 65 74 54 61 67 00 4b 33
+4b 4c 38 4c 38 30 43 4d 2d 4d 47 43 54 20 20 20
+20 20 00 00 7f 04 ff ff 00 00
+
+-- end of detailed report --

@@ -1,0 +1,123 @@
+probe-perfdata 0.1.0
+adapters: 3
+
+-- (no name: 0xC0000034)
+type: 0x00000342 (display)
+physical [0]: VEN_10DE DEV_1F82
+caps [0]: max memory bandwidth 0 B/s, max PCIe bandwidth 0 B/s, max fan 4600 rpm, temperature max 920 (92.0 °C), warning 830 (83.0 °C)
+engines: 14
+engine [0]: type 1 ""; perf (64 bytes 0xC000000D; 56 bytes): 300000000 Hz (max 2130000000, oc 2130000000), 0 mV (max 0, oc 0), latency 0
+engine [1]: type 7 ""; perf (64 bytes 0xC000000D; 56 bytes): 0 Hz (max 0, oc 0), 0 mV (max 0, oc 0), latency 0
+engine [2]: type 2 ""; perf (64 bytes 0xC000000D; 56 bytes): 0 Hz (max 0, oc 0), 0 mV (max 0, oc 0), latency 0
+engine [3]: type 6 ""; perf (64 bytes 0xC000000D; 56 bytes): 0 Hz (max 0, oc 0), 0 mV (max 0, oc 0), latency 0
+engine [4]: type 6 ""; perf (64 bytes 0xC000000D; 56 bytes): 0 Hz (max 0, oc 0), 0 mV (max 0, oc 0), latency 0
+engine [5]: type 6 ""; perf (64 bytes 0xC000000D; 56 bytes): 0 Hz (max 0, oc 0), 0 mV (max 0, oc 0), latency 0
+engine [6]: type 0 "Security"; perf (64 bytes 0xC000000D; 56 bytes): 0 Hz (max 0, oc 0), 0 mV (max 0, oc 0), latency 0
+engine [7]: type 3 ""; perf (64 bytes 0xC000000D; 56 bytes): 0 Hz (max 0, oc 0), 0 mV (max 0, oc 0), latency 0
+engine [8]: type 0 "VR"; perf (64 bytes 0xC000000D; 56 bytes): 0 Hz (max 0, oc 0), 0 mV (max 0, oc 0), latency 0
+engine [9]: type 6 ""; perf (64 bytes 0xC000000D; 56 bytes): 0 Hz (max 0, oc 0), 0 mV (max 0, oc 0), latency 0
+engine [10]: type 6 ""; perf (64 bytes 0xC000000D; 56 bytes): 0 Hz (max 0, oc 0), 0 mV (max 0, oc 0), latency 0
+engine [11]: type 6 ""; perf (64 bytes 0xC000000D; 56 bytes): 0 Hz (max 0, oc 0), 0 mV (max 0, oc 0), latency 0
+engine [12]: type 6 ""; perf (64 bytes 0xC000000D; 56 bytes): 0 Hz (max 0, oc 0), 0 mV (max 0, oc 0), latency 0
+engine [13]: type 0 "Security_1"; perf (64 bytes 0xC000000D; 56 bytes): 0 Hz (max 0, oc 0), 0 mV (max 0, oc 0), latency 0
+sample 0 [0]: temperature 334 (33.4 °C), fan 1901 rpm, power 440 (44.0 %), memory clock 405000000 Hz (max 6001000000, oc 6001000000), memory 0 B, PCIe 0 B, powered 0
+sample 1 [0]: temperature 334 (33.4 °C), fan 1902 rpm, power 440 (44.0 %), memory clock 405000000 Hz (max 6001000000, oc 6001000000), memory 0 B, PCIe 0 B, powered 0, memory +0 B, PCIe +0 B since the last sample
+sample 2 [0]: temperature 334 (33.4 °C), fan 1893 rpm, power 440 (44.0 %), memory clock 405000000 Hz (max 6001000000, oc 6001000000), memory 0 B, PCIe 0 B, powered 0, memory +0 B, PCIe +0 B since the last sample
+sample 3 [0]: temperature 333 (33.3 °C), fan 1895 rpm, power 440 (44.0 %), memory clock 405000000 Hz (max 6001000000, oc 6001000000), memory 0 B, PCIe 0 B, powered 0, memory +0 B, PCIe +0 B since the last sample
+sample 4 [0]: temperature 334 (33.4 °C), fan 1900 rpm, power 440 (44.0 %), memory clock 405000000 Hz (max 6001000000, oc 6001000000), memory 0 B, PCIe 0 B, powered 0, memory +0 B, PCIe +0 B since the last sample
+sample 5 [0]: temperature 334 (33.4 °C), fan 1900 rpm, power 440 (44.0 %), memory clock 405000000 Hz (max 6001000000, oc 6001000000), memory 0 B, PCIe 0 B, powered 0, memory +0 B, PCIe +0 B since the last sample
+sample 6 [0]: temperature 333 (33.3 °C), fan 1904 rpm, power 440 (44.0 %), memory clock 405000000 Hz (max 6001000000, oc 6001000000), memory 0 B, PCIe 0 B, powered 0, memory +0 B, PCIe +0 B since the last sample
+load engine [0]: 0.0 % over 6.0 s
+load engine [1]: 0.0 % over 6.0 s
+load engine [2]: 0.0 % over 6.0 s
+load engine [3]: 0.0 % over 6.0 s
+load engine [4]: 0.0 % over 6.0 s
+load engine [5]: 0.0 % over 6.0 s
+load engine [6]: 0.0 % over 6.0 s
+load engine [7]: 0.0 % over 6.0 s
+load engine [8]: 0.0 % over 6.0 s
+load engine [9]: 0.0 % over 6.0 s
+load engine [10]: 0.0 % over 6.0 s
+load engine [11]: 0.0 % over 6.0 s
+load engine [12]: 0.0 % over 6.0 s
+load engine [13]: 0.0 % over 6.0 s
+
+-- (no name: 0xC0000034)
+type: 0x00000105 (render, software)
+physical [0]: VEN_1414 DEV_008C
+caps [0]: max memory bandwidth 0 B/s, max PCIe bandwidth 0 B/s, max fan 0 rpm, temperature max 0 (0.0 °C), warning 0 (0.0 °C)
+engines: 13
+engine [0]: type 1 "3DNode00"; perf: 64 bytes 0xC000000D, 56 bytes 0xC000000D
+engine [1]: type 1 "3DNode01"; perf: 64 bytes 0xC000000D, 56 bytes 0xC000000D
+engine [2]: type 1 "3DNode02"; perf: 64 bytes 0xC000000D, 56 bytes 0xC000000D
+engine [3]: type 1 "3DNode03"; perf: 64 bytes 0xC000000D, 56 bytes 0xC000000D
+engine [4]: type 1 "3DNode04"; perf: 64 bytes 0xC000000D, 56 bytes 0xC000000D
+engine [5]: type 1 "3DNode05"; perf: 64 bytes 0xC000000D, 56 bytes 0xC000000D
+engine [6]: type 1 "3DNode06"; perf: 64 bytes 0xC000000D, 56 bytes 0xC000000D
+engine [7]: type 1 "3DNode07"; perf: 64 bytes 0xC000000D, 56 bytes 0xC000000D
+engine [8]: type 1 "3DNode08"; perf: 64 bytes 0xC000000D, 56 bytes 0xC000000D
+engine [9]: type 1 "3DNode09"; perf: 64 bytes 0xC000000D, 56 bytes 0xC000000D
+engine [10]: type 1 "3DNode0A"; perf: 64 bytes 0xC000000D, 56 bytes 0xC000000D
+engine [11]: type 1 "3DNode0B"; perf: 64 bytes 0xC000000D, 56 bytes 0xC000000D
+engine [12]: type 1 "3DNode0C"; perf: 64 bytes 0xC000000D, 56 bytes 0xC000000D
+sample 0 [0]: 0xC000000D
+sample 1 [0]: 0xC000000D
+sample 2 [0]: 0xC000000D
+sample 3 [0]: 0xC000000D
+sample 4 [0]: 0xC000000D
+sample 5 [0]: 0xC000000D
+sample 6 [0]: 0xC000000D
+load engine [0]: statistics 0xC000000D
+load engine [1]: statistics 0xC000000D
+load engine [2]: statistics 0xC000000D
+load engine [3]: statistics 0xC000000D
+load engine [4]: statistics 0xC000000D
+load engine [5]: statistics 0xC000000D
+load engine [6]: statistics 0xC000000D
+load engine [7]: statistics 0xC000000D
+load engine [8]: statistics 0xC000000D
+load engine [9]: statistics 0xC000000D
+load engine [10]: statistics 0xC000000D
+load engine [11]: statistics 0xC000000D
+load engine [12]: statistics 0xC000000D
+
+-- NVIDIA GeForce GTX 1650
+type: 0x0000231B (render, display)
+physical [0]: VEN_10DE DEV_1F82
+caps [0]: max memory bandwidth 0 B/s, max PCIe bandwidth 0 B/s, max fan 4600 rpm, temperature max 920 (92.0 °C), warning 830 (83.0 °C)
+engines: 14
+engine [0]: type 1 ""; perf (64 bytes 0xC000000D; 56 bytes): 300000000 Hz (max 2130000000, oc 2130000000), 0 mV (max 0, oc 0), latency 0
+engine [1]: type 7 ""; perf (64 bytes 0xC000000D; 56 bytes): 0 Hz (max 0, oc 0), 0 mV (max 0, oc 0), latency 0
+engine [2]: type 2 ""; perf (64 bytes 0xC000000D; 56 bytes): 0 Hz (max 0, oc 0), 0 mV (max 0, oc 0), latency 0
+engine [3]: type 6 ""; perf (64 bytes 0xC000000D; 56 bytes): 0 Hz (max 0, oc 0), 0 mV (max 0, oc 0), latency 0
+engine [4]: type 6 ""; perf (64 bytes 0xC000000D; 56 bytes): 0 Hz (max 0, oc 0), 0 mV (max 0, oc 0), latency 0
+engine [5]: type 6 ""; perf (64 bytes 0xC000000D; 56 bytes): 0 Hz (max 0, oc 0), 0 mV (max 0, oc 0), latency 0
+engine [6]: type 0 "Security"; perf (64 bytes 0xC000000D; 56 bytes): 0 Hz (max 0, oc 0), 0 mV (max 0, oc 0), latency 0
+engine [7]: type 3 ""; perf (64 bytes 0xC000000D; 56 bytes): 0 Hz (max 0, oc 0), 0 mV (max 0, oc 0), latency 0
+engine [8]: type 0 "VR"; perf (64 bytes 0xC000000D; 56 bytes): 0 Hz (max 0, oc 0), 0 mV (max 0, oc 0), latency 0
+engine [9]: type 6 ""; perf (64 bytes 0xC000000D; 56 bytes): 0 Hz (max 0, oc 0), 0 mV (max 0, oc 0), latency 0
+engine [10]: type 6 ""; perf (64 bytes 0xC000000D; 56 bytes): 0 Hz (max 0, oc 0), 0 mV (max 0, oc 0), latency 0
+engine [11]: type 6 ""; perf (64 bytes 0xC000000D; 56 bytes): 0 Hz (max 0, oc 0), 0 mV (max 0, oc 0), latency 0
+engine [12]: type 6 ""; perf (64 bytes 0xC000000D; 56 bytes): 0 Hz (max 0, oc 0), 0 mV (max 0, oc 0), latency 0
+engine [13]: type 0 "Security_1"; perf (64 bytes 0xC000000D; 56 bytes): 0 Hz (max 0, oc 0), 0 mV (max 0, oc 0), latency 0
+sample 0 [0]: temperature 334 (33.4 °C), fan 1894 rpm, power 440 (44.0 %), memory clock 405000000 Hz (max 6001000000, oc 6001000000), memory 0 B, PCIe 0 B, powered 0
+sample 1 [0]: temperature 334 (33.4 °C), fan 1901 rpm, power 440 (44.0 %), memory clock 405000000 Hz (max 6001000000, oc 6001000000), memory 0 B, PCIe 0 B, powered 0, memory +0 B, PCIe +0 B since the last sample
+sample 2 [0]: temperature 335 (33.5 °C), fan 1899 rpm, power 440 (44.0 %), memory clock 405000000 Hz (max 6001000000, oc 6001000000), memory 0 B, PCIe 0 B, powered 0, memory +0 B, PCIe +0 B since the last sample
+sample 3 [0]: temperature 334 (33.4 °C), fan 1901 rpm, power 440 (44.0 %), memory clock 405000000 Hz (max 6001000000, oc 6001000000), memory 0 B, PCIe 0 B, powered 0, memory +0 B, PCIe +0 B since the last sample
+sample 4 [0]: temperature 334 (33.4 °C), fan 1906 rpm, power 440 (44.0 %), memory clock 405000000 Hz (max 6001000000, oc 6001000000), memory 0 B, PCIe 0 B, powered 0, memory +0 B, PCIe +0 B since the last sample
+sample 5 [0]: temperature 334 (33.4 °C), fan 1899 rpm, power 440 (44.0 %), memory clock 405000000 Hz (max 6001000000, oc 6001000000), memory 0 B, PCIe 0 B, powered 0, memory +0 B, PCIe +0 B since the last sample
+sample 6 [0]: temperature 334 (33.4 °C), fan 1902 rpm, power 440 (44.0 %), memory clock 405000000 Hz (max 6001000000, oc 6001000000), memory 0 B, PCIe 0 B, powered 0, memory +0 B, PCIe +0 B since the last sample
+load engine [0]: 0.0 % over 6.0 s
+load engine [1]: 0.0 % over 6.0 s
+load engine [2]: 0.0 % over 6.0 s
+load engine [3]: 0.0 % over 6.0 s
+load engine [4]: 0.0 % over 6.0 s
+load engine [5]: 0.0 % over 6.0 s
+load engine [6]: 0.0 % over 6.0 s
+load engine [7]: 0.0 % over 6.0 s
+load engine [8]: 0.0 % over 6.0 s
+load engine [9]: 0.0 % over 6.0 s
+load engine [10]: 0.0 % over 6.0 s
+load engine [11]: 0.0 % over 6.0 s
+load engine [12]: 0.0 % over 6.0 s
+load engine [13]: 0.0 % over 6.0 s

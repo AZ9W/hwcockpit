@@ -1,0 +1,25 @@
+the firmware names: ["DDR4", "DDR4"]
+looking for: [Ddr4]
+controller: piix4 (SmbusPIIX4, Embedded)
+the SMBus lock is taken
+calls:
+  CurrentPort: 0x0000
+  read 0x50 register 0x00 Byte: no answer
+  read 0x51 register 0x00 Byte: no answer
+  read 0x52 register 0x00 Byte: 0x0023
+  read 0x1A register 0x00 Word: no answer
+  read 0x1A register 0x01 Word: no answer
+  read 0x1A register 0x06 Word: no answer
+  read 0x1A register 0x07 Word: no answer
+  read 0x53 register 0x00 Byte: 0x0023
+  read 0x1B register 0x00 Word: no answer
+  read 0x1B register 0x01 Word: no answer
+  read 0x1B register 0x06 Word: no answer
+  read 0x1B register 0x07 Word: no answer
+  read 0x54 register 0x00 Byte: no answer
+  read 0x55 register 0x00 Byte: no answer
+  read 0x56 register 0x00 Byte: no answer
+  read 0x57 register 0x00 Byte: no answer
+SPD write disable: None, port: Some(0)
+place 2: not readable, no_sensor
+place 3: not readable, no_sensor

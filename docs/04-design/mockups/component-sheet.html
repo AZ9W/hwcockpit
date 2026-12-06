@@ -1,0 +1,1178 @@
+<!doctype html>
+<html lang="de" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>HardwareCockpit – Component sheet</title>
+<style>
+/* ── Tokens – copy from tokens.css (as of 2026-09-20) ─────────────────
+   Every mockup file carries this copy inline, so that it works without a
+   network and without a file context (STYLE.md, "Technical rules").
+   The source remains tokens.css – changes there first, then here. */
+:root, :root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg:           #0B0E13;
+  --surface-1:    #0F1319;
+  --surface-2:    #151A21;
+  --surface-3:    #1B212A;
+  --line:         #232B36;
+  --line-strong:  #2E3846;
+  --text-1: #E6EDF3;
+  --text-2: #97A4B4;
+  --text-3: #7B8A9E;
+  --accent:      #22C9E0;
+  --accent-dim:  #103A44;
+  --accent-text: #CFF7FD;
+  --ok:   #3ECF8E;  --ok-bg:   #10281F;
+  --warn: #E8A33D;  --warn-bg: #2A2013;
+  --crit: #F2555A;  --crit-bg: #2A1417;
+  --idle: #6B7A8C;
+  --s-cpu:  #3987e5;
+  --s-gpu:  #d95926;
+  --s-cool: #199e70;
+  --s-disk: #c98500;
+  --s-ram:  #d55181;
+  --grid:        #1B222C;
+  --grid-strong: #28323E;
+  --hatch:       #253040;
+  --shadow: 0 1px 2px rgba(0,0,0,.5), 0 18px 40px -22px rgba(0,0,0,.9);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg:          #F4F6F8;
+  --surface-1:   #FFFFFF;
+  --surface-2:   #FFFFFF;
+  --surface-3:   #EEF1F5;
+  --line:        #DDE3EA;
+  --line-strong: #C6D0DA;
+  --text-1: #12181F;
+  --text-2: #4A5764;
+  --text-3: #65717E;
+  --accent:      #0A7688;
+  --accent-dim:  #D7F2F7;
+  --accent-text: #05505E;
+  --ok:   #157A4E;  --ok-bg:   #E4F5EC;
+  --warn: #8A5B00;  --warn-bg: #FBF0DC;
+  --crit: #B3242C;  --crit-bg: #FBE7E8;
+  --idle: #7E8C9B;
+  --s-cpu:  #2a78d6;
+  --s-gpu:  #eb6834;
+  --s-cool: #1baf7a;
+  --s-disk: #eda100;
+  --s-ram:  #e87ba4;
+  --grid:        #E7ECF1;
+  --grid-strong: #D3DBE4;
+  --hatch:       #DCE3EB;
+  --shadow: 0 1px 2px rgba(16,24,32,.08), 0 14px 32px -20px rgba(16,24,32,.35);
+}
+:root {
+  --font-ui:   "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+  --fs-micro: 10px;
+  --fs-small: 11.5px;
+  --fs-body:  13px;
+  --fs-lead:  15px;
+  --fs-title: 22px;
+  --fs-value: 30px;
+  --fs-hero:  40px;
+  --sp-1: 4px; --sp-2: 8px; --sp-3: 12px; --sp-4: 16px; --sp-5: 24px; --sp-6: 32px;
+  --r-sm: 4px; --r-md: 6px; --r-lg: 10px; --r-xl: 12px; --r-pill: 999px;
+  --dur-fast: 120ms;
+  --dur:      240ms;
+  --dur-slow: 400ms;
+  --ease: cubic-bezier(.2,.7,.3,1);
+  --z-nav: 10; --z-sticky: 20; --z-popover: 30; --z-modal: 40; --z-toast: 50;
+}
+@media (prefers-reduced-motion: reduce) {
+  :root { --dur-fast: 1ms; --dur: 1ms; --dur-slow: 1ms; }
+}
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.unit { color: var(--text-3); font-size: .78em; margin-inline-start: 2px; font-family: var(--font-ui); }
+
+/* ── Sheet-local addition ─────────────────────────────────────────────
+   Not contained in tokens.css: the surface of the dangerous button.
+   The dark values are taken verbatim from dashboard-a-control-room.html
+   (.btn.danger), the light counterpart is derived from --crit. */
+:root, :root[data-theme="dark"] {
+  --danger-bg: #241416; --danger-bg-hover: #331A1D; --danger-line: #5B2126; --danger-text: #FFC9CB;
+}
+:root[data-theme="light"] {
+  --danger-bg: #FBE7E8; --danger-bg-hover: #F6D7D9; --danger-line: #E3AEB2; --danger-text: #8E1C23;
+}
+
+/* ── Basics ───────────────────────────────────────────────────────── */
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--text-1);
+  font-family: var(--font-ui); font-size: var(--fs-body); line-height: 1.45;
+  -webkit-font-smoothing: antialiased;
+}
+/* Trap: [hidden] loses against display:flex/grid – hence !important. */
+[hidden] { display: none !important; }
+.lbl, .k { font-size: var(--fs-micro); letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--r-sm); }
+/* Focus only for display on the sheet – in the application :focus-visible applies. */
+.is-focus { outline: 2px solid var(--accent); outline-offset: 2px; }
+button { font: inherit; }
+h1, h2, h3 { font-weight: 600; }
+
+/* ── Title bar (Windows 11) ───────────────────────────────────────── */
+.titlebar {
+  height: 40px; display: flex; align-items: center; gap: var(--sp-3);
+  padding-inline-start: var(--sp-4); background: var(--surface-1);
+  border-bottom: 1px solid var(--line);
+}
+.brand { display: flex; align-items: center; gap: var(--sp-2); font-weight: 600; }
+.titlebar .sep { width: 1px; height: 16px; background: var(--line-strong); }
+.tb-state { display: flex; align-items: center; gap: var(--sp-4); color: var(--text-2); font-size: 12px; }
+.caption { margin-inline-start: auto; display: flex; height: 100%; }
+.caption button { width: 46px; border: 0; background: transparent; color: var(--text-2); cursor: pointer; display: grid; place-items: center; }
+.caption button:hover { background: var(--surface-3); color: var(--text-1); }
+.caption button.close:hover { background: #C42B1C; color: #fff; }
+
+/* Status: never colour alone – dot plus text */
+.chip { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.dot.ok { background: var(--ok); box-shadow: 0 0 0 3px color-mix(in oklab, var(--ok) 18%, transparent); }
+.dot.warn { background: var(--warn); }
+.dot.crit { background: var(--crit); }
+.dot.idle { background: var(--idle); }
+.dot.ro { background: transparent; box-shadow: inset 0 0 0 1.5px var(--text-3); }
+
+/* ── Frame layout ─────────────────────────────────────────────────── */
+.shell { display: grid; grid-template-columns: 216px minmax(0,1fr); height: calc(100% - 40px); }
+@media (max-width: 1180px) { .shell { grid-template-columns: 172px minmax(0,1fr); } }
+nav {
+  background: var(--surface-1); border-inline-end: 1px solid var(--line);
+  padding: var(--sp-3) var(--sp-2); display: flex; flex-direction: column; gap: 2px; overflow: auto;
+}
+.nav-section { padding: var(--sp-4) var(--sp-3) var(--sp-1); }
+.nav-item {
+  display: flex; align-items: center; gap: 10px; padding: 7px var(--sp-3);
+  border-radius: var(--r-md); color: var(--text-2); cursor: pointer; border: 0; background: none;
+  font: inherit; width: 100%; text-align: start; position: relative;
+}
+.nav-item:hover, .nav-item.is-hover { background: var(--surface-2); color: var(--text-1); }
+.nav-item[aria-current="page"] { background: var(--accent-dim); color: var(--text-1); }
+.nav-item[aria-current="page"]::before {
+  content: ""; position: absolute; inset-inline-start: 0; top: 8px; bottom: 8px;
+  width: 2px; background: var(--accent); border-radius: 2px;
+}
+.nav-item svg { flex: none; opacity: .9; }
+.nav-badge { margin-inline-start: auto; font-size: var(--fs-micro); color: var(--text-3); }
+main { overflow: auto; padding: var(--sp-4) var(--sp-5) 96px; }
+
+/* ── Toolbar ──────────────────────────────────────────────────────── */
+.workbar { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; margin-bottom: var(--sp-4); }
+h1 { font-size: var(--fs-title); margin: 0; }
+.spacer { margin-inline-start: auto; }
+.seg { display: inline-flex; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-md); padding: 2px; }
+.seg button {
+  border: 0; background: none; color: var(--text-2); font: inherit; font-size: 12px;
+  padding: 4px 11px; border-radius: var(--r-sm); cursor: pointer; white-space: nowrap;
+}
+.seg button:hover, .seg button.is-hover { color: var(--text-1); }
+.seg button[aria-pressed="true"] { background: var(--surface-3); color: var(--text-1); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.seg.accent button[aria-pressed="true"] { background: var(--accent-dim); color: var(--accent-text); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 45%, transparent); }
+.seg button:disabled { opacity: .45; cursor: default; }
+.seg.is-error { border-color: var(--crit); }
+
+/* ── Buttons ──────────────────────────────────────────────────────── */
+.btn {
+  border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--text-1);
+  font: inherit; font-size: 12px; padding: 5px 11px; border-radius: var(--r-md); cursor: pointer;
+  display: inline-flex; align-items: center; gap: 6px;
+  transition: background var(--dur-fast) var(--ease);
+}
+.btn:hover, .btn.is-hover { background: var(--surface-3); }
+.btn:disabled, .btn[disabled] { opacity: .45; cursor: default; }
+.btn.primary { background: var(--accent-dim); border-color: color-mix(in oklab, var(--accent) 45%, transparent); color: var(--accent-text); }
+.btn.primary:hover, .btn.primary.is-hover { background: color-mix(in oklab, var(--accent) 22%, var(--accent-dim)); }
+.btn.ghost { border-color: transparent; background: none; color: var(--text-2); }
+.btn.ghost:hover, .btn.ghost.is-hover { background: var(--surface-2); color: var(--text-1); }
+.btn.danger { border-color: var(--danger-line); color: var(--danger-text); background: var(--danger-bg); }
+.btn.danger:hover, .btn.danger.is-hover { background: var(--danger-bg-hover); }
+/* Loading: no disabled – otherwise the focus loses its place. */
+.btn[aria-busy="true"] { cursor: progress; }
+.btn[aria-disabled="true"] { opacity: .8; }
+.spin { animation: spin 900ms linear infinite; flex: none; }
+@keyframes spin { to { transform: rotate(360deg); } }
+@media (prefers-reduced-motion: reduce) { .spin { animation: none; } }
+
+/* ── Form elements ────────────────────────────────────────────────── */
+input[type="text"], input[type="number"], select.sel {
+  background: var(--surface-1); border: 1px solid var(--line-strong); color: var(--text-1);
+  border-radius: 5px; padding: 3px 7px; font-size: 12.5px; font-family: var(--font-ui);
+}
+input[type="number"] { width: 68px; font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+input[type="text"] { width: 100%; max-width: 200px; }
+select.sel { padding: 3px 6px; }
+input:focus, select.sel:focus { border-color: var(--accent); outline: none; }
+input:disabled, select.sel:disabled { opacity: .45; cursor: default; }
+input.is-error, select.sel.is-error { border-color: var(--crit); }
+.errmsg { display: inline-flex; align-items: flex-start; gap: 5px; color: var(--crit); font-size: var(--fs-small); line-height: 1.35; }
+.hint { font-size: var(--fs-small); color: var(--text-3); line-height: 1.35; }
+input[type="range"] { width: 100%; max-width: 170px; accent-color: var(--accent); }
+input[type="range"]:disabled { accent-color: var(--idle); opacity: .45; }
+input[type="range"].is-error { accent-color: var(--crit); }
+input[type="checkbox"], input[type="radio"] { accent-color: var(--accent); width: 14px; height: 14px; margin: 0; }
+input[type="checkbox"]:disabled, input[type="radio"]:disabled { accent-color: var(--idle); }
+.choice { display: inline-flex; align-items: center; gap: 7px; font-size: 12.5px; color: var(--text-2); cursor: pointer; }
+.choice.is-error { color: var(--crit); }
+.choice.is-error input { outline: 1.5px solid var(--crit); outline-offset: 1px; }
+.choice.off { opacity: .5; cursor: default; }
+
+/* Switch: real button element, ARIA only as a supplement */
+.swt {
+  inline-size: 34px; block-size: 18px; border-radius: var(--r-pill); border: 1px solid var(--line-strong);
+  background: var(--surface-1); padding: 0; position: relative; cursor: pointer; flex: none;
+  transition: background var(--dur-fast) var(--ease), border-color var(--dur-fast) var(--ease);
+}
+.swt::after {
+  content: ""; position: absolute; inset-block: 2px; inset-inline-start: 2px; inline-size: 12px;
+  border-radius: 50%; background: var(--text-2);
+  transition: inset-inline-start var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+}
+.swt[aria-checked="true"] { background: var(--accent-dim); border-color: color-mix(in oklab, var(--accent) 55%, transparent); }
+.swt[aria-checked="true"]::after { inset-inline-start: 18px; background: var(--accent); }
+.swt:hover, .swt.is-hover { border-color: var(--accent); }
+.swt:disabled { opacity: .45; cursor: default; }
+.swt.is-error { border-color: var(--crit); }
+.swt-row { display: inline-flex; align-items: center; gap: var(--sp-2); font-size: 12.5px; }
+
+/* ── Cards ────────────────────────────────────────────────────────── */
+.card {
+  background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-lg);
+  display: flex; flex-direction: column; min-width: 0;
+}
+.card > header {
+  display: flex; align-items: center; gap: var(--sp-2); padding: 9px var(--sp-3);
+  border-bottom: 1px solid var(--line); min-height: 34px;
+}
+.card > header .grip { color: var(--text-3); cursor: grab; display: grid; opacity: 0; }
+.card:hover > header .grip, .card > header .grip.is-hover { opacity: 1; }
+.card h2 { font-size: 12px; margin: 0; }
+.card .sub { font-size: var(--fs-small); color: var(--text-3); }
+.card .body { padding: var(--sp-3); display: flex; flex-direction: column; gap: var(--sp-3); flex: 1; }
+.card.err { border-color: color-mix(in oklab, var(--crit) 45%, var(--line)); }
+.card.err > header { background: var(--crit-bg); border-bottom-color: color-mix(in oklab, var(--crit) 35%, transparent); }
+
+/* Skeleton */
+.skel { background: var(--surface-3); border-radius: var(--r-sm); position: relative; overflow: hidden; }
+.skel::after {
+  content: ""; position: absolute; inset: 0;
+  background: linear-gradient(90deg, transparent, color-mix(in oklab, var(--line-strong) 75%, transparent), transparent);
+  transform: translateX(-100%); animation: shimmer 1.4s var(--ease) infinite;
+}
+@keyframes shimmer { to { transform: translateX(100%); } }
+@media (prefers-reduced-motion: reduce) { .skel::after { animation: none; } }
+
+/* ── Readings ─────────────────────────────────────────────────────── */
+.readout { display: flex; align-items: baseline; gap: var(--sp-2); }
+.readout .v { font-size: var(--fs-value); font-weight: 500; line-height: 1; }
+.readout .v.hero { font-size: var(--fs-hero); }
+.readout .v.md { font-size: 22px; }
+.readout .v.sm { font-size: 14px; }
+.readout .v.void { color: var(--text-3); }
+.metric .k { font-size: var(--fs-micro); letter-spacing: .06em; text-transform: uppercase; color: var(--text-3); }
+.metric .val { font-size: 14px; }
+.tag {
+  font-size: var(--fs-micro); padding: 1px 6px; border-radius: var(--r-pill);
+  border: 1px solid var(--line-strong); color: var(--text-2); white-space: nowrap;
+  display: inline-flex; align-items: center; gap: 4px;
+}
+.tag.ro { border-color: color-mix(in oklab, var(--text-3) 50%, transparent); color: var(--text-3); }
+.tag.est { border-style: dashed; }
+.tag.ok { border-color: color-mix(in oklab, var(--ok) 45%, transparent); background: var(--ok-bg); color: var(--ok); }
+.tag.warn { border-color: color-mix(in oklab, var(--warn) 45%, transparent); background: var(--warn-bg); color: var(--warn); }
+.tag.crit { border-color: color-mix(in oklab, var(--crit) 45%, transparent); background: var(--crit-bg); color: var(--crit); }
+.tag.accent { border-color: color-mix(in oklab, var(--accent) 45%, transparent); background: var(--accent-dim); color: var(--accent-text); }
+.stag { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-small); padding: 3px 8px; border-radius: var(--r-pill); border: 1px solid var(--line-strong); color: var(--text-2); background: var(--surface-2); }
+.stag i { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.stag button { border: 0; background: none; color: var(--text-3); cursor: pointer; padding: 0 0 0 2px; }
+
+/* ── Charts ───────────────────────────────────────────────────────── */
+.legend { display: flex; gap: var(--sp-3); flex-wrap: wrap; }
+.legend span { display: inline-flex; align-items: center; gap: 6px; font-size: var(--fs-small); color: var(--text-2); }
+.legend i { width: 12px; height: 2px; border-radius: 1px; display: block; flex: none; }
+.legend i.dash { background: repeating-linear-gradient(90deg, var(--text-3) 0 4px, transparent 4px 7px); }
+.legend i.hatch { height: 10px; width: 10px; border-radius: 2px; background: var(--hatch); }
+figure { margin: 0; }
+svg text { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.spark { display: block; width: 100%; height: 34px; }
+.bar { position: relative; height: 4px; border-radius: 2px; background: var(--surface-3); overflow: hidden; }
+.bar > i { position: absolute; inset-block: 0; inset-inline-start: 0; background: var(--s-cool); border-radius: 2px; transition: inline-size var(--dur) var(--ease); }
+.bar.locked > i { background: var(--idle); }
+
+/* ── Tables ───────────────────────────────────────────────────────── */
+table { width: 100%; border-collapse: collapse; font-size: 12px; }
+th { text-align: start; font-weight: 500; font-size: var(--fs-micro); letter-spacing: .07em; text-transform: uppercase; color: var(--text-3); padding: 0 var(--sp-2) 6px 0; }
+td { padding: 5px var(--sp-2) 5px 0; border-top: 1px solid var(--line); }
+tbody tr:first-child td { border-top: 0; }
+td.r, th.r { text-align: end; padding-inline-end: 0; }
+tbody tr:hover, tbody tr.is-hover { background: var(--surface-3); }
+tbody tr[aria-selected="true"] { background: var(--accent-dim); box-shadow: inset 2px 0 0 var(--accent); }
+.empty { display: flex; flex-direction: column; align-items: center; gap: var(--sp-2); padding: var(--sp-5) var(--sp-3); color: var(--text-3); text-align: center; }
+
+/* ── Notices ──────────────────────────────────────────────────────── */
+.banner { display: flex; gap: 10px; align-items: flex-start; padding: 9px var(--sp-3); border-radius: 7px; border: 1px solid var(--line-strong); background: var(--surface-2); font-size: 12.5px; }
+.banner .ico { flex: none; margin-top: 1px; }
+.banner .act { margin-inline-start: auto; display: flex; gap: var(--sp-2); flex: none; }
+.banner b { font-weight: 600; }
+.banner.info { background: var(--surface-2); }
+.banner.warn { background: var(--warn-bg); border-color: color-mix(in oklab, var(--warn) 40%, transparent); }
+.banner.crit { background: var(--crit-bg); border-color: color-mix(in oklab, var(--crit) 45%, transparent); }
+.toast {
+  display: flex; gap: 10px; align-items: flex-start; padding: 10px var(--sp-3); border-radius: var(--r-md);
+  border: 1px solid var(--line-strong); background: var(--surface-3); box-shadow: var(--shadow);
+  font-size: 12.5px; max-width: 360px;
+}
+.toast.ok { border-color: color-mix(in oklab, var(--ok) 40%, transparent); background: var(--ok-bg); }
+.toast.warn { border-color: color-mix(in oklab, var(--warn) 40%, transparent); background: var(--warn-bg); }
+.toast.crit { border-color: color-mix(in oklab, var(--crit) 45%, transparent); background: var(--crit-bg); }
+.toast .x { margin-inline-start: auto; border: 0; background: none; color: var(--text-3); cursor: pointer; flex: none; }
+#toastStack { position: fixed; inset-block-end: var(--sp-5); inset-inline-end: var(--sp-5); display: flex; flex-direction: column; gap: var(--sp-2); z-index: var(--z-toast); }
+
+dialog, .dlg {
+  border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--text-1);
+  border-radius: var(--r-xl); padding: 0; width: min(440px, 100%); box-shadow: var(--shadow);
+}
+dialog::backdrop { background: rgba(0,0,0,.55); }
+.dlg { margin: 0; }
+dialog .head, .dlg .head { padding: var(--sp-4) 18px 0; display: flex; gap: var(--sp-3); align-items: flex-start; }
+dialog h2, .dlg h2 { margin: 0 0 var(--sp-1); font-size: var(--fs-lead); }
+dialog p, .dlg p { margin: 0; color: var(--text-2); font-size: 12.5px; }
+dialog .body, .dlg .body { padding: 14px 18px 0; }
+dialog .foot, .dlg .foot { display: flex; gap: 10px; justify-content: flex-end; padding: var(--sp-4) 18px 18px; }
+.countdown { height: 4px; border-radius: 2px; background: var(--surface-3); overflow: hidden; margin-top: var(--sp-3); }
+.countdown > i { display: block; height: 100%; background: var(--warn); inline-size: 100%; }
+
+/* ── Sheet structure ──────────────────────────────────────────────── */
+.sheet { margin-bottom: var(--sp-6); scroll-margin-top: var(--sp-3); }
+.sheet > h2 { font-size: var(--fs-lead); margin: 0 0 var(--sp-1); }
+.sheet > .lead { margin: 0 0 var(--sp-3); color: var(--text-2); max-width: 96ch; }
+.sub-h { font-size: var(--fs-small); letter-spacing: .07em; text-transform: uppercase; color: var(--text-3); font-weight: 600; margin: var(--sp-4) 0 var(--sp-2); }
+.matrix {
+  display: grid; gap: 1px; background: var(--line); border: 1px solid var(--line);
+  border-radius: var(--r-lg); overflow: hidden;
+}
+.matrix > * { background: var(--surface-2); padding: var(--sp-3); min-width: 0; }
+.matrix .mh, .matrix .mrow { background: var(--surface-1); }
+.matrix .mh > b, .matrix .mrow > b { display: block; font-size: 12px; font-weight: 600; color: var(--text-1); }
+/* Only the direct label becomes a block – nested
+   .num spans should stay in the running text. */
+.matrix .mh > span, .matrix .mrow > span { display: block; font-size: var(--fs-small); color: var(--text-3); margin-top: 3px; line-height: 1.35; }
+.mcell { display: flex; flex-direction: column; gap: 6px; align-items: flex-start; justify-content: center; }
+.mcell .note { font-size: var(--fs-small); color: var(--text-3); line-height: 1.35; }
+.tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: var(--sp-3); align-items: start; }
+.tiles.wide { grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); }
+.tile { display: flex; flex-direction: column; gap: var(--sp-2); min-width: 0; }
+.tile > .cap { font-size: var(--fs-small); color: var(--text-3); line-height: 1.4; }
+.tile > .cap b { color: var(--text-2); font-weight: 600; display: block; font-size: 12px; }
+.box { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-lg); padding: var(--sp-3); }
+.row { display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; }
+.doc { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-lg); padding: var(--sp-3) var(--sp-4); }
+.doc table td { padding: 6px var(--sp-3) 6px 0; vertical-align: top; }
+.doc kbd {
+  font-family: var(--font-mono); font-size: var(--fs-small); border: 1px solid var(--line-strong);
+  background: var(--surface-1); border-radius: var(--r-sm); padding: 1px 5px; white-space: nowrap;
+}
+ol.focusorder { margin: 0; padding-inline-start: 20px; color: var(--text-2); }
+ol.focusorder li { margin-bottom: 5px; }
+.mini-nav { width: 186px; background: var(--surface-1); border: 1px solid var(--line); border-radius: var(--r-lg); padding: var(--sp-2); flex: none; }
+.mini-bar { background: var(--surface-1); border: 1px solid var(--line); border-radius: var(--r-lg); padding: 10px var(--sp-3); display: flex; align-items: center; gap: var(--sp-3); flex-wrap: wrap; }
+</style>
+</head>
+<body>
+
+<div class="titlebar">
+  <div class="brand">
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+      <circle cx="8" cy="8" r="6.5" fill="none" stroke="var(--accent)" stroke-width="1.3"/>
+      <path d="M8 1.5v4M8 10.5v4M1.5 8h4M10.5 8h4" stroke="var(--accent)" stroke-width="1.3" opacity=".55"/>
+      <circle cx="8" cy="8" r="2" fill="var(--accent)"/>
+    </svg>
+    HardwareCockpit
+  </div>
+  <div class="sep"></div>
+  <div class="tb-state">
+    <span class="chip"><span class="dot ok"></span>Dienst verbunden</span>
+    <span class="chip" title="Bei Verbindungsverlust gibt der Dienst alle Lüfter an die BIOS-Regelung zurück.">
+      <svg width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1 2 3v3c0 2.3 1.7 4.2 4 5 2.3-.8 4-2.7 4-5V3L6 1Z" fill="none" stroke="var(--ok)" stroke-width="1.2"/></svg>
+      Failsafe aktiv
+    </span>
+    <span class="chip"><span class="num">1</span><span class="unit">Hz</span></span>
+  </div>
+  <div class="caption">
+    <button aria-label="Minimieren"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 5h10" stroke="currentColor"/></svg></button>
+    <button aria-label="Maximieren"><svg width="10" height="10" viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9" fill="none" stroke="currentColor"/></svg></button>
+    <button class="close" aria-label="Schließen"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 0l10 10M10 0L0 10" stroke="currentColor"/></svg></button>
+  </div>
+</div>
+
+<div class="shell">
+  <nav aria-label="Sections of the component sheet">
+    <div class="nav-section lbl">Operate</div>
+    <button class="nav-item" data-goto="schaltflaechen" aria-current="page">Buttons</button>
+    <button class="nav-item" data-goto="eingaben">Input elements</button>
+    <div class="nav-section lbl">Display</div>
+    <button class="nav-item" data-goto="karten">Cards</button>
+    <button class="nav-item" data-goto="messwerte">Readings</button>
+    <button class="nav-item" data-goto="diagramme">Charts</button>
+    <button class="nav-item" data-goto="tabellen">Tables</button>
+    <button class="nav-item" data-goto="status">Markers</button>
+    <div class="nav-section lbl">Notify</div>
+    <button class="nav-item" data-goto="meldungen">Dialog &amp; notice</button>
+    <div class="nav-section lbl">Frame</div>
+    <button class="nav-item" data-goto="rahmen">Bars</button>
+    <button class="nav-item" data-goto="tastatur">Keyboard</button>
+  </nav>
+
+  <main id="main">
+    <div class="workbar">
+      <h1>Component sheet</h1>
+      <span class="tag">Status: Draft</span>
+      <span class="tag">Updated: 2026-09-20</span>
+      <div class="spacer"></div>
+      <div class="seg" role="group" aria-label="Appearance">
+        <button id="tDark" aria-pressed="true">Dark</button><button id="tLight" aria-pressed="false">Light</button>
+      </div>
+    </div>
+
+    <div class="banner info" style="margin-bottom:var(--sp-5)">
+      <svg class="ico" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="var(--accent)" stroke-width="1.3"/><path d="M8 7.2v4M8 4.6h.01" stroke="var(--accent)" stroke-width="1.4" stroke-linecap="round"/></svg>
+      <span><b>Binding version of the components.</b> All implementations come from <span class="num">curve-editor.html</span> and <span class="num">dashboard-a-control-room.html</span>, the tokens are a copy of <span class="num">tokens.css</span>. States that would otherwise only be visible under the pointer or on Tab are captured via the helper classes <span class="num">.is-hover</span> and <span class="num">.is-focus</span> – in the application <span class="num">:hover</span> and <span class="num">:focus-visible</span> apply.</span>
+    </div>
+
+    <!-- ══ Buttons ══════════════════════════════════════════════════ -->
+    <section class="sheet" id="schaltflaechen">
+      <h2>Buttons</h2>
+      <p class="lead">Four variants, no more. No fixed widths – the label determines the width, the layout tolerates 35 % longer text. Labels always as an action ("Übernehmen" ("Apply"), not "OK").</p>
+      <div class="matrix" style="grid-template-columns:170px repeat(5,minmax(0,1fr))">
+        <div class="mh"><b>Variant</b><span>When it applies</span></div>
+        <div class="mh"><b>Normal</b><span>Resting state, action is available.</span></div>
+        <div class="mh"><b>Pointer over it</b><span>Pointer over the surface – announces the click area.</span></div>
+        <div class="mh"><b>Focus</b><span>Reached with Tab. Only <span class="num">:focus-visible</span>, not on mouse click.</span></div>
+        <div class="mh"><b>Disabled</b><span>Action currently impossible. Never without an explanation next to it.</span></div>
+        <div class="mh"><b>Loading</b><span>Command is with the service, answer pending.</span></div>
+
+        <div class="mrow"><b>Primary</b><span>Exactly one per view: the expected action.</span></div>
+        <div class="mcell"><button class="btn primary">Übernehmen</button></div>
+        <div class="mcell"><button class="btn primary is-hover">Übernehmen</button></div>
+        <div class="mcell"><button class="btn primary is-focus">Übernehmen</button></div>
+        <div class="mcell"><button class="btn primary" disabled>Übernehmen</button><span class="note">Nichts geändert</span></div>
+        <div class="mcell"><button class="btn primary" aria-busy="true" aria-disabled="true"><svg class="spin" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.4" fill="none" stroke="currentColor" stroke-opacity=".3" stroke-width="1.6"/><path d="M6 1.6A4.4 4.4 0 0 1 10.4 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Übernehmen</button><span class="note">Label stays in place</span></div>
+
+        <div class="mrow"><b>Secondary</b><span>Secondary action of equal rank: discard, cancel, add.</span></div>
+        <div class="mcell"><button class="btn">Verwerfen</button></div>
+        <div class="mcell"><button class="btn is-hover">Verwerfen</button></div>
+        <div class="mcell"><button class="btn is-focus">Verwerfen</button></div>
+        <div class="mcell"><button class="btn" disabled>Verwerfen</button></div>
+        <div class="mcell"><button class="btn" aria-busy="true" aria-disabled="true"><svg class="spin" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.4" fill="none" stroke="currentColor" stroke-opacity=".3" stroke-width="1.6"/><path d="M6 1.6A4.4 4.4 0 0 1 10.4 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Verwerfen</button></div>
+
+        <div class="mrow"><b>Ghost</b><span>Toolbar and dense areas, where a border would be too loud.</span></div>
+        <div class="mcell"><button class="btn ghost">↶ Rückgängig</button></div>
+        <div class="mcell"><button class="btn ghost is-hover">↶ Rückgängig</button></div>
+        <div class="mcell"><button class="btn ghost is-focus">↶ Rückgängig</button></div>
+        <div class="mcell"><button class="btn ghost" disabled>↷ Wiederholen</button><span class="note">Kein Schritt vorhanden</span></div>
+        <div class="mcell"><button class="btn ghost" aria-busy="true" aria-disabled="true"><svg class="spin" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.4" fill="none" stroke="currentColor" stroke-opacity=".3" stroke-width="1.6"/><path d="M6 1.6A4.4 4.4 0 0 1 10.4 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Lade</button></div>
+
+        <div class="mrow"><b>Dangerous</b><span>Intervention with consequences for the hardware. Always with confirmation and revert.</span></div>
+        <div class="mcell"><button class="btn danger">Alle Lüfter 100 %</button></div>
+        <div class="mcell"><button class="btn danger is-hover">Alle Lüfter 100 %</button></div>
+        <div class="mcell"><button class="btn danger is-focus">Alle Lüfter 100 %</button></div>
+        <div class="mcell"><button class="btn danger" disabled>Alle Lüfter 100 %</button><span class="note">Dienst getrennt</span></div>
+        <div class="mcell"><button class="btn danger" aria-busy="true" aria-disabled="true"><svg class="spin" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="4.4" fill="none" stroke="currentColor" stroke-opacity=".3" stroke-width="1.6"/><path d="M6 1.6A4.4 4.4 0 0 1 10.4 6" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>Setze …</button></div>
+      </div>
+      <p class="hint" style="margin-top:var(--sp-2)">"Loading" sets <span class="num">aria-busy="true"</span> and <span class="num">aria-disabled="true"</span>, but not <span class="num">disabled</span>: otherwise the browser takes the focus away from the button and keyboard operation loses its place. If the command takes longer than 5 s, a notice band is shown in addition.</p>
+    </section>
+
+    <!-- ══ Input elements ═══════════════════════════════════════════ -->
+    <section class="sheet" id="eingaben">
+      <h2>Input elements</h2>
+      <p class="lead">Always real <span class="num">button</span>, <span class="num">input</span>, <span class="num">select</span> – ARIA only as a supplement. The error state never colours alone: red line plus text plus icon. Disabled fields stay readable and get an explanation.</p>
+      <div class="matrix" style="grid-template-columns:170px repeat(4,minmax(0,1fr))">
+        <div class="mh"><b>Element</b><span>When it applies</span></div>
+        <div class="mh"><b>Normal</b><span>Valid value, input possible.</span></div>
+        <div class="mh"><b>Focus</b><span>Keyboard is in the field; border switches to accent.</span></div>
+        <div class="mh"><b>Error</b><span>Value lies outside the hardware limits or is missing.</span></div>
+        <div class="mh"><b>Disabled</b><span>Field is locked – profile locked, sensor read only.</span></div>
+
+        <div class="mrow"><b>Segmented control</b><span>2 to 5 mutually exclusive options, all equally important.</span></div>
+        <div class="mcell"><div class="seg" role="group" aria-label="Kurventyp"><button aria-pressed="true">Graph</button><button aria-pressed="false">Linear</button><button aria-pressed="false">Fest</button></div></div>
+        <div class="mcell"><div class="seg" role="group" aria-label="Kurventyp, Fokus"><button aria-pressed="true" class="is-focus">Graph</button><button aria-pressed="false">Linear</button><button aria-pressed="false">Fest</button></div><span class="note">Arrow keys switch, Tab leaves the group</span></div>
+        <div class="mcell"><div class="seg is-error" role="group" aria-label="Kurventyp, Fehler"><button aria-pressed="false">Graph</button><button aria-pressed="false">Linear</button><button aria-pressed="false">Fest</button></div><span class="errmsg"><span aria-hidden="true">▲</span>Kein Typ gewählt</span></div>
+        <div class="mcell"><div class="seg" role="group" aria-label="Kurventyp, deaktiviert"><button aria-pressed="true" disabled>Graph</button><button aria-pressed="false" disabled>Linear</button><button aria-pressed="false" disabled>Fest</button></div><span class="note">Profil „Leise“ ist gesperrt</span></div>
+
+        <div class="mrow"><b>Switch</b><span>On/off with immediate effect, without confirmation.</span></div>
+        <div class="mcell"><span class="swt-row"><button class="swt" role="switch" aria-checked="true" aria-labelledby="swl1"></button><label id="swl1">Zero-RPM erlauben</label></span></div>
+        <div class="mcell"><span class="swt-row"><button class="swt is-focus" role="switch" aria-checked="false" aria-labelledby="swl2"></button><label id="swl2">Zero-RPM erlauben</label></span><span class="note">Space toggles</span></div>
+        <div class="mcell"><span class="swt-row"><button class="swt is-error" role="switch" aria-checked="false" aria-labelledby="swl3"></button><label id="swl3">Zero-RPM erlauben</label></span><span class="errmsg"><span aria-hidden="true">▲</span>Dienst lehnt ab: Kurve hat einen Punkt bei 0 %</span></div>
+        <div class="mcell"><span class="swt-row" style="opacity:.5"><button class="swt" role="switch" aria-checked="true" disabled aria-labelledby="swl4"></button><label id="swl4">Zero-RPM erlauben</label></span><span class="note">Von der Karte erzwungen</span></div>
+
+        <div class="mrow"><b>Select</b><span>More than five options, or rarely used.</span></div>
+        <div class="mcell"><select class="sel" aria-label="Verknüpfung"><option>Maximum</option><option>Mittelwert</option><option>Einzelner Sensor</option></select></div>
+        <div class="mcell"><select class="sel is-focus" aria-label="Verknüpfung, Fokus"><option>Maximum</option><option>Mittelwert</option></select></div>
+        <div class="mcell"><select class="sel is-error" aria-label="Verknüpfung, Fehler"><option>Einzelner Sensor</option></select><span class="errmsg"><span aria-hidden="true">▲</span>Sensor nicht mehr vorhanden</span></div>
+        <div class="mcell"><select class="sel" disabled aria-label="Verknüpfung, deaktiviert"><option>Maximum</option></select><span class="note">Kurventyp „Fest“ hat keine Quelle</span></div>
+
+        <div class="mrow"><b>Number field</b><span>Readings and limits. Always monospace with tabular figures, unit next to it.</span></div>
+        <div class="mcell"><span><input type="number" value="30" min="0" max="100" aria-label="Minimum"><span class="unit">%</span></span></div>
+        <div class="mcell"><span><input type="number" value="30" min="0" max="100" class="is-focus" aria-label="Minimum, Fokus"><span class="unit">%</span></span><span class="note">Arrow up/down changes in steps of 1</span></div>
+        <div class="mcell"><span><input type="number" value="12" min="0" max="100" class="is-error" aria-label="Minimum, Fehler" aria-invalid="true"><span class="unit">%</span></span><span class="errmsg"><span aria-hidden="true">▲</span>Unter dem Hardware-Minimum von 30 %</span></div>
+        <div class="mcell"><span><input type="number" value="100" disabled aria-label="Maximum, deaktiviert"><span class="unit">%</span></span><span class="note">Pumpe läuft fest</span></div>
+
+        <div class="mrow"><b>Text field</b><span>Only for names: curves, profiles, actuators.</span></div>
+        <div class="mcell"><input type="text" value="GPU leise" aria-label="Kurvenname"></div>
+        <div class="mcell"><input type="text" value="GPU leise" class="is-focus" aria-label="Kurvenname, Fokus"></div>
+        <div class="mcell"><input type="text" value="" placeholder="Name der Kurve" class="is-error" aria-label="Kurvenname, Fehler" aria-invalid="true"><span class="errmsg"><span aria-hidden="true">▲</span>Name wird gebraucht</span></div>
+        <div class="mcell"><input type="text" value="Pumpe fest" disabled aria-label="Kurvenname, deaktiviert"><span class="note">Systemkurve, nicht umbenennbar</span></div>
+
+        <div class="mrow"><b>Slider</b><span>Coarse quantities with immediate feedback: hysteresis, response time.</span></div>
+        <div class="mcell"><label class="hint" for="rg1">Hysterese <span class="num">2 <span class="unit">K</span></span></label><input id="rg1" type="range" min="0" max="10" value="2"></div>
+        <div class="mcell"><label class="hint" for="rg2">Hysterese <span class="num">2 <span class="unit">K</span></span></label><input id="rg2" type="range" min="0" max="10" value="2" class="is-focus"><span class="note">Arrow keys, <span class="num">Home</span>/<span class="num">End</span> to minimum/maximum</span></div>
+        <div class="mcell"><label class="hint" for="rg3">Ansprechzeit <span class="num">0 <span class="unit">s</span></span></label><input id="rg3" type="range" min="0" max="30" value="0" class="is-error"><span class="errmsg"><span aria-hidden="true">▲</span>0 s lässt die Drehzahl pumpen</span></div>
+        <div class="mcell"><label class="hint" for="rg4">Abklingzeit <span class="num">12 <span class="unit">s</span></span></label><input id="rg4" type="range" min="0" max="60" value="12" disabled><span class="note">Kurve folgt dem BIOS</span></div>
+
+        <div class="mrow"><b>Checkbox</b><span>Multiple selection and single yes/no settings without immediate effect.</span></div>
+        <div class="mcell"><label class="choice"><input type="checkbox" checked>Beim Start von Windows laden</label></div>
+        <div class="mcell"><label class="choice"><input type="checkbox" class="is-focus">Beim Start von Windows laden</label></div>
+        <div class="mcell"><label class="choice is-error"><input type="checkbox">Bedingungen der Hardware-Steuerung gelesen</label><span class="errmsg"><span aria-hidden="true">▲</span>Ohne Zustimmung kein Schreibzugriff</span></div>
+        <div class="mcell"><label class="choice off"><input type="checkbox" checked disabled>Failsafe aktiv</label><span class="note">Kann nicht abgeschaltet werden</span></div>
+
+        <div class="mrow"><b>Radio button</b><span>One choice out of a few that should all stay visible.</span></div>
+        <div class="mcell"><label class="choice"><input type="radio" name="r1" checked>Kurve folgt CPU</label><label class="choice"><input type="radio" name="r1">Kurve folgt Wasser</label></div>
+        <div class="mcell"><label class="choice"><input type="radio" name="r2" checked class="is-focus">Kurve folgt CPU</label><label class="choice"><input type="radio" name="r2">Kurve folgt Wasser</label><span class="note">Arrow keys switch within the group</span></div>
+        <div class="mcell"><label class="choice is-error"><input type="radio" name="r3">Kurve folgt CPU</label><label class="choice is-error"><input type="radio" name="r3">Kurve folgt Wasser</label><span class="errmsg"><span aria-hidden="true">▲</span>Quelle wählen</span></div>
+        <div class="mcell"><label class="choice off"><input type="radio" name="r4" checked disabled>Kurve folgt CPU</label><label class="choice off"><input type="radio" name="r4" disabled>Kurve folgt Wasser</label><span class="note">Nur ein Sensor erkannt</span></div>
+      </div>
+    </section>
+
+    <!-- ══ Cards ════════════════════════════════════════════════════ -->
+    <section class="sheet" id="karten">
+      <h2>Cards</h2>
+      <p class="lead">The card is the only container. A header only if it carries something – title, device, status or grip. Without a header the content stands on its own.</p>
+      <div class="tiles wide">
+        <div class="tile">
+          <span class="cap"><b>With header</b>The normal case: title, device name, status dot on the right.</span>
+          <section class="card">
+            <header><h2>CPU</h2><span class="sub">Ryzen 7 9800X3D</span><span class="spacer chip"><span class="dot ok"></span></span></header>
+            <div class="body">
+              <div class="readout"><span class="v num">47</span><span class="unit" style="font-size:13px">°C</span><span class="tag spacer">Tctl</span></div>
+              <div class="row" style="gap:var(--sp-4)">
+                <div class="metric"><div class="k">Auslastung</div><div class="val num">12<span class="unit">%</span></div></div>
+                <div class="metric"><div class="k">Takt</div><div class="val num">4,72<span class="unit">GHz</span></div></div>
+                <div class="metric"><div class="k">Lüfter</div><div class="val num">780<span class="unit">rpm</span></div></div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="tile">
+          <span class="cap"><b>Without header</b>For a single thought, such as the hint in the simple view.</span>
+          <section class="card">
+            <div class="body">
+              <span class="chip"><span class="dot ok"></span>Alle 9 Aktoren folgen ihrer Kurve</span>
+              <span class="chip" style="color:var(--text-2)"><span class="dot idle"></span>GPU-Lüfter im Zero-RPM-Bereich · Start ab 55 °C</span>
+            </div>
+          </section>
+        </div>
+
+        <div class="tile">
+          <span class="cap"><b>With grip</b>Only visible in the "Karten anordnen" ("Arrange cards") mode or when hovering over the header.</span>
+          <section class="card">
+            <header><span class="grip is-hover" aria-hidden="true">⠿</span><h2>Mainboard</h2><span class="sub">NCT6798D</span><span class="spacer tag accent">wird verschoben</span></header>
+            <div class="body">
+              <div class="row" style="gap:var(--sp-4)">
+                <div class="metric"><div class="k">VRM</div><div class="val num">52<span class="unit">°C</span></div></div>
+                <div class="metric"><div class="k">Chipsatz</div><div class="val num">44<span class="unit">°C</span></div></div>
+                <div class="metric"><div class="k">+12 V</div><div class="val num">12,06<span class="unit">V</span></div></div>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <div class="tile">
+          <span class="cap"><b>Error state</b>The source delivers nothing. The card stays, names the reason and a way out – it never disappears.</span>
+          <section class="card err">
+            <header><h2>Laufwerke</h2><span class="sub">SMART</span><span class="spacer chip" style="color:var(--crit)"><span class="dot crit"></span>Fehler</span></header>
+            <div class="body">
+              <div class="banner crit" style="border:0; background:none; padding:0">
+                <svg class="ico" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2 15 13.5H1L8 2Z" stroke="var(--crit)" stroke-width="1.3"/><path d="M8 6.2v3.1M8 11.2h.01" stroke="var(--crit)" stroke-width="1.4" stroke-linecap="round"/></svg>
+                <span><b>SMART-Abfrage abgewiesen.</b> Der Dienst darf auf <span class="num">\\.\PhysicalDrive2</span> nicht zugreifen. Temperatur und Zustand bleiben leer, die Regelung läuft unverändert weiter.</span>
+              </div>
+              <div class="row"><button class="btn">Erneut versuchen</button><button class="btn ghost">Protokoll öffnen</button></div>
+            </div>
+          </section>
+        </div>
+
+        <div class="tile">
+          <span class="cap"><b>Loading state (skeleton)</b>First 1–2 s after the start, while the service enumerates the sensors. The shape of the later content, no placeholder numbers.</span>
+          <section class="card" aria-busy="true">
+            <header><h2>GPU</h2><span class="sub skel" style="width:96px; height:11px; border-radius:var(--r-pill)">&nbsp;</span></header>
+            <div class="body">
+              <div class="skel" style="width:120px; height:30px"></div>
+              <div class="skel" style="width:100%; height:34px"></div>
+              <div class="row" style="gap:var(--sp-4)">
+                <div class="skel" style="width:64px; height:26px"></div>
+                <div class="skel" style="width:64px; height:26px"></div>
+                <div class="skel" style="width:64px; height:26px"></div>
+              </div>
+              <span class="hint">Sensoren werden gelesen …</span>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ Readings ═════════════════════════════════════════════════ -->
+    <section class="sheet" id="messwerte">
+      <h2>Reading display</h2>
+      <p class="lead">Every reading stands in <span class="num">--font-mono</span> with tabular figures, so that nothing jumps at the 1 Hz tick. The unit is smaller and muted. Temperature is never encoded as a colour gradient, but as a number with a status sign.</p>
+      <div class="tiles">
+        <div class="tile"><span class="cap"><b>Large · 30 px</b>Main value of a card in the expert view.</span>
+          <div class="box"><div class="readout"><span class="v num">47</span><span class="unit" style="font-size:13px">°C</span></div></div></div>
+        <div class="tile"><span class="cap"><b>Hero · 40 px</b>Only direction B "Studio", one value per screen.</span>
+          <div class="box"><div class="readout"><span class="v hero num">47</span><span class="unit" style="font-size:15px">°C</span></div></div></div>
+        <div class="tile"><span class="cap"><b>Medium · 22 px</b>Secondary value of a card, such as used memory.</span>
+          <div class="box"><div class="readout"><span class="v md num">18,4</span><span class="unit">GB belegt</span></div></div></div>
+        <div class="tile"><span class="cap"><b>Small · 14 px</b>Values in the grid, in tables and in lists.</span>
+          <div class="box"><div class="row" style="gap:var(--sp-4)">
+            <div class="metric"><div class="k">Takt</div><div class="val num">4,72<span class="unit">GHz</span></div></div>
+            <div class="metric"><div class="k">Paket</div><div class="val num">38<span class="unit">W</span></div></div>
+            <div class="metric"><div class="k">Lüfter</div><div class="val num">780<span class="unit">rpm</span></div></div>
+          </div></div></div>
+        <div class="tile"><span class="cap"><b>With status sign</b>Assessed value. Dot plus text, never colour alone.</span>
+          <div class="box"><div class="readout"><span class="v num">52</span><span class="unit" style="font-size:13px">°C</span>
+            <span class="chip spacer" style="font-size:12px"><span class="dot warn"></span>warm</span></div>
+            <span class="hint">VRM · Warnschwelle 70 °C</span></div></div>
+        <div class="tile"><span class="cap"><b>Marker "geschätzt" ("estimated")</b>Not measured but calculated – loudness from speed and fan profile.</span>
+          <div class="box"><div class="readout"><span class="v num">28</span><span class="unit" style="font-size:13px">dB(A)</span>
+            <span class="tag est spacer" title="Aus Drehzahl und Lüfterprofil berechnet, nicht gemessen.">geschätzt</span></div></div></div>
+        <div class="tile"><span class="cap"><b>Marker "nur lesbar" ("read only")</b>Sensor present, actuator not controllable. Shown, not greyed out and hidden.</span>
+          <div class="box"><div class="readout"><span class="v num">31</span><span class="unit" style="font-size:13px">°C</span>
+            <span class="tag ro spacer">nur lesbar</span></div>
+            <span class="hint">Gehäuse · NCT6798D liefert keinen Schreibkanal</span></div></div>
+        <div class="tile"><span class="cap"><b>Invalid value</b>Sensor does not answer or delivers nonsense. A dash instead of 0 – a 0 would be a statement.</span>
+          <div class="box"><div class="readout"><span class="v num void">–</span><span class="unit" style="font-size:13px">°C</span>
+            <span class="tag crit spacer">kein Wert</span></div>
+            <span class="hint">Letzter gültiger Wert vor 14 s: 44 °C</span></div></div>
+      </div>
+    </section>
+
+    <!-- ══ Charts ═══════════════════════════════════════════════════ -->
+    <section class="sheet" id="diagramme">
+      <h2>Charts</h2>
+      <p class="lead">At most three series, legend always present, plus direct labelling at the right edge. Never two Y axes – temperature and speed stand in separate fields. The series colour follows the entity, never the order; the accent colour never becomes a data series.</p>
+      <div class="tiles wide">
+        <div class="tile">
+          <span class="cap"><b>Sparkline</b>History as an accessory in the card: one series, no axes, colour of the entity. No reading off, only direction.</span>
+          <div class="box"><svg class="spark" data-spark="cpu" preserveAspectRatio="none" aria-hidden="true"></svg>
+            <span class="hint">CPU · letzte 5 Minuten · 41 bis 58 °C</span></div>
+        </div>
+        <div class="tile">
+          <span class="cap"><b>Bars for load</b>Share of a known whole. Grey track, colour of the entity; locked actuators in <span class="num">--idle</span>.</span>
+          <div class="box" style="display:flex; flex-direction:column; gap:10px">
+            <div><div class="row" style="justify-content:space-between; font-size:12px"><span>Front 1–3</span><span class="num">25 <span class="unit">%</span></span></div><div class="bar"><i style="inline-size:25%"></i></div></div>
+            <div><div class="row" style="justify-content:space-between; font-size:12px"><span>Arbeitsspeicher</span><span class="num">18,4 <span class="unit">GB</span></span></div><div class="bar" style="height:6px"><i style="inline-size:57%; background:var(--s-ram)"></i></div></div>
+            <div><div class="row" style="justify-content:space-between; font-size:12px"><span>Pumpe <span class="tag ro">fest</span></span><span class="num">100 <span class="unit">%</span></span></div><div class="bar locked"><i style="inline-size:100%"></i></div></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="sub-h">History chart with three series</div>
+      <section class="card">
+        <header><h2>Temperaturen</h2><span class="sub">letzte 5 Minuten</span>
+          <div class="legend spacer">
+            <span><i style="background:var(--s-cpu)"></i>CPU</span>
+            <span><i style="background:var(--s-gpu)"></i>GPU</span>
+            <span><i style="background:var(--s-cool)"></i>VRM</span>
+          </div>
+        </header>
+        <div class="body"><figure><svg id="chartTemp" viewBox="0 0 720 200" preserveAspectRatio="none" style="width:100%;height:200px" role="img" aria-label="Temperaturverlauf von CPU, GPU und VRM über fünf Minuten"></svg></figure>
+          <span class="hint">Grid restrained, lines 1.8 px, end value labelled directly. A fourth sensor gets a field of its own or is combined into a group ("Gehäuse Ø 4" – "Case Ø 4").</span>
+        </div>
+      </section>
+
+      <div class="sub-h">Hatched, unreachable zone</div>
+      <section class="card">
+        <header><h2>GPU leise</h2><span class="sub">Lüfterleistung über Temperatur</span>
+          <div class="legend spacer">
+            <span><i style="background:var(--s-gpu)"></i>wirksame Kurve</span>
+            <span><i class="dash"></i>gezeichnet</span>
+            <span><i class="hatch"></i>nicht erreichbar</span>
+          </div>
+        </header>
+        <div class="body"><figure><svg id="chartHatch" viewBox="0 0 720 210" style="display:block;width:100%;height:auto" role="img" aria-label="Kurve mit schraffiertem Bereich unter dem Hardware-Minimum von 30 Prozent"></svg></figure>
+          <span class="hint">Hatching instead of greying out: the range exists, the hardware just cannot reach it. The short explanation always stands in the area, not in a tooltip.</span>
+        </div>
+      </section>
+    </section>
+
+    <!-- ══ Tables ═══════════════════════════════════════════════════ -->
+    <section class="sheet" id="tabellen">
+      <h2>Tables</h2>
+      <p class="lead">Header row in small capitals, numbers right-aligned with tabular figures, dividers only between the rows. A row is selectable if selecting it does something – otherwise it stays quiet.</p>
+      <div class="tiles wide">
+        <div class="tile">
+          <span class="cap"><b>Rows and cells</b>Row 2 with the pointer over it, row 3 selected (accent surface plus a bar at the start – not colour alone).</span>
+          <section class="card"><header><h2>Lüfter</h2><span class="sub">9 Aktoren</span><span class="spacer tag">Kurve „Leise“</span></header>
+            <div class="body">
+              <table>
+                <thead><tr><th>Aktor</th><th class="r">%</th><th class="r">rpm</th><th class="r">Status</th><th style="width:78px"></th></tr></thead>
+                <tbody>
+                  <tr><td>CPU-Kühler</td><td class="r num">28</td><td class="r num">780</td><td class="r"><span class="chip" style="justify-content:flex-end"><span class="dot ok"></span>regelt</span></td><td><div class="bar"><i style="inline-size:28%"></i></div></td></tr>
+                  <tr class="is-hover"><td>Front 1</td><td class="r num">25</td><td class="r num">620</td><td class="r"><span class="chip" style="justify-content:flex-end"><span class="dot ok"></span>regelt</span></td><td><div class="bar"><i style="inline-size:25%"></i></div></td></tr>
+                  <tr aria-selected="true"><td>Heck</td><td class="r num">30</td><td class="r num">700</td><td class="r"><span class="chip" style="justify-content:flex-end"><span class="dot ok"></span>regelt</span></td><td><div class="bar"><i style="inline-size:30%"></i></div></td></tr>
+                  <tr><td>Pumpe <span class="tag">fest</span></td><td class="r num" style="color:var(--text-2)">100</td><td class="r num">2.400</td><td class="r"><span class="chip" style="justify-content:flex-end"><span class="dot idle"></span>fest</span></td><td><div class="bar locked"><i style="inline-size:100%"></i></div></td></tr>
+                  <tr><td>GPU <span class="tag ro">Zero-RPM</span></td><td class="r num" style="color:var(--text-2)">–</td><td class="r num">0</td><td class="r"><span class="chip" style="justify-content:flex-end"><span class="dot idle"></span>steht</span></td><td><div class="bar locked"><i style="inline-size:0%"></i></div></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+        </div>
+        <div class="tile">
+          <span class="cap"><b>Empty table</b>Not an error but a state: say why nothing is there, and offer the next step.</span>
+          <section class="card"><header><h2>Alarme</h2><span class="sub">letzte 24 Stunden</span></header>
+            <div class="body">
+              <table><thead><tr><th>Zeit</th><th>Quelle</th><th class="r">Wert</th></tr></thead></table>
+              <div class="empty">
+                <svg width="22" height="22" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="var(--line-strong)" stroke-width="1.3"/><path d="M5 8.5h6" stroke="var(--line-strong)" stroke-width="1.4" stroke-linecap="round"/></svg>
+                <span>Kein Alarm in den letzten 24 Stunden.</span>
+                <span class="hint">Schwellen gelten für 42 Sensoren.</span>
+                <button class="btn ghost">Schwellen ansehen</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ Markers ══════════════════════════════════════════════════ -->
+    <section class="sheet" id="status">
+      <h2>Badges, markers and status dots</h2>
+      <p class="lead">A status dot never stands alone: always dot plus text, often an icon as well. Someone who can only just tell red and green apart should be able to operate the application without loss.</p>
+      <div class="sub-h">Status dots – all levels</div>
+      <div class="box">
+        <div class="row" style="gap:var(--sp-5)">
+          <span class="chip"><span class="dot ok"></span>ok · within limits, controlling</span>
+          <span class="chip"><span class="dot warn"></span>Warnung (warning) · threshold reached, not yet critical</span>
+          <span class="chip"><span class="dot crit"></span>kritisch (critical) · intervention needed or failsafe engages</span>
+          <span class="chip"><span class="dot idle"></span>inaktiv (inactive) · stands still, fixed or switched off</span>
+          <span class="chip"><span class="dot ro"></span>nur lesbar (read only) · sensor without a write channel</span>
+        </div>
+        <p class="hint" style="margin:var(--sp-3) 0 0">The dot of the "ok" level carries a soft halo, so that it can be told apart from "inaktiv" even with green weakness; the "nur lesbar" dot is hollow instead of filled.</p>
+      </div>
+
+      <div class="sub-h">Badges and markers</div>
+      <div class="box">
+        <div class="row">
+          <span class="tag">Tctl</span>
+          <span class="tag">0 Aussetzer</span>
+          <span class="tag est" title="Aus Drehzahl und Lüfterprofil berechnet, nicht gemessen.">geschätzt</span>
+          <span class="tag ro">nur lesbar</span>
+          <span class="tag accent">Experte</span>
+          <span class="tag ok">Failsafe aktiv</span>
+          <span class="tag warn">92 % voll</span>
+          <span class="tag crit">kein Wert</span>
+        </div>
+        <div class="row" style="margin-top:var(--sp-3)">
+          <span class="stag"><i style="background:var(--s-gpu)"></i>GPU Kern <span class="num">38 °C</span><button aria-label="Sensor entfernen">×</button></span>
+          <span class="stag"><i style="background:var(--s-gpu)"></i>GPU Hotspot <span class="num">49 °C</span><button aria-label="Sensor entfernen">×</button></span>
+          <button class="btn ghost" style="padding:2px 8px; font-size:var(--fs-small)">+ Sensor</button>
+        </div>
+        <p class="hint" style="margin:var(--sp-3) 0 0"><b>Tag</b> (top) describes a property and cannot be operated. <b>Sensor tag</b> (bottom) stands for an assignment, carries the colour dot of the entity and can be removed. A dashed border always means "calculated, not measured".</p>
+      </div>
+    </section>
+
+    <!-- ══ Notices ══════════════════════════════════════════════════ -->
+    <section class="sheet" id="meldungen">
+      <h2>Dialog, confirmation, toast, notice band</h2>
+      <p class="lead">The riskier the intervention, the more attention it costs. Notice band for lasting states, toast for acknowledgements, dialog for decisions, confirmation with a countdown for everything that affects the hardware immediately.</p>
+
+      <div class="sub-h">Notice band in three levels</div>
+      <div style="display:flex; flex-direction:column; gap:var(--sp-2)">
+        <div class="banner info">
+          <svg class="ico" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="var(--accent)" stroke-width="1.3"/><path d="M8 7.2v4M8 4.6h.01" stroke="var(--accent)" stroke-width="1.4" stroke-linecap="round"/></svg>
+          <span><b>Hinweis.</b> PawnIO 2.2.0 geladen, 42 Sensoren erkannt. Verschwindet beim nächsten Start nicht von selbst – erklärt einen Zustand, fordert nichts.</span>
+          <span class="act"><button class="btn ghost">Details</button></span>
+        </div>
+        <div class="banner warn">
+          <svg class="ico" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2 15 13.5H1L8 2Z" stroke="var(--warn)" stroke-width="1.3"/><path d="M8 6.2v3.1M8 11.2h.01" stroke="var(--warn)" stroke-width="1.4" stroke-linecap="round"/></svg>
+          <span><b>Ein Punkt liegt unter dem Hardware-Minimum.</b> Werte zwischen 1 % und 29 % kann die RTX 5080 nicht umsetzen; HardwareCockpit regelt dort auf 30 %. Die Regelung läuft weiter.</span>
+          <span class="act"><button class="btn ghost">Punkt anzeigen</button></span>
+        </div>
+        <div class="banner crit">
+          <svg class="ico" width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="var(--crit)" stroke-width="1.3"/><path d="M5.6 5.6l4.8 4.8M10.4 5.6l-4.8 4.8" stroke="var(--crit)" stroke-width="1.4" stroke-linecap="round"/></svg>
+          <span><b>Verbindung zum Dienst verloren.</b> Alle Lüfter wurden an die BIOS-Regelung zurückgegeben (Failsafe). Bedienung ist bis zur Wiederverbindung gesperrt.</span>
+          <span class="act"><button class="btn">Neu verbinden</button></span>
+        </div>
+      </div>
+
+      <div class="sub-h">Toasts</div>
+      <p class="hint" style="margin-bottom:var(--sp-2)">Acknowledgement for an action the user has just triggered. Bottom right, visible for 4 s, an error toast stays until it is closed. Never for states – that is what the notice band is for.</p>
+      <div class="row" style="align-items:flex-start">
+        <div class="toast ok">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="var(--ok)" stroke-width="1.3"/><path d="M5.2 8.3l2 2 3.6-4.2" stroke="var(--ok)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <span><b>Kurve „GPU leise“ übernommen.</b><br><span class="hint">2 Aktoren folgen ihr ab sofort.</span></span>
+          <button class="x" aria-label="Schließen">×</button>
+        </div>
+        <div class="toast warn">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2 15 13.5H1L8 2Z" stroke="var(--warn)" stroke-width="1.3"/><path d="M8 6.2v3.1M8 11.2h.01" stroke="var(--warn)" stroke-width="1.4" stroke-linecap="round"/></svg>
+          <span><b>Profil gewechselt, ein Aktor blieb außen vor.</b><br><span class="hint">Die Pumpe läuft fest und nimmt keine Kurve an.</span></span>
+          <button class="x" aria-label="Schließen">×</button>
+        </div>
+        <div class="toast crit">
+          <svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="var(--crit)" stroke-width="1.3"/><path d="M5.6 5.6l4.8 4.8M10.4 5.6l-4.8 4.8" stroke="var(--crit)" stroke-width="1.4" stroke-linecap="round"/></svg>
+          <span><b>Schreibzugriff abgewiesen.</b><br><span class="hint">Der Dienst meldet: Kanal 4 des NCT6798D ist vom BIOS belegt.</span></span>
+          <button class="x" aria-label="Schließen">×</button>
+        </div>
+      </div>
+      <div class="row" style="margin-top:var(--sp-3)">
+        <button class="btn" data-toast="ok">Show success toast</button>
+        <button class="btn" data-toast="warn">Show warning toast</button>
+        <button class="btn" data-toast="crit">Show error toast</button>
+      </div>
+
+      <div class="sub-h">Dialog and confirmation with countdown</div>
+      <div class="tiles wide">
+        <div class="tile">
+          <span class="cap"><b>Dialog</b>Decision without time pressure. The first focus stop is the most harmless button, <span class="num">Esc</span> cancels.</span>
+          <div class="dlg">
+            <div class="head">
+              <svg width="20" height="20" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="var(--accent)" stroke-width="1.3"/><path d="M8 7.2v4M8 4.6h.01" stroke="var(--accent)" stroke-width="1.4" stroke-linecap="round"/></svg>
+              <div><h2>Kurve löschen?</h2><p>„Radiator-Mix“ ist zwei Aktoren zugeordnet. Sie fallen danach auf die Kurve „Gehäuse“ zurück.</p></div>
+            </div>
+            <div class="foot"><button class="btn">Abbrechen</button><button class="btn danger">Löschen</button></div>
+          </div>
+        </div>
+        <div class="tile">
+          <span class="cap"><b>Confirmation with countdown</b>For interventions that take effect immediately. Without an explicit "Beibehalten" ("Keep"), HardwareCockpit reverts the change by itself after 15 s – as when changing the screen resolution.</span>
+          <div class="dlg">
+            <div class="head">
+              <svg width="20" height="20" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2 15 13.5H1L8 2Z" stroke="var(--warn)" stroke-width="1.3"/><path d="M8 6.2v3.1M8 11.2h.01" stroke="var(--warn)" stroke-width="1.4" stroke-linecap="round"/></svg>
+              <div><h2>Kurve übernehmen?</h2><p>Die neue Kurve lässt die GPU-Lüfter erst ab 55 °C anlaufen. Das ist zulässig, kann die Karte unter Dauerlast aber spürbar wärmer werden lassen.</p></div>
+            </div>
+            <div class="body">
+              <p class="num" style="color:var(--text-1)">Automatische Rücknahme in <span>15</span> s</p>
+              <div class="countdown"><i style="inline-size:73%"></i></div>
+            </div>
+            <div class="foot"><button class="btn">Zurücknehmen</button><button class="btn primary">Beibehalten</button></div>
+          </div>
+          <button class="btn" id="openConfirm" style="align-self:flex-start">Open the real dialog</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ══ Bars ═════════════════════════════════════════════════════ -->
+    <section class="sheet" id="rahmen">
+      <h2>Title bar, navigation, toolbar</h2>
+      <p class="lead">The frame is the same on every screen. The title bar permanently shows connection and failsafe; the navigation marks the current page; the toolbar carries the title on the left, the switches in the middle and the actions on the right.</p>
+
+      <div class="sub-h">Title bar</div>
+      <div class="mini-bar" style="padding:0; overflow:hidden">
+        <div class="titlebar" style="width:100%; border-bottom:0">
+          <div class="brand">
+            <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="var(--accent)" stroke-width="1.3"/><circle cx="8" cy="8" r="2" fill="var(--accent)"/></svg>
+            HardwareCockpit
+          </div>
+          <div class="sep"></div>
+          <div class="tb-state">
+            <span class="chip"><span class="dot crit"></span>Dienst getrennt</span>
+            <span class="chip"><span class="dot ok"></span>Failsafe aktiv</span>
+            <span class="chip"><span class="num">1</span><span class="unit">Hz</span></span>
+          </div>
+          <div class="caption">
+            <button aria-label="Minimieren"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 5h10" stroke="currentColor"/></svg></button>
+            <button class="is-hover" aria-label="Maximieren" style="background:var(--surface-3); color:var(--text-1)"><svg width="10" height="10" viewBox="0 0 10 10"><rect x=".5" y=".5" width="9" height="9" fill="none" stroke="currentColor"/></svg></button>
+            <button class="close" aria-label="Schließen"><svg width="10" height="10" viewBox="0 0 10 10"><path d="M0 0l10 10M10 0L0 10" stroke="currentColor"/></svg></button>
+          </div>
+        </div>
+      </div>
+      <p class="hint" style="margin-top:var(--sp-2)">Shown here in the state "Dienst getrennt" ("Service disconnected"): the failsafe stays visible, because that is exactly when it counts. The close button is the only surface with a warning colour of its own (<span class="num">#C42B1C</span>, Windows default), the second button shows the pointer-over state.</p>
+
+      <div class="sub-h">Navigation bar</div>
+      <div class="row" style="align-items:flex-start">
+        <div class="mini-nav">
+          <div class="nav-section lbl">Überwachen</div>
+          <button class="nav-item" aria-current="page">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1"/><rect x="9" y="1.5" width="5.5" height="5.5" rx="1"/><rect x="1.5" y="9" width="5.5" height="5.5" rx="1"/><rect x="9" y="9" width="5.5" height="5.5" rx="1"/></svg>
+            <span>Dashboard</span></button>
+          <button class="nav-item is-hover">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M1.5 12.5c3-1 4-8 6.5-8s3.5 5 6.5 3"/></svg>
+            <span>Sensoren</span><span class="nav-badge num">42</span></button>
+          <div class="nav-section lbl">Regeln</div>
+          <button class="nav-item">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M1.5 13.5C4 13.5 5 2.5 9 2.5c3 0 4 4 5.5 4"/><circle cx="9" cy="2.5" r="1.4" fill="currentColor" stroke="none"/></svg>
+            <span>Kurven</span></button>
+          <button class="nav-item is-focus">
+            <svg width="15" height="15" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M8 1.5 14.5 13H1.5L8 1.5Z"/><path d="M8 6v3.2M8 11h.01"/></svg>
+            <span>Alarme</span><span class="nav-badge num">1</span></button>
+        </div>
+        <div style="max-width:52ch"><p class="hint">Active entry: accent surface <span class="num">--accent-dim</span> plus a 2 px bar at the start of the line, and <span class="num">aria-current="page"</span> – the surface alone would disappear with colour weakness. Second entry with the pointer over it, fourth with keyboard focus. Below 1180 px window width only the icons remain, the label moves into <span class="num">title</span> and <span class="num">aria-label</span>.</p></div>
+      </div>
+
+      <div class="sub-h">Toolbar</div>
+      <div class="mini-bar">
+        <h2 style="font-size:var(--fs-lead); margin:0">Dashboard</h2>
+        <div class="seg accent" role="group" aria-label="Bedientiefe"><button aria-pressed="false">Einfach</button><button aria-pressed="true">Experte</button></div>
+        <span class="lbl">Profil</span>
+        <div class="seg" role="group" aria-label="Aktives Profil"><button aria-pressed="true">Leise</button><button aria-pressed="false">Ausgewogen</button><button aria-pressed="false">Leistung</button></div>
+        <div class="spacer"></div>
+        <button class="btn">Karten anordnen</button>
+        <button class="btn danger">Alle Lüfter 100 %</button>
+      </div>
+      <p class="hint" style="margin-top:var(--sp-2)">The depth of operation "Einfach | Experte" ("Simple | Expert") stands in the same place on every screen and is the only segmented control in the accent colour – it changes the view, not the data. Dangerous actions stand on the far right, at a distance from everything else.</p>
+    </section>
+
+    <!-- ══ Keyboard ═════════════════════════════════════════════════ -->
+    <section class="sheet" id="tastatur">
+      <h2>Focus order and keyboard operation</h2>
+      <p class="lead">Every function can be reached without a mouse. The order follows the reading direction, never a <span class="num">tabindex</span> greater than 0. Composite controls are a single tab stop; inside them the arrow keys navigate.</p>
+      <div class="tiles wide">
+        <div class="tile">
+          <span class="cap"><b>Order per screen</b>From top to bottom, from left to right.</span>
+          <div class="doc">
+            <ol class="focusorder">
+              <li>Title bar: minimise, maximise, close</li>
+              <li>Navigation: one stop for the whole list, arrow keys inside (active entry first)</li>
+              <li>Toolbar: skip the title area, then depth of operation, profile, actions – dangerous ones last</li>
+              <li>Work area: cards in grid order; within a card first the controls, then table rows</li>
+              <li>Footer bar: assignments, then "Verwerfen" ("Discard"), then "Übernehmen" ("Apply")</li>
+            </ol>
+            <p class="hint" style="margin:var(--sp-3) 0 0">When a dialog opens, the focus moves to the most harmless button and stays trapped in the dialog; on closing it returns to the element that triggered it. Disabled elements cannot be reached – that is why the reason always stands next to them and not in the element itself.</p>
+          </div>
+        </div>
+        <div class="tile">
+          <span class="cap"><b>Keys</b>Applies throughout the application.</span>
+          <div class="doc">
+            <table>
+              <tbody>
+                <tr><td><kbd>Tab</kbd> / <kbd>Shift</kbd>+<kbd>Tab</kbd></td><td>Next or previous stop. Focus ring only with keyboard operation (<span class="num">:focus-visible</span>).</td></tr>
+                <tr><td><kbd>Space</kbd></td><td>Trigger a button, flip checkboxes and switches.</td></tr>
+                <tr><td><kbd>Enter</kbd></td><td>Trigger a button, apply the value in a number field.</td></tr>
+                <tr><td><kbd>Arrow keys</kbd></td><td>Move within segmented control, radio group, navigation, table and curve; move a curve point by 1.</td></tr>
+                <tr><td><kbd>Shift</kbd>+<kbd>Arrow</kbd></td><td>Move a curve point in steps of 5.</td></tr>
+                <tr><td><kbd>Home</kbd> / <kbd>End</kbd></td><td>First or last entry, slider to minimum or maximum.</td></tr>
+                <tr><td><kbd>Del</kbd></td><td>Remove the selected curve point or the selected row (never without confirmation when it affects the hardware).</td></tr>
+                <tr><td><kbd>Esc</kbd></td><td>Cancel a dialog, revert a confirmation, discard an input.</td></tr>
+                <tr><td><kbd>Ctrl</kbd>+<kbd>Z</kbd> / <kbd>Ctrl</kbd>+<kbd>Y</kbd></td><td>Undo, redo – up to 50 steps in the curve editor.</td></tr>
+                <tr><td><kbd>F6</kbd></td><td>Jump between navigation, toolbar and work area.</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+</div>
+
+<div id="toastStack" aria-live="polite" aria-atomic="false"></div>
+
+<dialog id="confirm" aria-labelledby="cdTitle">
+  <div class="head">
+    <svg width="20" height="20" viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M8 2 15 13.5H1L8 2Z" stroke="var(--warn)" stroke-width="1.3"/><path d="M8 6.2v3.1M8 11.2h.01" stroke="var(--warn)" stroke-width="1.4" stroke-linecap="round"/></svg>
+    <div><h2 id="cdTitle">Kurve übernehmen?</h2>
+      <p>Die neue Kurve lässt die GPU-Lüfter erst ab 55 °C anlaufen. Das ist zulässig, kann die Karte unter Dauerlast aber spürbar wärmer werden lassen.</p></div>
+  </div>
+  <div class="body">
+    <p style="color:var(--text-2)">Die Änderung wird sofort wirksam. Wenn du sie nicht bestätigst, setzt HardwareCockpit sie automatisch zurück – wie beim Ändern der Bildschirmauflösung.</p>
+    <p class="num" style="margin-top:10px; color:var(--text-1)">Automatische Rücknahme in <span id="cdNum">15</span> s</p>
+    <div class="countdown"><i id="cdBar"></i></div>
+  </div>
+  <div class="foot">
+    <button class="btn" id="cdRevert">Zurücknehmen</button>
+    <button class="btn primary" id="cdKeep">Beibehalten</button>
+  </div>
+</dialog>
+
+<script>
+/* ── Navigation on the sheet ────────────────────────────────────────── */
+const navItems = [...document.querySelectorAll("nav .nav-item[data-goto]")];
+const mainEl = document.getElementById("main");
+navItems.forEach(b => b.addEventListener("click", () => {
+  document.getElementById(b.dataset.goto)?.scrollIntoView({ behavior: "smooth", block: "start" });
+}));
+/* The active entry follows scrolling: the last section whose top edge
+   has already reached the work area. The sections stand in the document in
+   the same order as the entries, which is why the loop is enough. */
+const markActive = () => {
+  const base = mainEl.getBoundingClientRect().top;
+  let best = navItems[0];
+  for (const b of navItems) {
+    const el = document.getElementById(b.dataset.goto);
+    if (el && el.getBoundingClientRect().top - base <= 24) best = b;
+  }
+  navItems.forEach(b => b.removeAttribute("aria-current"));
+  best.setAttribute("aria-current", "page");
+};
+mainEl.addEventListener("scroll", markActive, { passive: true });
+
+/* ── Theme ──────────────────────────────────────────────────────────── */
+const setTheme = t => {
+  document.documentElement.dataset.theme = t;
+  document.getElementById("tDark").setAttribute("aria-pressed", String(t === "dark"));
+  document.getElementById("tLight").setAttribute("aria-pressed", String(t === "light"));
+};
+document.getElementById("tDark").addEventListener("click", () => setTheme("dark"));
+document.getElementById("tLight").addEventListener("click", () => setTheme("light"));
+
+/* ── Switch: real button element with aria-checked ──────────────────── */
+document.querySelectorAll(".swt:not(:disabled)").forEach(s => s.addEventListener("click", () => {
+  s.setAttribute("aria-checked", s.getAttribute("aria-checked") === "true" ? "false" : "true");
+}));
+
+/* ── Sample data for the charts (deterministic) ─────────────────────── */
+let seed = 7;
+const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+const walk = (n, start, drift, noise, min, max) => {
+  const out = []; let v = start;
+  for (let i = 0; i < n; i++) {
+    v += (rnd() - 0.5) * noise + Math.sin(i / 11) * drift;
+    v = Math.max(min, Math.min(max, v));
+    out.push(v);
+  }
+  return out;
+};
+const N = 150;
+const series = {
+  cpu: walk(N, 46, 0.22, 1.6, 41, 58),
+  gpu: walk(N, 38, 0.10, 0.7, 35, 44),
+  vrm: walk(N, 51, 0.12, 0.9, 47, 56)
+};
+const path = (vals, w, h, lo, hi, pad = 6) => {
+  const sx = w / (vals.length - 1), sy = (h - pad * 2) / (hi - lo);
+  return vals.map((v, i) => `${i ? "L" : "M"}${(i * sx).toFixed(1)} ${(h - pad - (v - lo) * sy).toFixed(1)}`).join(" ");
+};
+
+/* Sparkline: one series, colour of the entity, no axes */
+document.querySelectorAll("[data-spark]").forEach(svg => {
+  const key = svg.dataset.spark, lo = 38, hi = 60, color = "var(--s-cpu)";
+  svg.setAttribute("viewBox", "0 0 300 34");
+  const d = path(series[key], 300, 34, lo, hi, 3);
+  svg.innerHTML = `<defs><linearGradient id="g-${key}" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="${color}" stop-opacity=".22"/>
+      <stop offset="1" stop-color="${color}" stop-opacity="0"/></linearGradient></defs>
+    <path d="${d} L300 34 L0 34 Z" fill="url(#g-${key})" stroke="none"/>
+    <path d="${d}" fill="none" stroke="${color}" stroke-width="1.5" vector-effect="non-scaling-stroke"/>`;
+});
+
+/* History chart: grid, one Y axis, direct labelling at the end */
+function lineChart(el, cfg) {
+  const w = 720, h = el.viewBox.baseVal.height, padL = 40, padR = 62, padB = 18, padT = 8;
+  const iw = w - padL - padR, ih = h - padT - padB;
+  const { lo, hi, ticks, unit, lines } = cfg;
+  const y = v => padT + ih - ((v - lo) / (hi - lo)) * ih;
+  let g = "";
+  ticks.forEach(t => {
+    g += `<line x1="${padL}" x2="${w - padR}" y1="${y(t)}" y2="${y(t)}" stroke="var(--grid)" stroke-width="1"/>
+          <text x="${padL - 8}" y="${y(t) + 3.5}" fill="var(--text-3)" font-size="10" text-anchor="end">${t}</text>`;
+  });
+  ["-5 min", "-4", "-3", "-2", "-1", "jetzt"].forEach((lab, i, a) => {
+    const x = padL + (iw / (a.length - 1)) * i;
+    g += `<text x="${x}" y="${h - 4}" fill="var(--text-3)" font-size="10" text-anchor="${i === 0 ? "start" : i === a.length - 1 ? "end" : "middle"}">${lab}</text>`;
+  });
+  lines.forEach(l => {
+    const vals = series[l.key], sx = iw / (vals.length - 1);
+    const d = vals.map((v, i) => `${i ? "L" : "M"}${(padL + i * sx).toFixed(1)} ${y(v).toFixed(1)}`).join(" ");
+    const last = vals[vals.length - 1];
+    g += `<path d="${d}" fill="none" stroke="${l.color}" stroke-width="1.8" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>
+          <circle cx="${w - padR}" cy="${y(last)}" r="2.6" fill="${l.color}"/>
+          <text x="${w - padR + 8}" y="${y(last) + 3.5}" fill="var(--text-2)" font-size="11">${l.label} ${l.fmt(last)}</text>`;
+  });
+  g += `<text x="${padL - 8}" y="${padT + 3}" fill="var(--text-3)" font-size="9" text-anchor="end">${unit}</text>`;
+  el.innerHTML = g;
+}
+const tempCfg = {
+  lo: 30, hi: 65, ticks: [30, 40, 50, 60], unit: "°C",
+  lines: [
+    { key: "cpu", color: "var(--s-cpu)", label: "CPU", fmt: v => v.toFixed(0) },
+    { key: "gpu", color: "var(--s-gpu)", label: "GPU", fmt: v => v.toFixed(0) },
+    { key: "vrm", color: "var(--s-cool)", label: "VRM", fmt: v => v.toFixed(0) }
+  ]
+};
+lineChart(document.getElementById("chartTemp"), tempCfg);
+
+/* Hatched zone: pattern as in the curve editor (hardware minimum 30 %) */
+(function hatchChart() {
+  const el = document.getElementById("chartHatch");
+  const W = 720, H = 210, L = 46, R = 18, T = 12, B = 30;
+  const iw = W - L - R, ih = H - T - B;
+  const T_MIN = 20, T_MAX = 95, HW_MIN = 30;
+  const X = t => L + (t - T_MIN) / (T_MAX - T_MIN) * iw;
+  const Y = p => T + ih - p / 100 * ih;
+  const pts = [{ t: 20, p: 0 }, { t: 50, p: 0 }, { t: 55, p: 30 }, { t: 70, p: 52 }, { t: 83, p: 100 }];
+  const drawn = [{ t: 20, p: 0 }, { t: 50, p: 0 }, { t: 55, p: 12 }, { t: 70, p: 52 }, { t: 83, p: 100 }];
+  const line = a => a.map((q, i) => `${i ? "L" : "M"}${X(q.t).toFixed(1)} ${Y(q.p).toFixed(1)}`).join(" ");
+  let s = `<defs><pattern id="hatchP" width="7" height="7" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+      <line x1="0" y1="0" x2="0" y2="7" stroke="var(--hatch)" stroke-width="3"/></pattern></defs>
+    <rect x="${L}" y="${Y(HW_MIN)}" width="${iw}" height="${Y(0) - Y(HW_MIN)}" fill="url(#hatchP)" opacity=".85"/>
+    <line x1="${L}" x2="${L + iw}" y1="${Y(HW_MIN)}" y2="${Y(HW_MIN)}" stroke="var(--line-strong)" stroke-dasharray="4 4"/>
+    <text x="${L + iw - 6}" y="${Y(HW_MIN) + 14}" text-anchor="end" font-size="10.5" fill="var(--text-3)">nicht erreichbar · unter ${HW_MIN} % dreht der Lüfter nicht</text>`;
+  for (let p = 0; p <= 100; p += 25) {
+    s += `<line x1="${L}" x2="${L + iw}" y1="${Y(p)}" y2="${Y(p)}" stroke="var(--grid)"/>
+          <text x="${L - 9}" y="${Y(p) + 3.5}" text-anchor="end" font-size="10.5" fill="var(--text-3)">${p}</text>`;
+  }
+  for (let t = T_MIN; t <= T_MAX; t += 15) {
+    s += `<line x1="${X(t)}" x2="${X(t)}" y1="${T}" y2="${T + ih}" stroke="var(--grid)"/>
+          <text x="${X(t)}" y="${H - 10}" text-anchor="middle" font-size="10.5" fill="var(--text-3)">${t}</text>`;
+  }
+  s += `<text x="${L - 9}" y="${T + 4}" text-anchor="end" font-size="9.5" fill="var(--text-3)">%</text>
+        <text x="${L + iw}" y="${H - 1}" text-anchor="end" font-size="9.5" fill="var(--text-3)">Temperatur in °C</text>
+        <path d="${line(drawn)}" fill="none" stroke="var(--s-gpu)" stroke-width="1.2" stroke-dasharray="3 3" opacity=".55"/>
+        <path d="${line(pts)} L${X(pts.at(-1).t)} ${Y(0)} L${X(pts[0].t)} ${Y(0)} Z" fill="var(--s-gpu)" opacity=".10"/>
+        <path d="${line(pts)}" fill="none" stroke="var(--s-gpu)" stroke-width="2.4" stroke-linejoin="round" stroke-linecap="round"/>`;
+  pts.forEach(q => {
+    s += `<circle cx="${X(q.t)}" cy="${Y(q.p)}" r="5" fill="var(--surface-2)" stroke="var(--s-gpu)" stroke-width="2"/>`;
+  });
+  el.innerHTML = s;
+})();
+
+/* ── Toasts ─────────────────────────────────────────────────────────── */
+const TOASTS = {
+  ok:   { ico: `<circle cx="8" cy="8" r="6.5" stroke="var(--ok)" stroke-width="1.3"/><path d="M5.2 8.3l2 2 3.6-4.2" stroke="var(--ok)" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>`,
+          txt: "<b>Kurve „GPU leise“ übernommen.</b><br><span class=\"hint\">2 Aktoren folgen ihr ab sofort.</span>", ms: 4000 },
+  warn: { ico: `<path d="M8 2 15 13.5H1L8 2Z" stroke="var(--warn)" stroke-width="1.3"/><path d="M8 6.2v3.1M8 11.2h.01" stroke="var(--warn)" stroke-width="1.4" stroke-linecap="round"/>`,
+          txt: "<b>Profil gewechselt, ein Aktor blieb außen vor.</b><br><span class=\"hint\">Die Pumpe läuft fest und nimmt keine Kurve an.</span>", ms: 6000 },
+  crit: { ico: `<circle cx="8" cy="8" r="6.5" stroke="var(--crit)" stroke-width="1.3"/><path d="M5.6 5.6l4.8 4.8M10.4 5.6l-4.8 4.8" stroke="var(--crit)" stroke-width="1.4" stroke-linecap="round"/>`,
+          txt: "<b>Schreibzugriff abgewiesen.</b><br><span class=\"hint\">Der Dienst meldet: Kanal 4 des NCT6798D ist vom BIOS belegt.</span>", ms: 0 }
+};
+const stack = document.getElementById("toastStack");
+document.querySelectorAll("[data-toast]").forEach(b => b.addEventListener("click", () => {
+  const cfg = TOASTS[b.dataset.toast];
+  const el = document.createElement("div");
+  el.className = "toast " + b.dataset.toast;
+  el.setAttribute("role", b.dataset.toast === "crit" ? "alert" : "status");
+  el.innerHTML = `<svg width="15" height="15" viewBox="0 0 16 16" fill="none" aria-hidden="true">${cfg.ico}</svg>
+    <span>${cfg.txt}</span><button class="x" aria-label="Schließen">×</button>`;
+  el.querySelector(".x").addEventListener("click", () => el.remove());
+  stack.append(el);
+  /* An error toast stays until it is closed. */
+  if (cfg.ms) setTimeout(() => el.remove(), cfg.ms);
+}));
+
+/* ── Confirmation with revert countdown (pattern from curve-editor.html) */
+const dlg = document.getElementById("confirm");
+let cdTimer;
+document.getElementById("openConfirm").addEventListener("click", () => {
+  dlg.showModal();
+  document.getElementById("cdRevert").focus();   /* most harmless button first */
+  let left = 15;
+  document.getElementById("cdNum").textContent = left;
+  document.getElementById("cdBar").style.inlineSize = "100%";
+  clearInterval(cdTimer);
+  cdTimer = setInterval(() => {
+    left--; document.getElementById("cdNum").textContent = left;
+    document.getElementById("cdBar").style.inlineSize = (left / 15 * 100) + "%";
+    if (left <= 0) { clearInterval(cdTimer); dlg.close(); }
+  }, 1000);
+});
+const closeDlg = () => { clearInterval(cdTimer); dlg.close(); };
+document.getElementById("cdRevert").addEventListener("click", closeDlg);
+document.getElementById("cdKeep").addEventListener("click", closeDlg);
+dlg.addEventListener("close", () => clearInterval(cdTimer));
+
+markActive();
+</script>
+</body>
+</html>

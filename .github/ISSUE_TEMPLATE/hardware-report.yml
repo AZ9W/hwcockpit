@@ -1,0 +1,72 @@
+name: Hardware report
+description: A report from a machine - a chip, card or device HardwareCockpit does not know, marks as unverified, or reads wrongly.
+title: "Hardware report: <board or device>"
+labels: ["hardware"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you. A report from a real machine is what turns a published register map into a checked one.
+
+        Create it on the settings page under **Hardware report** → **Create report…**, or with `hwcockpit-service.exe --diagnose` in an administrator terminal. It only reads and drives no fan. It names neither the computer nor a serial number - but please read it before you attach it.
+
+        A security problem does not belong here: see `SECURITY.md`.
+  - type: input
+    id: board
+    attributes:
+      label: Mainboard and BIOS version
+      description: Maker, model and revision as printed on the board, and the BIOS version.
+      placeholder: "Example: Gigabyte B550I AORUS PRO AX rev. 1.0, BIOS F18"
+    validations:
+      required: true
+  - type: input
+    id: processor
+    attributes:
+      label: Processor
+    validations:
+      required: true
+  - type: input
+    id: graphics
+    attributes:
+      label: Graphics card
+      description: Model and maker of the card, or "none" for the processor's own graphics.
+  - type: input
+    id: devices
+    attributes:
+      label: USB coolers, fan controllers, power supplies
+      description: Only those the report is about.
+  - type: input
+    id: version
+    attributes:
+      label: HardwareCockpit version
+      description: From the Info page, or the first lines of the report.
+    validations:
+      required: true
+  - type: textarea
+    id: second-source
+    attributes:
+      label: What the BIOS shows at the same time
+      description: Fan speeds, temperatures and voltages as the BIOS shows them, and which fan is plugged into which header. This is what lets a wrong line of the map be found.
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: What you expected and what HardwareCockpit showed
+      description: Leave empty if the report is only meant to confirm a map.
+  - type: textarea
+    id: report
+    attributes:
+      label: The report
+      description: Attach the file `hwcockpit-report-<token>.txt` by dragging it here. For a problem rather than a chip, the diagnostic bundle instead.
+    validations:
+      required: true
+  - type: checkboxes
+    id: read
+    attributes:
+      label: Before sending
+      options:
+        - label: I have read the report and it contains nothing I do not want to publish.
+          required: true
+        - label: The report is contributed under the project's licence, the MPL-2.0, and may be kept in the repository as a test fixture.
+          required: false

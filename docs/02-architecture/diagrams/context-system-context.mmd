@@ -1,0 +1,20 @@
+%% System context of HardwareCockpit – embedded in overview.md, section 3
+flowchart LR
+    user(["User<br/>enthusiast, silent builder, tinkerer"])
+    dev(["Third-party software<br/>scripts, plugins"])
+    cv["HardwareCockpit<br/>service, UI, CLI"]
+    pawn["PawnIO<br/>signed kernel driver + modules"]
+    vendor["Vendor APIs<br/>NVAPI, NVML, ADLX"]
+    win["Windows<br/>service control, SMBIOS, power, storage IOCTLs"]
+    hw[("Hardware<br/>Super I/O, EC, CPU, GPU, drives, RAM")]
+    upd["Update server<br/>HTTPS, can be switched off"]
+
+    user -->|"Dashboard, curve editor, tray, CLI"| cv
+    dev -->|"JSON-RPC over named pipe:<br/>read, external sensors"| cv
+    cv -->|"Run modules (ioctl)"| pawn
+    pawn -->|"Port I/O, MSR, PCI"| hw
+    cv -->|"dynamically loaded DLLs"| vendor
+    vendor --> hw
+    cv -->|"Win32 APIs"| win
+    win --> hw
+    cv -.->|"UI only: version query"| upd

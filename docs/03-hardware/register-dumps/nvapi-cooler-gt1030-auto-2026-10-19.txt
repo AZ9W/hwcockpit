@@ -1,0 +1,6 @@
+nvapi-cooler-test 0.1.0
+before:
+  level 30 %, policy 1, range 30..100 % (delivered 30..100), control 2, active false
+  call: ok
+after, handed back with auto (32):
+  level 30 %, policy 16, range 30..100 % (delivered 30..100), control 2, active false

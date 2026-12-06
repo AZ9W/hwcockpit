@@ -1,0 +1,80 @@
+[package]
+name = "hwcockpit-ui"
+version = "0.1.0"
+description = "The window, in egui (ADR-0218)"
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+publish.workspace = true
+# The build script, `build.rs`, says which build this is and links the
+# program's icon and version resource (ADR-0128).
+autobins = false
+autotests = false
+
+[[bin]]
+name = "hwcockpit-ui"
+path = "src/window.rs"
+
+[features]
+# A made-up service the window talks to with `--mock` instead of the named
+# pipe (`src/mock.rs`), with a made-up machine. For development, the tests
+# and the pictures only - off by default, and never in a build that ships.
+mock = []
+
+[dependencies]
+hwcockpit-config = { path = "../hwcockpit-config" }
+hwcockpit-ipc = { path = "../hwcockpit-ipc", features = ["internal"] }
+hwcockpit-platform = { path = "../hwcockpit-platform" }
+# What of the window does not depend on egui (ADR-0226).
+hwcockpit-ui-core = { path = "../hwcockpit-ui-core" }
+serde = { workspace = true }
+serde_json = { workspace = true }
+tracing = { workspace = true }
+# The window (ADR-0218). egui-winit and egui-wgpu bring the winit and wgpu
+# they were built against and re-export them; wgpu is named below for its
+# features alone. MIT OR Apache-2.0.
+egui = "0.38.0"
+egui-winit = { version = "0.38.0", features = ["accesskit"] }
+# Without its default features, which bring every backend of wgpu's and the
+# web's; the backends are chosen on wgpu below.
+egui-wgpu = { version = "0.38.0", default-features = false, features = ["winit"] }
+# The two backends the window is drawn with and no others (`painter_for` in
+# `src/app.rs`): OpenGL, which it tries first, and Direct3D 12, wgpu's own
+# choice after it and the processor's rasteriser, WARP, last. Vulkan, Metal
+# and the web's are left out. The version is the one egui-wgpu is built
+# against. MIT OR Apache-2.0.
+wgpu = { version = "30.0", default-features = false, features = ["std", "parking_lot", "dx12", "gles", "wgsl"] }
+# The icons of the frame and the pages, drawn from their SVG paths
+# (`src/shell/icons.rs`): egui's image loader for SVG, which rasterises with resvg. Its default feature only
+# guesses a file's type from its name, which the window does not need.
+# MIT OR Apache-2.0; resvg and its parts MIT OR Apache-2.0 as well.
+egui_extras = { version = "0.38.0", default-features = false, features = ["svg"] }
+# The tray, with its menu (F-053); its four pictures are made by Windows
+# from the icons' own PNGs (`hwcockpit_platform::desktop::icon`). MIT OR Apache-2.0.
+tray-icon = "0.26.1"
+# Waits for wgpu's adapter and device when the window is built. The major
+# version the window's test harness brings as well, so that the tree holds
+# one copy. MIT OR Apache-2.0.
+pollster = "1"
+
+[build-dependencies]
+# Finds rc.exe from the Windows SDK and links the window's icon, version
+# resource and manifest (`build.rs`). Already in the tree: the
+# service's message table is built with it.
+embed-resource = "3"
+
+[dev-dependencies]
+# The window's pictures, rendered without a window and held against the
+# ones kept in `pictures/` (`src/pictures/kept.rs`). MIT OR Apache-2.0.
+egui_kittest = { version = "0.38.0", features = ["wgpu"] }
+image = { version = "0.25", default-features = false, features = ["png"] }
+# The rasteriser egui's loader draws the window's icons with, named here for
+# `examples/rasterise.rs`, which draws the icon files with it
+# (`scripts/build-icons.ps1`). Already in the tree. MIT OR Apache-2.0.
+resvg = { version = "0.50", default-features = false }
+# A panic's line, caught in a test's own subscriber (`src/logging.rs`); the
+# log itself is installed by `hwcockpit_platform::userlog` (ADR-0017).
+tracing-subscriber = { workspace = true }
+
+[lints]
+workspace = true

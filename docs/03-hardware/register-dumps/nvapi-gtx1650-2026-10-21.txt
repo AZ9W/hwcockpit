@@ -1,0 +1,57 @@
+probe-nvapi 0.1.0
+
+== NVAPI
+interface: NVidia Complete Version 1.10
+
+-- card 0: NVIDIA GeForce GTX 1650
+thermal settings: target 1 controller 1 37 degC (-40..150)
+tachometer: none
+pass 1:
+  clocks (version 1): graphics=300000 kHz, memory=405000 kHz
+  pstates: core=0 %, frame buffer=5 %, video engine=0 %, bus=0 %
+  usages: core=0 %, frame buffer=5 %, video engine=0 %, bus=0 %
+  memory: dedicated 4294967296 available 4126146560 free now 3568074752 system 0 shared 8561795072 (bytes)
+  power topology: []
+  core voltage: 650000 uV
+  thermal sensors: mask 0x0000003F, non-zero: [0]=9640 (37.66 degC), [1]=12184 (47.59 degC), [2]=9664 (37.75 degC), [3]=12120 (47.34 degC), [4]=9624 (37.59 degC), [5]=12184 (47.59 degC)
+pass 2:
+  clocks (version 1): graphics=300000 kHz, memory=405000 kHz
+  pstates: core=0 %, frame buffer=5 %, video engine=0 %, bus=0 %
+  usages: core=0 %, frame buffer=5 %, video engine=0 %, bus=0 %
+  memory: dedicated 4294967296 available 4126146560 free now 3568074752 system 0 shared 8561795072 (bytes)
+  power topology: []
+  core voltage: 650000 uV
+  thermal sensors: mask 0x0000003F, non-zero: [0]=9648 (37.69 degC), [1]=12184 (47.59 degC), [2]=9680 (37.81 degC), [3]=12136 (47.41 degC), [4]=9624 (37.59 degC), [5]=12184 (47.59 degC)
+
+== kernel statistics (D3DKMT)
+
+-- adapter VEN_10DE DEV_1F82, integrated false, dedicated true
+engine [0] node 0: ThreeD
+engine [1] node 1: Overlay
+engine [2] node 2: VideoDecode
+engine [3] node 3: Copy
+engine [4] node 4: Copy
+engine [5] node 5: Copy
+engine [6] node 6: Other("Security")
+engine [7] node 7: VideoEncode
+engine [8] node 8: Other("VR")
+engine [9] node 9: Copy
+engine [10] node 10: Copy
+engine [11] node 11: Copy
+engine [12] node 12: Copy
+engine [13] node 13: Other("Security_1")
+memory: dedicated used 563757056 shared used 35868672 shared limit 8561795072 (bytes)
+engine [0] load over one second: 0.0 %
+engine [1] load over one second: 0.0 %
+engine [2] load over one second: 0.0 %
+engine [3] load over one second: 0.0 %
+engine [4] load over one second: 0.0 %
+engine [5] load over one second: 0.0 %
+engine [6] load over one second: 0.0 %
+engine [7] load over one second: 0.0 %
+engine [8] load over one second: 0.0 %
+engine [9] load over one second: 0.0 %
+engine [10] load over one second: 0.0 %
+engine [11] load over one second: 0.0 %
+engine [12] load over one second: 0.0 %
+engine [13] load over one second: 0.0 %

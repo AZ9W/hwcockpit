@@ -1,0 +1,37 @@
+# Third-party software
+
+This file is generated and never edited by hand (`.\scripts\generate-notices.ps1`).
+It lists every Rust package whose code ends up in one of the shipped programs,
+together with the full licence text. The list is derived from `Cargo.lock`
+for the target `x86_64-pc-windows-msvc`; build and test dependencies are not
+in it, because their code reaches nobody.
+
+The same licence appears more than once when packages ship different versions
+of its text – with MIT and BSD every version carries its own copyright line,
+and naming exactly that line is the condition. Merged, the list would be
+shorter and incomplete.
+
+`THIRD-PARTY-NOTICES` in the root directory is the hand-written counterpart:
+it names the bundled third-party programs and the files whose logic comes from
+LibreHardwareMonitor and DiskInfoToolkit. What applies to HardwareCockpit itself is
+in `LICENSE` (MPL-2.0, ADR-0010).
+
+## Overview
+
+| Licence | Packages |
+| --- | ---: |
+{{#each overview}}| {{{name}}} | {{count}} |
+{{/each}}
+
+{{#each licenses}}
+## {{{name}}}
+
+{{#each used_by}}
+- {{crate.name}} {{crate.version}}{{#if crate.repository}} – <{{{crate.repository}}}>{{/if}}
+{{/each}}
+
+~~~~
+{{{text}}}
+~~~~
+
+{{/each}}

@@ -1,0 +1,424 @@
+{
+  "about": [
+    "Shared golden vectors: the duty a fan is given for a curve, a control and a temperature (ADR-0111).",
+    "Read by crates/hwcockpit-engine/tests/effective_duty.rs, which runs each vector through plan() and Regulator::tick() - what the fan really gets - and by crates/hwcockpit-ui/src/curves/shape.rs, which runs it through graph_at(), shaping() and step_from() pass by pass, and holds every duty to what the editor draws: effective() for the line, start_kick() for the start beside it.",
+    "The expectations are the engine's. A vector the window answers differently carries ui_known_difference (none does since 2026-10-09); the window's test marks it as an expected failure, so the difference stays visible and the mark has to go once it is closed.",
+    "points: a graph curve as stored ([celsius, percent], in the order of the file). hardware: what the backend reports about the output. control: the stored entry of the output (ControlConfig, the same JSON as in the configuration file). steps: one tick of one second each, in order, against a regulator built once - the engine keeps state between them (start kick, stopped or running), and so does the window's stepFrom(), starting from standstill as the engine does. duty: a number in percent, or \"stopped\" for a duty of nought the engine reaches by stopping the fan.",
+    "check: \"refused\" where hwcockpit_config::check refuses the document; the engine still drives what it is handed.",
+    "The hold time of a start or a stop (params.hold_s, 30 s where it is absent, ADR-0205) counts in steps of one second; the vectors about the stop band itself set it to nought, the ones about the hold set it or leave it to its default. A stopped fan whose curve asks for 50 % or more - with the offset, before the lift to the minimum - starts at once, within its hold too (hwcockpit_config::CLEAR_REQUEST, ADR-0257).",
+    "Left out on purpose: step_up and step_down (only the engine has them), a curve's hysteresis (only the engine has it), curves in rpm, and every kind other than a graph."
+  ],
+  "vectors": [
+    {
+      "id": "inside-the-curve",
+      "points": [[30, 20], [50, 40], [70, 100]],
+      "hardware": { "min_duty": 0, "supports_zero": true, "stopping_needs_release": false },
+      "control": {},
+      "steps": [
+        { "celsius": 40, "duty": 30 },
+        { "celsius": 60, "duty": 70 },
+        { "celsius": 65, "duty": 85 }
+      ]
+    },
+    {
+      "id": "on-a-point",
+      "points": [[30, 20], [50, 40], [70, 100]],
+      "hardware": { "min_duty": 0, "supports_zero": true, "stopping_needs_release": false },
+      "control": {},
+      "steps": [
+        { "celsius": 50, "duty": 40 },
+        { "celsius": 30, "duty": 20 },
+        { "celsius": 70, "duty": 100 }
+      ]
+    },
+    {
+      "id": "below-the-first-point",
+      "points": [[30, 20], [50, 40], [70, 100]],
+      "hardware": { "min_duty": 0, "supports_zero": true, "stopping_needs_release": false },
+      "control": {},
+      "steps": [
+        { "celsius": 20, "duty": 20 },
+        { "celsius": -10, "duty": 20 }
+      ]
+    },
+    {
+      "id": "above-the-last-point",
+      "points": [[30, 20], [50, 40], [70, 90]],
+      "hardware": { "min_duty": 0, "supports_zero": true, "stopping_needs_release": false },
+      "control": {},
+      "steps": [
+        { "celsius": 90, "duty": 90 },
+        { "celsius": 120, "duty": 90 }
+      ]
+    },
+    {
+      "id": "the-minimum-lifts-what-is-below-it",
+      "points": [[30, 20], [50, 40], [70, 100]],
+      "hardware": { "min_duty": 0, "supports_zero": true, "stopping_needs_release": false },
+      "control": { "params": { "minimum": 35 } },
+      "steps": [
+        { "celsius": 30, "duty": 35 },
+        { "celsius": 40, "duty": 35 },
+        { "celsius": 60, "duty": 70 }
+      ]
+    },
+    {
+      "id": "the-hardware-minimum-beats-a-lower-stored-one",
+      "points": [[30, 20], [50, 40], [70, 100]],
+      "hardware": { "min_duty": 30, "supports_zero": true, "stopping_needs_release": false },
+      "control": { "params": { "minimum": 10 } },
+      "steps": [
+        { "celsius": 30, "duty": 30 },
+        { "celsius": 50, "duty": 40 }
+      ]
+    },
+    {
+      "id": "a-positive-offset-raises-and-is-bounded",
+      "points": [[30, 20], [50, 40], [70, 100]],
+      "hardware": { "min_duty": 0, "supports_zero": true, "stopping_needs_release": false },
+      "control": { "params": { "offset": 10 } },
+      "steps": [
+        { "celsius": 20, "duty": 30 },
+        { "celsius": 40, "duty": 40 },
+        { "celsius": 70, "duty": 100 }
+      ]
+    },
+    {
+      "id": "an-offset-down-to-nought-stops-a-fan-that-may-stand",
+      "points": [[30, 20], [50, 40], [70, 100]],
+      "hardware": { "min_duty": 0, "supports_zero": true, "stopping_needs_release": false },
+      "control": { "params": { "offset": -25, "minimum": 30 } },
+      "steps": [
+        { "celsius": 30, "duty": "stopped" },
+        { "celsius": 40, "duty": 30 },
+        { "celsius": 60, "duty": 45 }
+      ]
+    },
+    {
+      "id": "an-offset-down-to-nought-is-lifted-where-the-fan-may-not-stand",
+      "points": [[30, 20], [50, 40], [70, 100]],
+      "hardware": { "min_duty": 0, "supports_zero": false, "stopping_needs_release": false },
+      "control": { "params": { "offset": -25, "minimum": 30 } },
+      "steps": [
+        { "celsius": 30, "duty": 30 },
+        { "celsius": 40, "duty": 30 },
+        { "celsius": 60, "duty": 45 }
+      ]
+    },
+    {
+      "id": "a-curve-at-nought-stops-a-fan-that-may-stand",
+      "points": [[30, 0], [70, 100]],
+      "hardware": { "min_duty": 0, "supports_zero": true, "stopping_needs_release": false },
+      "control": { "params": { "minimum": 25, "hold_s": 0 } },
+      "steps": [
+        { "celsius": 20, "duty": "stopped" },
+        { "celsius": 30, "duty": "stopped" },
+        { "celsius": 35, "duty": 25 },
+        { "celsius": 50, "duty": 50 },
+        { "celsius": 25, "duty": "stopped" }
+      ]
+    },
+    {
+      "id": "a-curve-at-nought-runs-a-fan-that-cannot-stand-at-its-minimum",
+      "points": [[30, 0], [70, 100]],
+      "hardware": { "min_duty": 0, "supports_zero": false, "stopping_needs_release": false },
+      "control": { "params": { "minimum": 25 } },
+      "steps": [
+        { "celsius": 20, "duty": 25 },
+        { "celsius": 50, "duty": 50 }
+      ]
+    },
+    {
+      "id": "a-curve-at-nought-without-a-release-runs-at-the-hardware-minimum",
+      "points": [[30, 0], [70, 100]],
+      "hardware": { "min_duty": 30, "supports_zero": true, "stopping_needs_release": true },
+      "control": {},
+      "steps": [
+        { "celsius": 20, "duty": 30 },
+        { "celsius": 50, "duty": 50 }
+      ]
+    },
+    {
+      "id": "a-curve-at-nought-with-the-release-given-stops",
+      "points": [[30, 0], [70, 100]],
+      "hardware": { "min_duty": 30, "supports_zero": true, "stopping_needs_release": true },
+      "control": { "zero_rpm_allowed": true },
+      "steps": [
+        { "celsius": 20, "duty": "stopped" },
+        { "celsius": 35, "duty": 30 },
+        { "celsius": 50, "duty": 50 }
+      ]
+    },
+    {
+      "id": "a-curve-at-nought-where-standing-was-forbidden",
+      "points": [[30, 0], [70, 100]],
+      "hardware": { "min_duty": 0, "supports_zero": true, "stopping_needs_release": false },
+      "control": { "zero_rpm_allowed": false, "params": { "minimum": 25 } },
+      "steps": [
+        { "celsius": 20, "duty": 25 }
+      ]
+    },
+    {
+      "id": "a-curve-at-nought-runs-a-processor-fan-nobody-let-stand",
+      "points": [[30, 0], [70, 100]],
+      "hardware": { "min_duty": 0, "supports_zero": true, "stopping_needs_release": false },
+      "control": { "role": "cpu", "params": { "minimum": 25 } },
+      "steps": [
+        { "celsius": 20, "duty": 25 },
+        { "celsius": 50, "duty": 50 }
+      ]
+    },
+    {
+      "id": "a-curve-at-nought-stops-a-processor-fan-allowed-to-stand",
+      "points": [[30, 0], [70, 100]],
+      "hardware": { "min_duty": 0, "supports_zero": true, "stopping_needs_release": false },
+      "control": { "role": "cpu", "zero_rpm_allowed": true, "params": { "minimum": 25, "hold_s": 0 } },
+      "steps": [
+        { "celsius": 20, "duty": "stopped" },
+        { "celsius": 35, "duty": 25 }
+      ]
+    },
+    {
+      "id": "the-stop-band",
+      "points": [[30, 20], [50, 40], [70, 100]],
+      "hardware": { "min_duty": 0, "supports_zero": true, "stopping_needs_release": false },
+      "control": { "params": { "stop": 30, "hold_s": 0 } },
+      "steps": [
+        { "celsius": 60, "duty": 70 },
+        { "celsius": 35, "duty": "stopped" },
+        { "celsius": 45, "duty": 35 },
+        { "celsius": 40, "duty": 30 },
+        { "celsius": 39, "duty": "stopped" }
+      ]
+    },
+    {
+      "id": "a-stop-threshold-cannot-stop-a-fan-that-may-not-stand",
+      "points": [[30, 20], [50, 40], [70, 100]],
+      "hardware": { "min_duty": 0, "supports_zero": false, "stopping_needs_release": false },
+      "control": { "params": { "stop": 30 } },
+      "steps": [
+        { "celsius": 35, "duty": 30 },
+        { "celsius": 60, "duty": 70 }
+      ]
+    },
+    {
+      "id": "nought-where-standing-was-forbidden-without-a-floor",
+      "points": [[30, 0], [70, 100]],
+      "hardware": { "min_duty": 0, "supports_zero": true, "stopping_needs_release": false },
+      "control": { "zero_rpm_allowed": false },
+      "steps": [
+        { "celsius": 20, "duty": 30 },
+        { "celsius": 50, "duty": 50 }
+      ]
+    },
+    {
+      "id": "a-minimum-above-the-stop-threshold-keeps-the-fan-running",
+      "points": [[30, 20], [50, 40], [70, 100]],
+      "hardware": { "min_duty": 0, "supports_zero": true, "stopping_needs_release": false },
+      "control": { "params": { "minimum": 35, "stop": 30 } },
+      "steps": [
+        { "celsius": 35, "duty": 35 },
+        { "celsius": 20, "duty": 35 }
+      ]
+    },
+    {
+      "id": "an-offset-pushes-below-the-stop-threshold",
+      "points": [[30, 20], [50, 40], [70, 100]],
+      "hardware": { "min_duty": 0, "supports_zero": true, "stopping_needs_release": false },
+      "control": { "params": { "offset": -10, "stop": 25 } },
+      "steps": [
+        { "celsius": 40, "duty": "stopped" },
+        { "celsius": 50, "duty": 30 }
+      ]
+    },
+    {
+      "id": "a-restart-without-a-start-duty-goes-to-the-curve",
+      "points": [[30, 20], [50, 40], [70, 100]],
+      "hardware": { "min_duty": 0, "supports_zero": true, "stopping_needs_release": false },
+      "control": { "params": { "stop": 25, "hold_s": 0 } },
+      "steps": [
+        { "celsius": 60, "duty": 70 },
+        { "celsius": 30, "duty": "stopped" },
+        { "celsius": 40, "duty": 30 }
+      ]
+    },
+    {
+      "id": "a-start-duty-below-the-curve-changes-nothing",
+      "points": [[30, 20], [50, 40], [70, 100]],
+      "hardware": { "min_duty": 0, "supports_zero": true, "stopping_needs_release": false },
+      "control": { "params": { "start": 30 } },
+      "steps": [
+        { "celsius": 60, "duty": 70 },
+        { "celsius": 50, "duty": 40 }
+      ]
+    },
+    {
+      "id": "the-first-pass-starts-from-standstill-with-the-start-duty",
+      "points": [[30, 20], [50, 40], [70, 100]],
+      "hardware": { "min_duty": 0, "supports_zero": true, "stopping_needs_release": false },
+      "control": { "params": { "start": 50 } },
+      "steps": [
+        { "celsius": 40, "duty": 50 },
+        { "celsius": 40, "duty": 30 }
+      ]
+    },
+    {
+      "id": "a-restart-after-the-stop-band-kicks-with-the-start-duty",
+      "points": [[30, 20], [50, 40], [70, 100]],
+      "hardware": { "min_duty": 0, "supports_zero": true, "stopping_needs_release": false },
+      "control": { "params": { "stop": 25, "start": 45, "hold_s": 0 } },
+      "steps": [
+        { "celsius": 60, "duty": 70 },
+        { "celsius": 30, "duty": "stopped" },
+        { "celsius": 40, "duty": 45 },
+        { "celsius": 40, "duty": 30 }
+      ]
+    },
+    {
+      "id": "a-pump-with-a-minimum-never-stands",
+      "points": [[30, 0], [70, 100]],
+      "hardware": { "min_duty": 0, "supports_zero": true, "stopping_needs_release": false },
+      "control": { "role": "pump", "params": { "minimum": 40 } },
+      "steps": [
+        { "celsius": 20, "duty": 40 },
+        { "celsius": 40, "duty": 40 },
+        { "celsius": 60, "duty": 75 }
+      ]
+    },
+    {
+      "id": "a-pump-with-a-minimum-under-the-hardware-one",
+      "points": [[30, 0], [70, 100]],
+      "hardware": { "min_duty": 50, "supports_zero": true, "stopping_needs_release": false },
+      "control": { "role": "pump", "params": { "minimum": 40 } },
+      "steps": [
+        { "celsius": 20, "duty": 50 }
+      ]
+    },
+    {
+      "id": "a-pump-without-a-minimum-is-held-at-the-pump-floor",
+      "points": [[30, 20], [50, 40], [70, 100]],
+      "hardware": { "min_duty": 0, "supports_zero": true, "stopping_needs_release": false },
+      "control": { "role": "pump" },
+      "check": "refused",
+      "steps": [
+        { "celsius": 40, "duty": 60 },
+        { "celsius": 65, "duty": 85 }
+      ]
+    },
+    {
+      "id": "points-stored-out-of-order",
+      "points": [[70, 100], [30, 20], [50, 40]],
+      "hardware": { "min_duty": 0, "supports_zero": true, "stopping_needs_release": false },
+      "control": {},
+      "steps": [
+        { "celsius": 40, "duty": 30 },
+        { "celsius": 60, "duty": 70 }
+      ]
+    },
+    {
+      "id": "a-fan-on-its-stop-threshold-is-held-thirty-seconds-by-default",
+      "points": [[30, 20], [50, 40], [70, 100]],
+      "hardware": { "min_duty": 0, "supports_zero": true, "stopping_needs_release": false },
+      "control": { "params": { "stop": 30 } },
+      "steps": [
+        { "celsius": 60, "duty": 70 },
+        { "celsius": 35, "duty": 30 },
+        { "celsius": 35, "duty": 30 }
+      ]
+    },
+    {
+      "id": "a-hold-time-holds-the-stop-and-then-the-start",
+      "points": [[30, 20], [50, 40], [70, 100]],
+      "hardware": { "min_duty": 0, "supports_zero": true, "stopping_needs_release": false },
+      "control": { "params": { "stop": 30, "start": 45, "hold_s": 3 } },
+      "steps": [
+        { "celsius": 60, "duty": 70 },
+        { "celsius": 35, "duty": 30 },
+        { "celsius": 35, "duty": 30 },
+        { "celsius": 35, "duty": 30 },
+        { "celsius": 35, "duty": "stopped" },
+        { "celsius": 45, "duty": "stopped" },
+        { "celsius": 45, "duty": "stopped" },
+        { "celsius": 45, "duty": "stopped" },
+        { "celsius": 45, "duty": 45 },
+        { "celsius": 45, "duty": 35 }
+      ]
+    },
+    {
+      "id": "a-hold-time-holds-a-curve-at-nought-at-the-minimum",
+      "points": [[30, 0], [70, 100]],
+      "hardware": { "min_duty": 0, "supports_zero": true, "stopping_needs_release": false },
+      "control": { "params": { "minimum": 25, "hold_s": 2 } },
+      "steps": [
+        { "celsius": 50, "duty": 50 },
+        { "celsius": 25, "duty": 25 },
+        { "celsius": 25, "duty": 25 },
+        { "celsius": 25, "duty": "stopped" }
+      ]
+    },
+    {
+      "id": "a-hold-time-holds-a-curve-at-nought-at-the-stop-threshold",
+      "points": [[30, 0], [70, 100]],
+      "hardware": { "min_duty": 0, "supports_zero": true, "stopping_needs_release": false },
+      "control": { "params": { "stop": 25, "start": 45, "hold_s": 2 } },
+      "steps": [
+        { "celsius": 50, "duty": 50 },
+        { "celsius": 25, "duty": 25 },
+        { "celsius": 25, "duty": 25 },
+        { "celsius": 25, "duty": "stopped" },
+        { "celsius": 42, "duty": "stopped" },
+        { "celsius": 42, "duty": "stopped" },
+        { "celsius": 42, "duty": 45 },
+        { "celsius": 42, "duty": 30 }
+      ]
+    },
+    {
+      "id": "a-hold-time-holds-nought-at-thirty-without-a-threshold",
+      "points": [[30, 0], [70, 100]],
+      "hardware": { "min_duty": 0, "supports_zero": true, "stopping_needs_release": false },
+      "control": { "params": { "hold_s": 2 } },
+      "steps": [
+        { "celsius": 50, "duty": 50 },
+        { "celsius": 25, "duty": 30 },
+        { "celsius": 25, "duty": 30 },
+        { "celsius": 25, "duty": "stopped" },
+        { "celsius": 46, "duty": "stopped" },
+        { "celsius": 46, "duty": "stopped" },
+        { "celsius": 46, "duty": 40 }
+      ]
+    },
+    {
+      "id": "a-clear-request-starts-a-stopped-fan-within-its-hold",
+      "points": [[30, 0], [70, 100]],
+      "hardware": { "min_duty": 0, "supports_zero": true, "stopping_needs_release": false },
+      "control": { "params": { "stop": 25, "start": 80, "hold_s": 3 } },
+      "steps": [
+        { "celsius": 58, "duty": 80 },
+        { "celsius": 25, "duty": 25 },
+        { "celsius": 25, "duty": 25 },
+        { "celsius": 25, "duty": 25 },
+        { "celsius": 25, "duty": "stopped" },
+        { "celsius": 42, "duty": "stopped" },
+        { "celsius": 58, "duty": 80 },
+        { "celsius": 58, "duty": 70 }
+      ]
+    },
+    {
+      "id": "a-minimum-is-no-request-and-a-stopped-fan-waits-for-its-hold",
+      "points": [[30, 0], [70, 100]],
+      "hardware": { "min_duty": 0, "supports_zero": true, "stopping_needs_release": false },
+      "control": { "params": { "minimum": 60, "hold_s": 3 } },
+      "steps": [
+        { "celsius": 60, "duty": 75 },
+        { "celsius": 25, "duty": 60 },
+        { "celsius": 25, "duty": 60 },
+        { "celsius": 25, "duty": 60 },
+        { "celsius": 25, "duty": "stopped" },
+        { "celsius": 34, "duty": "stopped" },
+        { "celsius": 34, "duty": "stopped" },
+        { "celsius": 34, "duty": "stopped" },
+        { "celsius": 34, "duty": 60 }
+      ]
+    }
+  ]
+}

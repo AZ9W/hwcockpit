@@ -1,0 +1,19 @@
+# The PawnIO installer that HardwareCockpit ships (ADR-0013).
+#
+# One place on purpose. The digest is read by scripts\build-installer.ps1,
+# which refuses to pack a file that does not match it; the version is read by
+# windows\installer.nsi, which compares it against what a machine already has.
+# Were these written twice they would drift, and the drift would show up as
+# an installer that skips a driver the service then cannot use.
+#
+# To take a newer PawnIO:
+#   1. Download PawnIO_setup.exe from the official release below.
+#   2. Check its Authenticode signature - the publisher is namazso.eu.
+#   3. Replace vendor\PawnIO_setup.exe with it, unchanged. Never unpack it:
+#      the signed .sys may not be redistributed on its own (08-legal).
+#   4. Write its version and digest here.
+# A file that does not match what stands here fails the build, loudly.
+
+version=2.2.0.0
+sha256=1f519a22e47187f70a1379a48ca604981c4fcf694f4e65b734aaa74a9fba3032
+source=https://github.com/namazso/PawnIO.Setup/releases/download/2.2.0/PawnIO_setup.exe

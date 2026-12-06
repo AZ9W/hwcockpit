@@ -1,0 +1,776 @@
+<!doctype html>
+<html lang="de" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>HardwareCockpit – Profiles &amp; Automation</title>
+<style>
+/* ── Tokens (dark/light) ─────────────────────────────────────────────
+   Copy of tokens.css. Every mockup file carries the block inline, so
+   that it works without a network and without file context. */
+:root, :root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0B0E13; --surface-1: #0F1319; --surface-2: #151A21; --surface-3: #1B212A;
+  --line: #232B36; --line-strong: #2E3846;
+  --text-1: #E6EDF3; --text-2: #97A4B4; --text-3: #7B8A9E;
+  --accent: #22C9E0; --accent-dim: #103A44; --accent-text: #CFF7FD;
+  --ok: #3ECF8E; --warn: #E8A33D; --crit: #F2555A; --idle: #6B7A8C;
+  --ok-bg: #10281F; --warn-bg: #2A2013; --crit-bg: #2A1417;
+  --s-cpu: #3987e5; --s-gpu: #d95926; --s-cool: #199e70; --s-disk: #c98500; --s-ram: #d55181;
+  --grid: #1B222C; --grid-strong: #28323E; --hatch: #253040;
+  --shadow: 0 1px 2px rgba(0,0,0,.5), 0 18px 40px -22px rgba(0,0,0,.9);
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F4F6F8; --surface-1: #FFFFFF; --surface-2: #FFFFFF; --surface-3: #EEF1F5;
+  --line: #DDE3EA; --line-strong: #C6D0DA;
+  --text-1: #12181F; --text-2: #4A5764; --text-3: #65717E;
+  --accent: #0A7688; --accent-dim: #D7F2F7; --accent-text: #05505E;
+  --ok: #157A4E; --warn: #8A5B00; --crit: #B3242C; --idle: #7E8C9B;
+  --ok-bg: #E4F5EC; --warn-bg: #FBF0DC; --crit-bg: #FBE7E8;
+  --s-cpu: #2a78d6; --s-gpu: #eb6834; --s-cool: #1baf7a; --s-disk: #eda100; --s-ram: #e87ba4;
+  --grid: #E7ECF1; --grid-strong: #D3DBE4; --hatch: #DCE3EB;
+  --shadow: 0 1px 2px rgba(16,24,32,.08), 0 14px 32px -20px rgba(16,24,32,.35);
+}
+:root {
+  --font-ui: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --font-mono: "Cascadia Mono", "Cascadia Code", Consolas, ui-monospace, monospace;
+  --r-sm: 4px; --r-md: 6px; --r-lg: 10px; --r-xl: 12px; --r-pill: 999px;
+  --dur-fast: 120ms; --dur: 240ms; --ease: cubic-bezier(.2,.7,.3,1);
+}
+@media (prefers-reduced-motion: reduce) { :root { --dur-fast: 1ms; --dur: 1ms; } }
+
+/* ── Basics ─────────────────────────────────────────────────────────── */
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; background: var(--bg); color: var(--text-1);
+  font-family: var(--font-ui); font-size: 13px; line-height: 1.45; -webkit-font-smoothing: antialiased;
+}
+/* Important: [hidden] must beat display:flex/grid, otherwise hidden things stay visible. */
+[hidden] { display: none !important; }
+.num { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+.unit { color: var(--text-3); font-size: .78em; margin-inline-start: 2px; font-family: var(--font-ui); }
+.k { font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
+code { font-family: var(--font-mono); font-size: .92em; background: var(--surface-3); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 0 4px; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 4px; }
+button { font: inherit; }
+h2, h3 { font-weight: 600; }
+
+/* ── Title bar ──────────────────────────────────────────────────────── */
+.titlebar { height: 40px; display: flex; align-items: center; gap: 14px; padding-inline-start: 16px; border-bottom: 1px solid var(--line); background: var(--surface-1); }
+.brand { display: flex; align-items: center; gap: 8px; font-weight: 600; }
+.tb { display: flex; gap: 16px; color: var(--text-2); font-size: 12px; flex-wrap: wrap; }
+.caption { margin-inline-start: auto; display: flex; height: 100%; }
+.caption button { width: 46px; border: 0; background: none; color: var(--text-2); cursor: pointer; display: grid; place-items: center; }
+.caption button:hover { background: var(--surface-3); color: var(--text-1); }
+.caption .close:hover { background: #C42B1C; color: #fff; }
+.chip { display: inline-flex; align-items: center; gap: 6px; white-space: nowrap; }
+.dot { width: 7px; height: 7px; border-radius: 50%; flex: none; }
+.dot.ok { background: var(--ok); } .dot.warn { background: var(--warn); } .dot.crit { background: var(--crit); } .dot.idle { background: var(--idle); }
+
+/* ── Frame and navigation ───────────────────────────────────────────── */
+.shell { display: grid; grid-template-columns: 224px minmax(0,1fr); height: calc(100% - 40px); }
+@media (max-width: 1080px) { .shell { grid-template-columns: 62px minmax(0,1fr); } .nav-label, .nav-group, .nav-badge { display: none; } }
+nav.rail { padding: 12px 10px; display: flex; flex-direction: column; gap: 2px; border-inline-end: 1px solid var(--line); background: var(--surface-1); overflow: auto; }
+.nav-group { padding: 14px 10px 5px; font-size: 10px; letter-spacing: .08em; text-transform: uppercase; color: var(--text-3); }
+.nav-item { display: flex; align-items: center; gap: 10px; padding: 8px 10px; border-radius: var(--r-md); color: var(--text-2); background: none; border: 0; cursor: pointer; width: 100%; text-align: start; font-size: 13px; }
+.nav-item:hover { background: var(--surface-2); color: var(--text-1); }
+.nav-item[aria-current="page"] { background: var(--accent-dim); color: var(--accent-text); }
+.nav-item svg { flex: none; }
+.nav-badge { margin-inline-start: auto; font-size: 11px; color: var(--text-3); }
+
+main { display: flex; flex-direction: column; min-width: 0; overflow: hidden; }
+.toolbar { display: flex; align-items: center; gap: 12px; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--surface-1); flex-wrap: wrap; }
+h1 { font-size: 15px; margin: 0; font-weight: 600; }
+.canvas { padding: 16px; overflow: auto; flex: 1; }
+.cols { display: grid; grid-template-columns: minmax(0,1fr) 322px; gap: 16px; align-items: start; }
+@media (max-width: 1280px) { .cols { grid-template-columns: minmax(0,1fr); } }
+
+/* ── Controls ───────────────────────────────────────────────────────── */
+.seg { display: inline-flex; background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-md); padding: 2px; }
+.seg button { border: 0; background: none; color: var(--text-2); font-size: 12px; padding: 4px 10px; border-radius: var(--r-sm); cursor: pointer; }
+.seg button[aria-pressed="true"] { background: var(--surface-3); color: var(--text-1); box-shadow: inset 0 0 0 1px var(--line-strong); }
+.seg.accent button[aria-pressed="true"] { background: var(--accent-dim); color: var(--accent-text); box-shadow: inset 0 0 0 1px color-mix(in oklab, var(--accent) 45%, transparent); }
+.btn { border: 1px solid var(--line-strong); background: var(--surface-2); color: var(--text-1); font-size: 12px; padding: 5px 11px; border-radius: var(--r-md); cursor: pointer; display: inline-flex; align-items: center; gap: 6px; }
+.btn:hover { background: var(--surface-3); }
+.btn:disabled { opacity: .45; cursor: default; }
+.btn.primary { background: var(--accent-dim); border-color: color-mix(in oklab, var(--accent) 45%, transparent); color: var(--accent-text); }
+.btn.ghost { border-color: transparent; background: none; color: var(--text-2); }
+.btn.ghost:hover { background: var(--surface-2); color: var(--text-1); }
+.btn.sm { padding: 3px 8px; font-size: 11.5px; }
+select, input[type="text"] {
+  background: var(--surface-1); color: var(--text-1); border: 1px solid var(--line-strong);
+  border-radius: var(--r-sm); padding: 4px 7px; font-family: inherit; font-size: 12.5px;
+}
+input[type="text"].mono { font-family: var(--font-mono); }
+select:focus, input:focus { border-color: var(--accent); outline: none; }
+.switch { position: relative; inline-size: 36px; block-size: 20px; border-radius: var(--r-pill); border: 1px solid var(--line-strong); background: var(--surface-3); cursor: pointer; padding: 0; flex: none; }
+.switch::after { content: ""; position: absolute; inset-block-start: 2px; inset-inline-start: 2px; inline-size: 14px; block-size: 14px; border-radius: 50%; background: var(--text-3); transition: inset-inline-start var(--dur) var(--ease); }
+.switch[aria-checked="true"] { background: var(--accent-dim); border-color: color-mix(in oklab, var(--accent) 50%, transparent); }
+.switch[aria-checked="true"]::after { inset-inline-start: 18px; background: var(--accent); }
+
+/* ── Cards ──────────────────────────────────────────────────────────── */
+.card { background: var(--surface-2); border: 1px solid var(--line); border-radius: var(--r-lg); box-shadow: var(--shadow); }
+.card + .card { margin-top: 16px; }
+.card > header { display: flex; align-items: center; gap: 10px; padding: 11px 16px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+.card h2 { margin: 0; font-size: 13.5px; }
+.card .sub { color: var(--text-3); font-size: 12px; }
+.card .body { padding: 14px 16px; }
+.card .body.tight { padding: 0; }
+
+/* Notice banner */
+.banner { display: flex; gap: 10px; align-items: flex-start; padding: 9px 12px; border-radius: 7px; border: 1px solid var(--line-strong); background: var(--surface-2); font-size: 12.5px; color: var(--text-2); }
+.banner.warn { background: var(--warn-bg); border-color: color-mix(in oklab, var(--warn) 40%, transparent); }
+.banner .ico { flex: none; margin-block-start: 1px; }
+.banner b { font-weight: 600; color: var(--text-1); }
+
+/* ── Profile list ───────────────────────────────────────────────────── */
+.prof { border-top: 1px solid var(--line); }
+.prof:first-child { border-top: 0; }
+.prof.is-active { background: color-mix(in oklab, var(--accent) 7%, transparent); box-shadow: inset 2px 0 0 var(--accent); }
+.prof-head { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 6px 14px; padding: 12px 16px; align-items: start; }
+.prof-title { display: flex; align-items: center; gap: 9px; flex-wrap: wrap; }
+.prof-title .nm { font-size: 14px; font-weight: 600; }
+.prof-desc { grid-column: 1; color: var(--text-2); font-size: 12.5px; max-width: 64ch; }
+.prof-facts { grid-column: 1; display: flex; gap: 16px; flex-wrap: wrap; color: var(--text-3); font-size: 11.5px; align-items: center; }
+.prof-acts { grid-row: 1 / span 3; grid-column: 2; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; align-self: center; max-inline-size: 330px; }
+.badge { font-size: 10.5px; padding: 1px 8px; border-radius: var(--r-pill); border: 1px solid var(--line-strong); color: var(--text-3); background: var(--surface-1); white-space: nowrap; }
+.badge.on { border-color: color-mix(in oklab, var(--ok) 45%, transparent); color: var(--ok); background: var(--ok-bg); }
+.badge.own { border-color: color-mix(in oklab, var(--accent) 45%, transparent); color: var(--accent-text); background: var(--accent-dim); }
+.badge.dash { border-style: dashed; }
+.caret { transition: transform var(--dur-fast) var(--ease); }
+.prof-panel { padding: 0 16px 14px; }
+
+/* Assignment curve → actuator */
+table.map { width: 100%; border-collapse: collapse; font-size: 12.5px; }
+table.map th { text-align: start; font-size: 10px; letter-spacing: .07em; text-transform: uppercase; color: var(--text-3); font-weight: 500; padding: 6px 10px 6px 0; border-bottom: 1px solid var(--line); }
+table.map td { padding: 5px 10px 5px 0; border-top: 1px solid var(--line); vertical-align: top; }
+table.map tr:first-child td { border-top: 0; }
+table.map td.rt { text-align: end; white-space: nowrap; }
+.id { font-family: var(--font-mono); font-size: 11px; color: var(--text-3); }
+.inherit { color: var(--text-3); font-size: 12px; padding-top: 9px; display: flex; gap: 8px; align-items: flex-start; }
+
+/* ── Rules ──────────────────────────────────────────────────────────── */
+ol.rules { list-style: none; margin: 0; padding: 0; }
+.rule { display: grid; grid-template-columns: 30px minmax(0,1fr) auto; gap: 4px 10px; padding: 10px 16px; border-top: 1px solid var(--line); align-items: start; }
+.rule:first-child { border-top: 0; }
+.rule.off { opacity: .6; }
+.rule.editing { background: var(--surface-3); box-shadow: inset 2px 0 0 var(--accent); }
+.prio { color: var(--text-3); text-align: center; padding-top: 2px; }
+.rule-text { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; font-size: 12.5px; }
+.cond { display: inline-flex; align-items: center; gap: 5px; background: var(--surface-1); border: 1px solid var(--line); border-radius: var(--r-md); padding: 2px 8px; }
+.cond .lbl { color: var(--text-2); }
+.conj { font-size: 10.5px; letter-spacing: .06em; text-transform: uppercase; color: var(--accent-text); background: var(--accent-dim); border-radius: var(--r-sm); padding: 1px 6px; }
+.arrow { color: var(--text-3); }
+.target { font-weight: 600; }
+.rule-state { grid-column: 2; font-size: 11.5px; color: var(--text-3); display: flex; align-items: center; gap: 6px; }
+.rule-acts { grid-row: 1 / span 2; grid-column: 3; display: flex; gap: 4px; align-items: center; }
+.icobtn { border: 1px solid transparent; background: none; color: var(--text-3); cursor: pointer; border-radius: var(--r-sm); padding: 2px 6px; line-height: 1; }
+.icobtn:hover { background: var(--surface-1); color: var(--text-1); border-color: var(--line); }
+.icobtn:disabled { opacity: .3; cursor: default; }
+.edit-grid { grid-column: 2 / -1; display: flex; flex-direction: column; gap: 8px; padding-top: 2px; }
+.edit-row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.edit-foot { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; padding-top: 2px; }
+.else-row { display: flex; align-items: center; gap: 10px; padding: 10px 16px; border-top: 1px solid var(--line); color: var(--text-2); font-size: 12.5px; flex-wrap: wrap; background: var(--surface-1); border-radius: 0 0 var(--r-lg) var(--r-lg); }
+
+/* ── Hotkeys ────────────────────────────────────────────────────────── */
+.hk { display: grid; grid-template-columns: minmax(0,1fr) auto; gap: 4px 10px; padding: 9px 0; border-top: 1px solid var(--line); align-items: center; }
+.hk:first-child { border-top: 0; }
+.kbd { display: inline-flex; gap: 4px; align-items: center; font-family: var(--font-mono); font-size: 11.5px; color: var(--text-1); background: var(--surface-1); border: 1px solid var(--line-strong); border-block-end-width: 2px; border-radius: var(--r-sm); padding: 2px 7px; white-space: nowrap; }
+.kbd.empty { color: var(--text-3); font-family: var(--font-ui); border-style: dashed; border-block-end-width: 1px; }
+.rec { display: inline-flex; align-items: center; gap: 7px; font-size: 12px; color: var(--accent-text); background: var(--accent-dim); border: 1px solid color-mix(in oklab, var(--accent) 45%, transparent); border-radius: var(--r-md); padding: 3px 9px; }
+.rec .pulse { width: 7px; height: 7px; border-radius: 50%; background: var(--accent); }
+@media (prefers-reduced-motion: no-preference) { .rec .pulse { animation: blink 1.1s steps(2, end) infinite; } }
+@keyframes blink { 50% { opacity: .25; } }
+.hk-note { grid-column: 1 / -1; font-size: 11.5px; color: var(--text-3); }
+
+/* ── Footer bar and notice ──────────────────────────────────────────── */
+.footbar { display: flex; align-items: center; gap: 14px; padding: 9px 16px; border-top: 1px solid var(--line); background: var(--surface-1); flex-wrap: wrap; font-size: 12.5px; color: var(--text-2); }
+.toast { position: fixed; inset-block-end: 56px; inset-inline-start: 50%; transform: translateX(-50%); background: var(--surface-3); border: 1px solid var(--line-strong); color: var(--text-1); border-radius: var(--r-lg); padding: 9px 14px; box-shadow: var(--shadow); font-size: 12.5px; display: flex; align-items: center; gap: 12px; z-index: 50; }
+.explain { color: var(--text-2); font-size: 12.5px; }
+.explain p { margin: 0 0 9px; }
+.explain p:last-child { margin-bottom: 0; }
+</style>
+</head>
+<body>
+
+<div class="titlebar">
+  <div class="brand">
+    <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.5" fill="none" stroke="var(--accent)" stroke-width="1.3"/><circle cx="8" cy="8" r="2" fill="var(--accent)"/></svg>
+    HardwareCockpit
+  </div>
+  <div class="tb">
+    <span class="chip"><span class="dot ok"></span>Dienst verbunden</span>
+    <span class="chip"><span class="dot ok"></span>Failsafe aktiv</span>
+    <span class="chip"><span class="dot ok"></span>Profil <span id="tbProfile">„Leise"</span></span>
+  </div>
+  <div class="caption">
+    <button aria-label="Minimieren"><svg width="10" height="10"><path d="M0 5h10" stroke="currentColor"/></svg></button>
+    <button aria-label="Maximieren"><svg width="10" height="10"><rect x=".5" y=".5" width="9" height="9" fill="none" stroke="currentColor"/></svg></button>
+    <button class="close" aria-label="Schließen"><svg width="10" height="10"><path d="M0 0l10 10M10 0L0 10" stroke="currentColor"/></svg></button>
+  </div>
+</div>
+
+<div class="shell">
+  <nav class="rail" aria-label="Hauptnavigation">
+    <div class="nav-group">Überwachen</div>
+    <button class="nav-item"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1.5" y="1.5" width="5.5" height="5.5" rx="1.5"/><rect x="9" y="1.5" width="5.5" height="5.5" rx="1.5"/><rect x="1.5" y="9" width="5.5" height="5.5" rx="1.5"/><rect x="9" y="9" width="5.5" height="5.5" rx="1.5"/></svg><span class="nav-label">Dashboard</span></button>
+    <button class="nav-item"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M1.5 12c3-1 4-8 6.5-8s3.5 5 6.5 3"/></svg><span class="nav-label">Sensoren</span><span class="nav-badge num">42</span></button>
+    <div class="nav-group">Regeln</div>
+    <button class="nav-item"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M1.5 13C4 13 5 3 9 3c3 0 4 4 5.5 4"/></svg><span class="nav-label">Kurven</span></button>
+    <button class="nav-item"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="3.5" cy="8" r="2"/><circle cx="12.5" cy="4" r="2"/><circle cx="12.5" cy="12" r="2"/><path d="M5.5 7.4 10.6 4.6M5.5 8.6l5.1 2.8"/></svg><span class="nav-label">Steuerung</span></button>
+    <button class="nav-item" aria-current="page"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="1.5" y="3.5" width="13" height="9" rx="2"/><path d="M4.5 7h4"/></svg><span class="nav-label">Profile</span></button>
+    <button class="nav-item"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><path d="M8 2 14.5 13H1.5L8 2Z"/><path d="M8 6.5v3"/></svg><span class="nav-label">Alarme</span><span class="nav-badge num">1</span></button>
+    <div class="nav-group">System</div>
+    <button class="nav-item"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><rect x="2" y="2" width="12" height="12" rx="2.5"/><path d="M6 6h4v4H6z"/></svg><span class="nav-label">Plugins &amp; API</span></button>
+    <button class="nav-item"><svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.3"><circle cx="8" cy="8" r="2.5"/><path d="M8 1.5v2M8 12.5v2M1.5 8h2M12.5 8h2"/></svg><span class="nav-label">Einstellungen</span></button>
+  </nav>
+
+  <main>
+    <div class="toolbar">
+      <h1>Profile &amp; Automatik</h1>
+      <span class="sub" style="color:var(--text-3); font-size:12px">Ein Profil bündelt, welche Kurve auf welchem Aktor liegt.</span>
+      <div style="margin-inline-start:auto; display:flex; gap:10px; align-items:center; flex-wrap:wrap">
+        <div class="seg accent" role="group" aria-label="Bedientiefe">
+          <button id="dSimple" aria-pressed="false">Einfach</button><button id="dExpert" aria-pressed="true">Experte</button>
+        </div>
+        <div class="seg" role="group" aria-label="Darstellung">
+          <button id="tDark" aria-pressed="true">Dunkel</button><button id="tLight" aria-pressed="false">Hell</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="canvas">
+      <div class="cols">
+        <!-- ── Main column ───────────────────────────────────────────── -->
+        <div>
+          <div class="card">
+            <header>
+              <h2>Profile</h2>
+              <span class="sub">4 Profile · 9 Aktoren je Profil</span>
+              <span class="chip sub" style="margin-inline-start:auto"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="var(--text-3)" stroke-width="1.3" aria-hidden="true"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5v4M8 11h.01"/></svg>Wechsel wirkt sofort, Rücknahme jederzeit</span>
+              <button class="btn sm" id="newProfile">+ Neues Profil</button>
+            </header>
+            <div class="body tight" id="profileList"></div>
+          </div>
+
+          <div class="card">
+            <header>
+              <h2>Umschaltregeln</h2>
+              <span class="sub">von oben nach unten geprüft – die erste zutreffende Regel gewinnt</span>
+              <span style="margin-inline-start:auto; display:flex; align-items:center; gap:8px">
+                <span class="sub" id="autoLabel">Automatik an</span>
+                <button class="switch" id="autoSwitch" role="switch" aria-checked="true" aria-label="Automatik ein- oder ausschalten"></button>
+              </span>
+            </header>
+            <div class="body tight">
+              <ol class="rules" id="ruleList"></ol>
+              <div class="else-row">
+                <span class="prio num" style="inline-size:30px; text-align:center">–</span>
+                <span>Sonst</span><span class="arrow">→</span>
+                <label for="elseTarget" class="k" style="letter-spacing:0; text-transform:none; font-size:12.5px; color:var(--text-2)">Profil</label>
+                <select id="elseTarget">
+                  <option selected>zuletzt gewähltes Profil beibehalten</option>
+                  <option>Leise</option><option>Ausgewogen</option><option>Leistung</option><option>Rendern</option>
+                </select>
+                <button class="btn sm" id="addRule" style="margin-inline-start:auto">+ Regel</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ── Side column ───────────────────────────────────────────── -->
+        <div>
+          <div class="card">
+            <header><h2>Hotkeys</h2><span class="sub">systemweit</span></header>
+            <div class="body" id="hotkeyList"></div>
+          </div>
+
+          <div class="card">
+            <header><h2>Wie die Automatik entscheidet</h2></header>
+            <div class="body explain">
+              <p>HardwareCockpit prüft die Regeln jede Sekunde von oben nach unten und nimmt die <b>erste zutreffende</b>. Alle weiteren werden übersprungen – auch wenn sie ebenfalls zutreffen würden.</p>
+              <p><b>Beispiel für einen Konflikt:</b> Um 23:30 Uhr läuft <code>spiel.exe</code>. Dann treffen Regel&nbsp;1 („Leistung“) und Regel&nbsp;3 („Leise“, Nachtfenster) zu. Es gilt Regel&nbsp;1, weil sie weiter oben steht. Mit den Pfeilen änderst du die Reihenfolge und damit die Priorität.</p>
+              <p>Trifft keine Regel zu, greift der Sonst-Zweig. Er steht auf „beibehalten“, damit ein von Hand gewähltes Profil nicht ungefragt wieder verschwindet.</p>
+            </div>
+          </div>
+
+          <div class="card">
+            <header><h2>Zuletzt gewechselt</h2></header>
+            <div class="body" style="display:flex; flex-direction:column; gap:10px; font-size:12.5px; color:var(--text-2)">
+              <span class="chip"><span class="dot ok"></span><span>14:02 · „Leise“ von Hand gewählt</span></span>
+              <span class="chip"><span class="dot idle"></span><span>07:00 · „Ausgewogen“ durch Regel 3 (Nachtfenster endete)</span></span>
+              <span class="chip"><span class="dot idle"></span><span>22:00 · „Leise“ durch Regel 3</span></span>
+              <span class="chip"><span class="dot warn"></span><span>19.09. 21:15 · Regel 5 abgeschaltet – kein Akku vorhanden</span></span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="footbar">
+      <span class="chip"><span class="dot ok"></span><b style="color:var(--text-1); font-weight:600">Aktiv: <span id="fbName">Leise</span></b></span>
+      <span id="fbSince">seit 14:02 · von Hand gewählt</span>
+      <span class="chip"><span class="dot idle"></span><span class="num" id="fbNoise">28</span><span class="unit">dB(A)</span> geschätzt</span>
+      <span class="sub" style="color:var(--text-3)">Regelzyklus 1 s</span>
+      <div style="margin-inline-start:auto; display:flex; gap:8px; align-items:center">
+        <span class="sub" style="color:var(--text-3)" id="undoHint">Jeder Wechsel lässt sich zurücknehmen.</span>
+        <button class="btn" id="undoSwitch" disabled>Wechsel zurücknehmen</button>
+      </div>
+    </div>
+  </main>
+</div>
+
+<div class="toast" id="toast" hidden><span id="toastText"></span><button class="btn ghost sm" id="toastClose">Schließen</button></div>
+
+<script>
+/* ════ Data ════════════════════════════════════════════════════════════
+   Values exactly as in STYLE.md: fans, curves, profiles, loudness.        */
+
+const PROFILES = [
+  {
+    id: "leise", name: "Leise", own: false, hotkey: "Strg + Alt + 1", noise: 28,
+    desc: "Unhörbar im Leerlauf. Gehäuse und Radiator laufen knapp über der Anlaufschwelle.",
+    rows: [
+      { curve: "CPU leise",    off: "",      act: "CPU-Kühler",   id: "lpc/nct6798d/fan/1",   now: "780 rpm · 28 %" },
+      { curve: "Gehäuse",      off: "",      act: "Front 1–3",    id: "lpc/nct6798d/fan/2–4", now: "620/610/615 rpm · 25 %" },
+      { curve: "Gehäuse",      off: "+5 %",  act: "Heck",         id: "lpc/nct6798d/fan/5",   now: "700 rpm · 30 %" },
+      { curve: "Radiator-Mix", off: "",      act: "Radiator 1–2", id: "lpc/nct6798d/fan/6–7", now: "840/845 rpm · 35 %" },
+      { curve: "GPU leise",    off: "",      act: "GPU-Lüfter",   id: "gpu/nvidia/0/fan/0",   now: "0 rpm · Zero-RPM", note: "steht bis 55 °C · unter 30 % nicht regelbar" },
+      { curve: "Pumpe fest",   off: "fest",  act: "Pumpe",        id: "lpc/nct6798d/fan/8",   now: "2.400 rpm · fest" }
+    ]
+  },
+  {
+    id: "ausgewogen", name: "Ausgewogen", own: false, hotkey: "Strg + Alt + 2", noise: 33,
+    desc: "Reserve für Spiele, im Leerlauf noch ruhig. Standard nach dem Hochfahren.",
+    rows: [
+      { curve: "CPU leise",    off: "+10 %", act: "CPU-Kühler",   id: "lpc/nct6798d/fan/1",   now: "980 rpm · 38 %" },
+      { curve: "Gehäuse",      off: "+8 %",  act: "Front 1–3",    id: "lpc/nct6798d/fan/2–4", now: "780 rpm · 33 %" },
+      { curve: "Gehäuse",      off: "+13 %", act: "Heck",         id: "lpc/nct6798d/fan/5",   now: "830 rpm · 38 %" },
+      { curve: "Radiator-Mix", off: "+10 %", act: "Radiator 1–2", id: "lpc/nct6798d/fan/6–7", now: "1.040 rpm · 45 %" },
+      { curve: "GPU leise",    off: "",      act: "GPU-Lüfter",   id: "gpu/nvidia/0/fan/0",   now: "0 rpm · Zero-RPM", note: "steht bis 55 °C" },
+      { curve: "Pumpe fest",   off: "fest",  act: "Pumpe",        id: "lpc/nct6798d/fan/8",   now: "2.400 rpm · fest" }
+    ]
+  },
+  {
+    id: "leistung", name: "Leistung", own: false, hotkey: "Strg + Alt + 3", noise: 42,
+    desc: "Kühlt kompromisslos und ist dabei hörbar. Für Benchmarks und lange Volllast.",
+    rows: [
+      { curve: "CPU leise",    off: "+34 %", act: "CPU-Kühler",   id: "lpc/nct6798d/fan/1",   now: "1.500 rpm · 62 %" },
+      { curve: "Gehäuse",      off: "+25 %", act: "Front 1–3",    id: "lpc/nct6798d/fan/2–4", now: "1.100 rpm · 50 %" },
+      { curve: "Gehäuse",      off: "+25 %", act: "Heck",         id: "lpc/nct6798d/fan/5",   now: "1.150 rpm · 55 %" },
+      { curve: "Radiator-Mix", off: "+30 %", act: "Radiator 1–2", id: "lpc/nct6798d/fan/6–7", now: "1.480 rpm · 65 %" },
+      { curve: "GPU leise",    off: "+25 %", act: "GPU-Lüfter",   id: "gpu/nvidia/0/fan/0",   now: "1.900 rpm · 55 %" },
+      { curve: "Pumpe fest",   off: "fest",  act: "Pumpe",        id: "lpc/nct6798d/fan/8",   now: "2.400 rpm · fest" }
+    ]
+  },
+  {
+    id: "rendern", name: "Rendern", own: true, hotkey: null, noise: 36, base: "Leistung",
+    desc: "Eigenes Profil seit 12.09.2026: lange CPU-Last ohne Drehzahlspitzen, Gehäuse bleibt ruhig.",
+    rows: [
+      { curve: "CPU leise",    off: "+17 %", act: "CPU-Kühler",   id: "lpc/nct6798d/fan/1",   now: "1.180 rpm · 45 %" },
+      { curve: "Radiator-Mix", off: "+20 %", act: "Radiator 1–2", id: "lpc/nct6798d/fan/6–7", now: "1.220 rpm · 55 %" }
+    ],
+    inherit: "3 Kurven unverändert aus „Leistung“ übernommen: Gehäuse (Front 1–3, Heck), GPU leise (GPU-Lüfter), Pumpe fest (Pumpe). Sobald du eine davon hier änderst, steht sie in dieser Liste."
+  }
+];
+
+const RULES = [
+  { on: true, target: "Leistung", conj: "und",
+    conds: [ { lbl: "Prozess läuft", v: "spiel.exe", mono: true }, { lbl: "Stromversorgung", v: "Netzbetrieb" } ],
+    state: "trifft nicht zu · Prozess läuft nicht" },
+  { on: true, target: "Rendern", conj: "oder",
+    conds: [ { lbl: "Prozess läuft", v: "render.exe", mono: true }, { lbl: "Prozess läuft", v: "video.exe", mono: true } ],
+    state: "trifft nicht zu" },
+  { on: true, target: "Leise", conj: "und",
+    conds: [ { lbl: "Uhrzeit zwischen", v: "22:00 und 07:00", mono: true } ],
+    state: "greift in 7 h 58 min" },
+  { on: true, target: "Leistung", conj: "und",
+    conds: [ { lbl: "CPU Tctl über", v: "80 °C", mono: true }, { lbl: "länger als", v: "30 s", mono: true } ],
+    state: "trifft nicht zu · jetzt 47 °C" },
+  { on: false, target: "Leise", conj: "und",
+    conds: [ { lbl: "Stromversorgung", v: "Akkubetrieb" } ],
+    state: "abgeschaltet · dieser Rechner hat keinen Akku" }
+];
+
+const COND_TYPES = ["Prozess läuft", "Uhrzeit zwischen", "CPU Tctl über", "GPU Kern über", "Stromversorgung", "Fenster im Vordergrund"];
+
+/* ════ State ═══════════════════════════════════════════════════════════ */
+const state = {
+  active: "leise",
+  since: "seit 14:02 · von Hand gewählt",
+  open: { leise: true },
+  renaming: null,
+  editRule: 1,                                   // rule 2 in editing state
+  expert: true,
+  auto: true,
+  prev: null,
+  rec: { id: "rendern", tried: "Strg + Alt + 3" } // recording in progress, last attempt was taken
+};
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+const byId = id => PROFILES.find(p => p.id === id);
+
+/* ════ Profile list ════════════════════════════════════════════════════ */
+function profileHtml(p) {
+  const active = p.id === state.active;
+  const open = !!state.open[p.id];
+  const nameCell = state.renaming === p.id
+    ? `<input type="text" id="renameInput" value="${esc(p.name)}" aria-label="Profilname" style="inline-size:180px">
+       <button class="btn sm primary" data-act="rename-ok" data-id="${p.id}">Speichern</button>
+       <button class="btn sm ghost" data-act="rename-cancel" data-id="${p.id}">Abbrechen</button>`
+    : `<span class="nm">${esc(p.name)}</span>
+       ${active ? '<span class="badge on"><span aria-hidden="true">●</span> aktiv</span>' : ""}
+       ${p.own ? '<span class="badge own">eigenes Profil</span>' : ""}`;
+
+  const rows = p.rows.map(r => `
+    <tr>
+      <td>
+        <span class="chip"><i class="dot" style="background:var(--s-cool)"></i>${esc(r.curve)}</span>
+        ${r.off ? `<span class="badge${r.off === "fest" ? " dash" : ""}" style="margin-inline-start:6px">${esc(r.off)}</span>` : ""}
+      </td>
+      <td>${esc(r.act)}${r.note ? `<div class="sub" style="color:var(--text-3); font-size:11.5px">${esc(r.note)}</div>` : ""}
+        ${state.expert ? `<div class="id">${esc(r.id)}</div>` : ""}</td>
+      <td class="rt num" style="color:${active ? "var(--text-1)" : "var(--text-3)"}">${active ? esc(r.now) : "–"}</td>
+    </tr>`).join("");
+
+  return `
+  <article class="prof ${active ? "is-active" : ""}">
+    <div class="prof-head">
+      <div class="prof-title">${nameCell}</div>
+      <div class="prof-desc">${esc(p.desc)}</div>
+      <div class="prof-facts">
+        <span class="chip"><span class="dot idle"></span><span class="num">${p.noise}</span><span class="unit">dB(A)</span> geschätzt</span>
+        <span>${p.rows.length}${p.inherit ? " eigene" : ""} Zuordnung${p.rows.length === 1 ? "" : "en"}</span>
+        <span class="chip">Hotkey: ${p.hotkey ? `<span class="kbd">${esc(p.hotkey)}</span>` : (state.rec.id === p.id ? '<span class="rec"><span class="pulse"></span>Taste drücken …</span>' : '<span class="kbd empty">keiner</span>')}</span>
+        ${active ? `<span>${esc(state.since)}</span>` : ""}
+      </div>
+      <div class="prof-acts">
+        <button class="btn sm ${active ? "" : "primary"}" data-act="activate" data-id="${p.id}" ${active ? "disabled" : ""}>${active ? "aktiv" : "Aktivieren"}</button>
+        <button class="btn sm" data-act="duplicate" data-id="${p.id}">Duplizieren</button>
+        <button class="btn sm" data-act="rename" data-id="${p.id}">Umbenennen</button>
+        <button class="btn sm" data-act="export" data-id="${p.id}">Exportieren</button>
+        <button class="icobtn" data-act="toggle" data-id="${p.id}" aria-expanded="${open}" aria-label="${open ? "Zuordnung einklappen" : "Zuordnung ausklappen"}">
+          <svg class="caret" width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.5" style="transform:rotate(${open ? 180 : 0}deg)"><path d="M3.5 6 8 10.5 12.5 6"/></svg>
+        </button>
+      </div>
+    </div>
+    <div class="prof-panel" ${open ? "" : "hidden"}>
+      <table class="map">
+        <thead><tr><th style="inline-size:38%">Kurve</th><th>Liegt auf</th><th class="rt">${active ? "Jetzt" : "Jetzt (inaktiv)"}</th></tr></thead>
+        <tbody>${rows}</tbody>
+      </table>
+      ${p.inherit ? `<div class="inherit"><svg width="13" height="13" viewBox="0 0 16 16" fill="none" stroke="var(--text-3)" stroke-width="1.3" aria-hidden="true" style="flex:none;margin-top:2px"><circle cx="8" cy="8" r="6.5"/><path d="M8 4.5v4M8 11h.01"/></svg><span>${esc(p.inherit)}</span></div>` : ""}
+      ${active ? "" : `<div class="inherit"><span>Die Spalte „Jetzt“ bleibt leer, solange das Profil nicht aktiv ist – gezeigt werden nur echte Messwerte.</span></div>`}
+    </div>
+  </article>`;
+}
+
+function renderProfiles() {
+  $("profileList").innerHTML = PROFILES.map(profileHtml).join("");
+  const inp = $("renameInput");
+  if (inp) { inp.focus(); inp.select(); }
+}
+
+/* ════ Rules ═══════════════════════════════════════════════════════════ */
+function condHtml(c) {
+  return `<span class="cond"><span class="lbl">${esc(c.lbl)}</span><span class="${c.mono ? "num" : ""}">${esc(c.v)}</span></span>`;
+}
+
+function ruleView(r, i) {
+  const parts = [];
+  r.conds.forEach((c, n) => {
+    if (n) parts.push(`<span class="conj">${esc(r.conj)}</span>`);
+    parts.push(condHtml(c));
+  });
+  return `
+    <li class="rule ${r.on ? "" : "off"}">
+      <span class="prio num">${i + 1}</span>
+      <div class="rule-text">${parts.join("")}<span class="arrow">→</span><span class="target">Profil „${esc(r.target)}“</span></div>
+      <div class="rule-state"><span class="dot idle"></span>${esc(r.state)}</div>
+      <div class="rule-acts">
+        <button class="icobtn" data-rule="up" data-i="${i}" aria-label="Regel nach oben" ${i === 0 ? "disabled" : ""}>▲</button>
+        <button class="icobtn" data-rule="down" data-i="${i}" aria-label="Regel nach unten" ${i === RULES.length - 1 ? "disabled" : ""}>▼</button>
+        <button class="btn sm" data-rule="edit" data-i="${i}">Bearbeiten</button>
+        <button class="switch" data-rule="on" data-i="${i}" role="switch" aria-checked="${r.on}" aria-label="Regel ${i + 1} ein- oder ausschalten"></button>
+      </div>
+    </li>`;
+}
+
+function ruleEdit(r, i) {
+  const sel = (val) => COND_TYPES.map(t => `<option ${t === val ? "selected" : ""}>${esc(t)}</option>`).join("");
+  const line = (c, n) => `
+    <div class="edit-row">
+      ${n ? `<div class="seg accent" role="group" aria-label="Verknüpfung">
+               <button data-conj="und" aria-pressed="${r.conj === "und"}">Und</button>
+               <button data-conj="oder" aria-pressed="${r.conj === "oder"}">Oder</button>
+             </div>`
+          : `<span class="k" style="inline-size:44px">Wenn</span>`}
+      <select aria-label="Bedingung ${n + 1}">${sel(c.lbl)}</select>
+      <input type="text" class="${c.mono ? "mono" : ""}" value="${esc(c.v)}" aria-label="Wert der Bedingung ${n + 1}" style="inline-size:190px">
+      <button class="icobtn" data-rule="noop" aria-label="Bedingung ${n + 1} entfernen">×</button>
+    </div>`;
+
+  return `
+    <li class="rule editing">
+      <span class="prio num">${i + 1}</span>
+      <div class="edit-grid">
+        ${r.conds.map(line).join("")}
+        <div class="edit-row">
+          <span style="inline-size:44px"></span>
+          <button class="btn sm ghost" data-rule="noop">+ Bedingung</button>
+          <span class="sub" style="color:var(--text-3); font-size:11.5px">Innerhalb einer Regel gilt eine Verknüpfung für alle Bedingungen.</span>
+        </div>
+        <div class="edit-row" style="border-top:1px solid var(--line); padding-top:9px">
+          <span class="k" style="inline-size:44px">Dann</span>
+          <label for="editTarget" style="color:var(--text-2); font-size:12.5px">Profil</label>
+          <select id="editTarget">${PROFILES.map(p => `<option ${p.name === r.target ? "selected" : ""}>${esc(p.name)}</option>`).join("")}</select>
+          <span class="sub" style="color:var(--text-3); font-size:11.5px">Priorität ${i + 1} von ${RULES.length} – oben steht, was zuerst geprüft wird.</span>
+        </div>
+        <div class="edit-foot">
+          <span class="sub" style="color:var(--text-3); font-size:11.5px">Die Regel wird erst nach dem Übernehmen geprüft. Ein Profilwechsel lässt sich danach jederzeit zurücknehmen.</span>
+          <span style="margin-inline-start:auto; display:flex; gap:8px">
+            <button class="btn sm" data-rule="cancel">Abbrechen</button>
+            <button class="btn sm primary" data-rule="save">Regel übernehmen</button>
+          </span>
+        </div>
+      </div>
+    </li>`;
+}
+
+function renderRules() {
+  $("ruleList").innerHTML = RULES.map((r, i) => (i === state.editRule ? ruleEdit(r, i) : ruleView(r, i))).join("");
+  $("autoSwitch").setAttribute("aria-checked", String(state.auto));
+  $("autoLabel").textContent = state.auto ? "Automatik an" : "Automatik aus";
+  $("ruleList").style.opacity = state.auto ? "1" : ".55";
+}
+
+/* ════ Hotkeys ═════════════════════════════════════════════════════════ */
+function renderHotkeys() {
+  const conflictWith = combo => PROFILES.find(p => p.hotkey === combo);
+  const rows = PROFILES.map(p => {
+    const recording = state.rec.id === p.id;
+    const right = recording
+      ? `<span class="rec"><span class="pulse"></span>Taste drücken …</span>
+         <button class="btn sm ghost" data-hk="cancel">Abbrechen</button>`
+      : `${p.hotkey ? `<span class="kbd">${esc(p.hotkey)}</span>` : '<span class="kbd empty">keiner</span>'}
+         <button class="btn sm" data-hk="rec" data-id="${p.id}">Ändern</button>`;
+    let note = "";
+    if (recording && state.rec.tried) {
+      const other = conflictWith(state.rec.tried);
+      note = other
+        ? `<div class="hk-note"><span class="chip" style="color:var(--warn)"><span class="dot warn"></span>
+             <span><span class="kbd" style="color:var(--warn)">${esc(state.rec.tried)}</span> ist schon „${esc(other.name)}“ zugewiesen.</span></span>
+             <div style="margin-top:6px; display:flex; gap:8px; flex-wrap:wrap; align-items:center">
+               <button class="btn sm" data-hk="take" data-id="${p.id}">Belegung übernehmen</button>
+               <span style="color:var(--text-3)">„${esc(other.name)}“ hat danach keinen Hotkey mehr. Andere Kombination? Einfach drücken. Esc bricht ab.</span>
+             </div></div>`
+        : `<div class="hk-note">Erkannt: <span class="kbd">${esc(state.rec.tried)}</span> – frei.</div>`;
+    }
+    return `<div class="hk"><span>${esc(p.name)}</span>
+              <span style="display:flex; gap:8px; align-items:center; justify-content:flex-end">${right}</span>${note}</div>`;
+  }).join("");
+
+  $("hotkeyList").innerHTML = rows + `
+    <div class="hk" style="border-top:1px solid var(--line); padding-top:10px">
+      <span class="hk-note" style="grid-column:1 / -1">Hotkeys wirken systemweit, auch wenn HardwareCockpit im Infobereich liegt. Ein Wechsel per Hotkey gilt sofort und lässt sich über die Fußleiste zurücknehmen.</span>
+    </div>`;
+}
+
+/* ════ Actions ═════════════════════════════════════════════════════════ */
+function toast(text) {
+  $("toastText").textContent = text;
+  $("toast").hidden = false;
+  clearTimeout(toast.t);
+  toast.t = setTimeout(() => { $("toast").hidden = true; }, 6000);
+}
+$("toastClose").addEventListener("click", () => { $("toast").hidden = true; });
+
+function setActive(id, how) {
+  const p = byId(id);
+  if (!p || id === state.active) return;
+  state.prev = state.active;
+  state.active = id;
+  state.open[id] = true;
+  const now = new Date();
+  const hh = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+  state.since = `seit ${hh} · ${how}`;
+  renderAll();
+  toast(`Profil „${p.name}“ ist aktiv. Die Lüfter folgen jetzt seinen Kurven.`);
+}
+
+function renderAll() {
+  renderProfiles(); renderRules(); renderHotkeys();
+  const p = byId(state.active);
+  $("fbName").textContent = p.name;
+  $("fbSince").textContent = state.since;
+  $("fbNoise").textContent = String(p.noise);
+  $("tbProfile").textContent = `„${p.name}“`;
+  const undo = $("undoSwitch");
+  undo.disabled = !state.prev;
+  undo.textContent = state.prev ? `Zurück zu „${byId(state.prev).name}“` : "Wechsel zurücknehmen";
+  $("undoHint").textContent = state.prev ? "Rücknahme jederzeit möglich – nichts wird erst beim Neustart gültig." : "Jeder Wechsel lässt sich zurücknehmen.";
+}
+
+$("undoSwitch").addEventListener("click", () => {
+  if (!state.prev) return;
+  const back = state.prev;
+  state.prev = null;
+  const p = byId(back);
+  state.active = back;
+  state.since = "zurückgenommen · gilt wieder wie zuvor";
+  renderAll();
+  toast(`Zurückgenommen: „${p.name}“ ist wieder aktiv.`);
+});
+
+/* Profile actions via event delegation – draw() replaces the nodes. */
+$("profileList").addEventListener("click", ev => {
+  const b = ev.target.closest("[data-act]");
+  if (!b) return;
+  const id = b.dataset.id, p = byId(id);
+  switch (b.dataset.act) {
+    case "activate": setActive(id, "von Hand gewählt"); break;
+    case "toggle":   state.open[id] = !state.open[id]; renderProfiles(); break;
+    case "rename":   state.renaming = id; renderProfiles(); break;
+    case "rename-cancel": state.renaming = null; renderProfiles(); break;
+    case "rename-ok": {
+      const v = $("renameInput").value.trim();
+      if (v) p.name = v;
+      state.renaming = null; renderAll();
+      toast(`Profil heißt jetzt „${p.name}“.`);
+      break;
+    }
+    case "duplicate": {
+      const copy = JSON.parse(JSON.stringify(p));
+      copy.id = p.id + "-kopie-" + PROFILES.length;
+      copy.name = p.name + " (Kopie)";
+      copy.own = true; copy.hotkey = null;
+      copy.desc = `Kopie von „${p.name}“ vom 20.09.2026. Änderungen hier wirken nicht auf das Original.`;
+      PROFILES.push(copy); state.open[copy.id] = true;
+      renderAll();
+      toast(`„${copy.name}“ angelegt – noch nicht aktiv.`);
+      break;
+    }
+    case "export":
+      toast(`„${p.name}“ als ${p.name.replace(/\s+/g, "-")}.cvprofile in %ProgramData%\\HardwareCockpit\\export abgelegt. Die Datei enthält nur Kurven und Zuordnungen, keine Gerätekennung.`);
+      break;
+  }
+});
+
+$("profileList").addEventListener("keydown", ev => {
+  if (ev.key === "Enter" && ev.target.id === "renameInput") {
+    ev.preventDefault();
+    document.querySelector('[data-act="rename-ok"]').click();
+  }
+  if (ev.key === "Escape" && ev.target.id === "renameInput") {
+    state.renaming = null; renderProfiles();
+  }
+});
+
+$("newProfile").addEventListener("click", () => {
+  const p = {
+    id: "neu-" + PROFILES.length, name: "Neues Profil", own: true, hotkey: null, noise: 30,
+    desc: "Noch keine eigene Zuordnung. Alle Aktoren folgen bis dahin den Kurven aus „Ausgewogen“.",
+    rows: [], base: "Ausgewogen",
+    inherit: "Leerer Zustand: Sobald du eine Kurve auf einen Aktor legst, erscheint sie hier."
+  };
+  PROFILES.push(p); state.open[p.id] = true; renderAll();
+});
+
+/* Rules */
+$("ruleList").addEventListener("click", ev => {
+  /* Check and/or first: these switches carry no data-rule. */
+  const c = ev.target.closest("[data-conj]");
+  if (c) {
+    if (RULES[state.editRule]) { RULES[state.editRule].conj = c.dataset.conj; renderRules(); }
+    return;
+  }
+  const b = ev.target.closest("[data-rule]");
+  if (!b) return;
+  const i = b.dataset.i === undefined ? state.editRule : +b.dataset.i;
+  switch (b.dataset.rule) {
+    case "up":   if (i > 0) { [RULES[i - 1], RULES[i]] = [RULES[i], RULES[i - 1]]; if (state.editRule === i) state.editRule = i - 1; else if (state.editRule === i - 1) state.editRule = i; renderRules(); } break;
+    case "down": if (i < RULES.length - 1) { [RULES[i + 1], RULES[i]] = [RULES[i], RULES[i + 1]]; if (state.editRule === i) state.editRule = i + 1; else if (state.editRule === i + 1) state.editRule = i; renderRules(); } break;
+    case "edit": state.editRule = i; renderRules(); break;
+    case "on":   RULES[i].on = !RULES[i].on; renderRules(); break;
+    case "cancel": state.editRule = -1; renderRules(); break;
+    case "save": {
+      const r = RULES[state.editRule];
+      if (r) { r.state = "übernommen · wird ab dem nächsten Zyklus geprüft"; }
+      state.editRule = -1; renderRules();
+      toast("Regel übernommen. Sie wird beim nächsten Regelzyklus (1 s) geprüft.");
+      break;
+    }
+  }
+});
+
+$("addRule").addEventListener("click", () => {
+  RULES.push({ on: true, target: "Ausgewogen", conj: "und",
+    conds: [ { lbl: "Prozess läuft", v: "", mono: true } ], state: "neu · noch nicht übernommen" });
+  state.editRule = RULES.length - 1; renderRules();
+});
+
+$("autoSwitch").addEventListener("click", () => { state.auto = !state.auto; renderRules(); });
+
+/* Hotkeys: recording */
+$("hotkeyList").addEventListener("click", ev => {
+  const b = ev.target.closest("[data-hk]");
+  if (!b) return;
+  if (b.dataset.hk === "rec") { state.rec = { id: b.dataset.id, tried: null }; renderAll(); }
+  if (b.dataset.hk === "cancel") { state.rec = { id: null, tried: null }; renderAll(); }
+  if (b.dataset.hk === "take") {
+    const combo = state.rec.tried;
+    PROFILES.forEach(p => { if (p.hotkey === combo) p.hotkey = null; });
+    byId(b.dataset.id).hotkey = combo;
+    state.rec = { id: null, tried: null }; renderAll();
+    toast(`${combo} ist jetzt für „${byId(b.dataset.id).name}“ belegt.`);
+  }
+});
+
+addEventListener("keydown", ev => {
+  if (!state.rec.id) return;
+  /* Input fields stay usable: the recording only listens when the
+     focus is not in a field. */
+  const tag = (ev.target.tagName || "").toLowerCase();
+  if (tag === "input" || tag === "select" || tag === "textarea") return;
+  if (["Control", "Alt", "Shift", "Meta", "OS"].includes(ev.key)) return;
+  ev.preventDefault();
+  if (ev.key === "Escape") { state.rec = { id: null, tried: null }; renderAll(); return; }
+  const mods = [];
+  if (ev.ctrlKey) mods.push("Strg");
+  if (ev.altKey) mods.push("Alt");
+  if (ev.shiftKey) mods.push("Umschalt");
+  if (ev.metaKey) mods.push("Win");
+  const name = ev.key.length === 1 ? ev.key.toUpperCase() : ev.key;
+  const combo = mods.concat(name).join(" + ");
+  const taken = PROFILES.find(p => p.hotkey === combo);
+  if (taken) { state.rec.tried = combo; renderAll(); return; }
+  byId(state.rec.id).hotkey = combo;
+  state.rec = { id: null, tried: null };
+  renderAll();
+  toast(`${combo} belegt.`);
+});
+
+/* Operating depth and appearance */
+const setDensity = expert => {
+  state.expert = expert;
+  $("dExpert").setAttribute("aria-pressed", String(expert));
+  $("dSimple").setAttribute("aria-pressed", String(!expert));
+  renderProfiles();
+};
+$("dExpert").addEventListener("click", () => setDensity(true));
+$("dSimple").addEventListener("click", () => setDensity(false));
+
+const setTheme = t => {
+  document.documentElement.dataset.theme = t;
+  $("tDark").setAttribute("aria-pressed", String(t === "dark"));
+  $("tLight").setAttribute("aria-pressed", String(t === "light"));
+};
+$("tDark").addEventListener("click", () => setTheme("dark"));
+$("tLight").addEventListener("click", () => setTheme("light"));
+
+renderAll();
+</script>
+</body>
+</html>

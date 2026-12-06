@@ -1,0 +1,41 @@
+# Proof run NVIDIA GeForce GTX 1650 (ADR-0173, S4)
+#
+# Device:   NVIDIA GeForce GTX 1650, gpu/nvidia/0
+#           written on: unproven
+# Output:   gpu/nvidia/0/cooler/0
+# Measured: gpu/nvidia/0/fan/0
+# Run:      2026-10-21 (UTC), hwcockpitd 0.1.0
+
+## 1 - watched while the board regulates it
+speed:  2032 rpm, wobbling by 14
+
+## 2 - taken over and driven
+duty:   80 %
+kind:   nvapi-fan-control-v1
+saved:  0x0000 = 0x00
+saved:  0x0001 = 0x00
+saved:  0x0002 = 0x00
+saved:  0x0003 = 0x00
+saved:  0x0004 = 0x00
+saved:  0x0005 = 0x00
+saved:  0x0006 = 0x58
+saved:  0x0007 = 0x14
+saved:  0x0008 = 0x26
+saved:  0x0009 = 0x40
+saved:  0x000A = 0xDE
+saved:  0x000B = 0x10
+saved:  0x000C = 0x82
+saved:  0x000D = 0x1F
+saved:  0x000E = 0x01
+saved:  0x000F = 0x00
+saved:  0x0010 = 0x00
+saved:  0x0011 = 0x00
+speed:  3607 rpm
+
+## 3 - handed back
+check:  every byte the hand-back puts back is in its register again
+
+## 4 - the board regulates it again
+speed:  2127 rpm
+
+result: PASSED

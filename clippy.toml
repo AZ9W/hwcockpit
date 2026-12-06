@@ -1,0 +1,9 @@
+# unwrap and expect are forbidden in production code (AGENTS.md, rule 5) but
+# explicitly allowed in tests.
+allow-unwrap-in-tests = true
+allow-expect-in-tests = true
+# The same for `panic!`, which test helpers use to fail with a message.
+allow-panic-in-tests = true
+# And indexing, which the service-path crates otherwise forbid: a test
+# that indexes out of range fails, which is what it is for.
+allow-indexing-slicing-in-tests = true

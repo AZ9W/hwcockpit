@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="de" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<title>HardwareCockpit – Header bar (proposals)</title>
+<style>
+/* ── Tokens (Dark/Light) ──────────────────────────────
+   Copy from tokens.css. Every mockup file carries the block inline, so
+   that it works without a network and without file context. */
+:root, :root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #0B0E13; --surface-1: #0F1319; --surface-2: #151A21; --surface-3: #1B212A;
+  --line: #232B36; --line-strong: #2E3846;
+  --text-1: #E6EDF3; --text-2: #97A4B4; --text-3: #7B8A9E;
+  --accent: #22C9E0; --accent-dim: #103A44; --accent-text: #CFF7FD;
+  --ok: #3ECF8E; --warn: #E8A33D; --crit: #F2555A; --idle: #6B7A8C;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #F4F6F8; --surface-1: #FFFFFF; --surface-2: #FFFFFF; --surface-3: #EEF1F5;
+  --line: #DDE3EA; --line-strong: #C6D0DA;
+  --text-1: #12181F; --text-2: #4A5764; --text-3: #65717E;
+  --accent: #0A7688; --accent-dim: #D7F2F7; --accent-text: #05505E;
+  --ok: #157A4E; --warn: #8A5B00; --crit: #B3242C; --idle: #7E8C9B;
+}
+
+* { box-sizing: border-box; }
+body {
+  margin: 0; padding: 24px;
+  background: var(--bg); color: var(--text-1);
+  font: 13px/1.5 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+}
+h1 { font-size: 22px; margin: 0 0 4px; }
+.lede { color: var(--text-2); margin: 0 0 24px; }
+.variant { margin: 0 0 34px; }
+.variant > h2 { font-size: 15px; margin: 0 0 2px; }
+.variant > .why { margin: 0 0 10px; color: var(--text-3); font-size: 12px; max-width: 980px; }
+
+.note {
+  max-width: 980px; margin: 0 0 24px; padding: 12px 14px;
+  border-inline-start: 3px solid var(--accent); background: var(--surface-1);
+  color: var(--text-2); border-radius: 0 6px 6px 0;
+}
+.note b { color: var(--text-1); }
+table.m { border-collapse: collapse; margin-top: 8px; font-size: 12px; }
+table.m td, table.m th { padding: 2px 10px 2px 0; text-align: left; }
+table.m th { color: var(--text-3); font-weight: 400; }
+
+/* ── The bar ─────────────────────────────────────── */
+.head {
+  display: flex; flex-wrap: wrap; gap: 14px;
+  padding: 8px 14px;
+  background: var(--surface-1); border-bottom: 1px solid var(--line);
+  border-radius: 8px 8px 0 0;
+}
+.head.centred { align-items: center; }
+.head.baseline { align-items: baseline; }
+
+.brand { margin: 0; font-size: 15px; font-weight: 600; letter-spacing: .01em; }
+
+.palette {
+  display: inline-flex; align-items: center; gap: 8px;
+  min-width: 260px; padding: 4px 8px;
+  border: 1px solid var(--line); border-radius: 6px;
+  background: var(--surface-2); color: var(--text-3);
+  font: inherit; font-size: 12px; cursor: pointer;
+}
+.palette .keys { margin-inline-start: auto; display: inline-flex; gap: 3px; }
+kbd {
+  padding: 0 4px; border: 1px solid var(--line-strong); border-bottom-width: 2px;
+  border-radius: 4px; background: var(--surface-3); color: var(--text-2);
+  font: inherit; font-size: 11px;
+}
+
+.facts { display: flex; gap: 14px; margin: 0; font-size: 12px; }
+.facts div { display: flex; gap: 5px; }
+.facts dt { color: var(--text-3); }
+.facts dd { margin: 0; color: var(--text-2); }
+
+.link { margin: 0; font-size: 12px; color: var(--text-3); display: inline-flex; align-items: center; gap: 5px; }
+.link.on { color: var(--text-2); }
+.dot { width: 7px; height: 7px; border-radius: 999px; background: var(--idle); }
+.link.on .dot { background: var(--ok); }
+
+.state {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 3px 10px; border: 1px solid var(--line); border-radius: 999px;
+  background: var(--surface-2); color: var(--ok); font-size: 12px; cursor: pointer;
+}
+.right { margin-inline-start: auto; display: inline-flex; align-items: center; gap: 12px; }
+.sep { width: 1px; align-self: stretch; background: var(--line); }
+
+/* The theme switch: the same shape as the choice on the
+   settings page, only small. */
+.theme { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.theme button {
+  appearance: none; border: 0; background: var(--surface-2); color: var(--text-3);
+  font: inherit; font-size: 11px; padding: 3px 8px; cursor: pointer;
+}
+.theme button + button { border-inline-start: 1px solid var(--line); }
+.theme button[aria-pressed="true"] { background: var(--accent-dim); color: var(--accent-text); }
+.theme button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+
+.icon { width: 14px; height: 14px; display: inline-block; vertical-align: -2px; }
+
+.body {
+  border: 1px solid var(--line); border-top: 0; border-radius: 0 0 8px 8px;
+  background: var(--bg); height: 54px;
+}
+
+.ruler { position: relative; }
+.ruler::after {
+  content: ""; position: absolute; inset-inline: 0; inset-block-start: 50%;
+  border-top: 1px dashed var(--crit); opacity: .55; pointer-events: none;
+}
+</style>
+</head>
+<body>
+
+<div style="position:fixed;inset-block-start:12px;inset-inline-end:12px;display:flex;gap:4px">
+  <button class="theme" style="padding:0" onclick="document.documentElement.dataset.theme='dark'"><span style="padding:3px 8px">Dark</span></button>
+  <button class="theme" style="padding:0" onclick="document.documentElement.dataset.theme='light'"><span style="padding:3px 8px">Light</span></button>
+</div>
+
+<h1>Header bar – proposals</h1>
+<p class="lede">Design space, binds nothing (ADR-0077). The red line is the centre of the bar.</p>
+
+<div class="note">
+  <b>The finding first, measured on the running UI.</b>
+  The bar is a flex with <code>align-items: baseline</code> – with no
+  reason given in the source. So the children are aligned on their
+  baseline, not on the centre of their box; because font sizes and
+  paddings differ, the centres scatter. Centre of the bar:
+  23.9.
+  <table class="m">
+    <tr><th>Element</th><th>Centre</th><th>Deviation</th></tr>
+    <tr><td>Search field, "Alles im Rahmen" ("All within limits")</td><td>23.4</td><td>−0.5</td></tr>
+    <tr><td>"Dienst –" ("Service –"), "Protokoll –" ("Protocol –"), …</td><td>22.7</td><td>−1.2</td></tr>
+    <tr><td>"HardwareCockpit"</td><td>20.9</td><td>−3.0</td></tr>
+    <tr><td><b>"getrennt" ("disconnected")</b></td><td><b>20.0</b></td><td><b>−3.9</b></td></tr>
+  </table>
+  <p style="margin:10px 0 0">All three proposals below set <code>align-items: center</code>. That is the whole fix.</p>
+</div>
+
+<!-- ══════ today ══════ -->
+<section class="variant">
+  <h2>Today – for comparison</h2>
+  <p class="why">Unchanged, with <code>baseline</code>. "getrennt" and "HardwareCockpit" sit visibly too high.</p>
+  <div class="head baseline ruler">
+    <h1 class="brand">HardwareCockpit</h1>
+    <button class="palette"><span>Suchen oder Befehl …</span><span class="keys"><kbd>Strg</kbd><kbd>K</kbd></span></button>
+    <div class="right" style="gap:14px">
+      <dl class="facts">
+        <div><dt>Dienst</dt><dd>–</dd></div>
+        <div><dt>Protokoll</dt><dd>–</dd></div>
+        <div><dt>Konto</dt><dd>–</dd></div>
+        <div><dt>Rechte</dt><dd>–</dd></div>
+      </dl>
+      <p class="link"><span class="dot"></span>getrennt</p>
+      <button class="state">✓ Alles im Rahmen</button>
+    </div>
+  </div>
+  <div class="body"></div>
+</section>
+
+<!-- ══════ A ══════ -->
+<section class="variant">
+  <h2>A – As today, only straight, with a theme switch</h2>
+  <p class="why">Smallest intervention: one line of CSS fixes the tilt, the switch is added on the right. Nothing is moved, nothing disappears. Drawback: the four dashes stay – without the service the bar says "nothing" four times and "getrennt" once.</p>
+  <div class="head centred ruler">
+    <h1 class="brand">HardwareCockpit</h1>
+    <button class="palette"><span>Suchen oder Befehl …</span><span class="keys"><kbd>Strg</kbd><kbd>K</kbd></span></button>
+    <div class="right">
+      <dl class="facts">
+        <div><dt>Dienst</dt><dd>–</dd></div>
+        <div><dt>Protokoll</dt><dd>–</dd></div>
+        <div><dt>Konto</dt><dd>–</dd></div>
+        <div><dt>Rechte</dt><dd>–</dd></div>
+      </dl>
+      <p class="link"><span class="dot"></span>getrennt</p>
+      <button class="state">✓ Alles im Rahmen</button>
+      <span class="sep"></span>
+      <div class="theme" role="group" aria-label="Thema">
+        <button aria-pressed="true">Auto</button>
+        <button aria-pressed="false">Hell</button>
+        <button aria-pressed="false">Dunkel</button>
+      </div>
+    </div>
+  </div>
+  <div class="body"></div>
+</section>
+
+<!-- ══════ B ══════ -->
+<section class="variant">
+  <h2>B – The facts only appear once they exist</h2>
+  <p class="why">Without a connection, only "getrennt" stands there. That is no invention, but what the header's code already says of itself: "with it gone the account and the rights are gone with it, and 'getrennt' says the whole of what is left". Today four dashes stand next to it all the same. With a connection the facts move together and become one row behind the dot.</p>
+  <div class="head centred ruler">
+    <h1 class="brand">HardwareCockpit</h1>
+    <button class="palette"><span>Suchen oder Befehl …</span><span class="keys"><kbd>Strg</kbd><kbd>K</kbd></span></button>
+    <div class="right">
+      <p class="link"><span class="dot"></span>getrennt</p>
+      <button class="state">✓ Alles im Rahmen</button>
+      <span class="sep"></span>
+      <div class="theme" role="group" aria-label="Thema">
+        <button aria-pressed="true">Auto</button>
+        <button aria-pressed="false">Hell</button>
+        <button aria-pressed="false">Dunkel</button>
+      </div>
+    </div>
+  </div>
+  <div class="body" style="height:20px"></div>
+  <p class="why" style="margin:10px 0 6px">With a connection:</p>
+  <div class="head centred ruler">
+    <h1 class="brand">HardwareCockpit</h1>
+    <button class="palette"><span>Suchen oder Befehl …</span><span class="keys"><kbd>Strg</kbd><kbd>K</kbd></span></button>
+    <div class="right">
+      <p class="link on"><span class="dot"></span>verbunden</p>
+      <dl class="facts">
+        <div><dt>Dienst</dt><dd>0.1.0</dd></div>
+        <div><dt>Protokoll</dt><dd>1</dd></div>
+        <div><dt>Konto</dt><dd>TEST\somebody</dd></div>
+        <div><dt>Rechte</dt><dd>Bedienen</dd></div>
+      </dl>
+      <button class="state">✓ Alles im Rahmen</button>
+      <span class="sep"></span>
+      <div class="theme" role="group" aria-label="Thema">
+        <button aria-pressed="true">Auto</button>
+        <button aria-pressed="false">Hell</button>
+        <button aria-pressed="false">Dunkel</button>
+      </div>
+    </div>
+  </div>
+  <div class="body"></div>
+</section>
+
+<!-- ══════ C ══════ -->
+<section class="variant">
+  <h2>C – Three groups, separated by rules</h2>
+  <p class="why">On the left, what the user does (brand and palette); on the right, what is (connection, state); far right, what concerns the window (theme). The four facts move entirely into the explanation behind "verbunden" ("connected"), where one already stands. The calmest bar, and the price is a click for the version numbers – which are on the info page as well.</p>
+  <div class="head centred ruler">
+    <h1 class="brand">HardwareCockpit</h1>
+    <button class="palette"><span>Suchen oder Befehl …</span><span class="keys"><kbd>Strg</kbd><kbd>K</kbd></span></button>
+    <div class="right">
+      <p class="link" style="border-bottom:1px dotted var(--line-strong);cursor:help"><span class="dot"></span>getrennt</p>
+      <span class="sep"></span>
+      <button class="state">✓ Alles im Rahmen</button>
+      <span class="sep"></span>
+      <div class="theme" role="group" aria-label="Thema">
+        <button aria-pressed="true">Auto</button>
+        <button aria-pressed="false">Hell</button>
+        <button aria-pressed="false">Dunkel</button>
+      </div>
+    </div>
+  </div>
+  <div class="body"></div>
+</section>
+
+<div class="note">
+  <b>On the switch itself.</b> It is drawn here as a small group of three,
+  because the settings page already shows the same choice that way – the same element
+  in two places reads as the same thing. Two alternatives, in case the
+  bar gets too full: a single button with sun/moon that steps through the three
+  states (small, but "Auto" can then not be read off), or an
+  icon button that opens the group of three in a popover (like the
+  notices).
+</div>
+
+</body>
+</html>

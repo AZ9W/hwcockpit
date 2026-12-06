@@ -1,0 +1,66 @@
+# Fuzzing targets for the parsers that read untrusted input.
+#
+# A package of its own and not a member of the workspace: `libfuzzer-sys`
+# needs nightly and a sanitizer, and the toolchain pinned in
+# `rust-toolchain.toml` is 1.99.1 stable. As a member it would make every
+# `cargo build --workspace` on a stable toolchain fail.
+#
+# How it runs is in `docs/06-quality/fuzzing.md`.
+
+[package]
+name = "hwcockpit-fuzz"
+version = "0.0.0"
+edition = "2024"
+# As the workspace's crates (ADR-0010); named here because this package
+# inherits nothing from the workspace it is not a member of.
+license = "MPL-2.0"
+publish = false
+
+[package.metadata]
+cargo-fuzz = true
+
+[dependencies]
+libfuzzer-sys = "0.4"
+hwcockpit-config = { path = "../crates/hwcockpit-config" }
+# The decoders of what a device or the firmware hands the service: an
+# external controller's reports and the SMBIOS table. Windows only, as the
+# fuzzing is (`docs/06-quality/fuzzing.md`).
+hwcockpit-hw = { path = "../crates/hwcockpit-hw" }
+hwcockpit-ipc = { path = "../crates/hwcockpit-ipc" }
+serde_json = "1"
+
+# `cargo fuzz` builds each target as its own binary.
+[[bin]]
+name = "codec"
+path = "fuzz_targets/codec.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "request"
+path = "fuzz_targets/request.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "config_json"
+path = "fuzz_targets/config_json.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "hid_reports"
+path = "fuzz_targets/hid_reports.rs"
+test = false
+doc = false
+bench = false
+
+[[bin]]
+name = "smbios"
+path = "fuzz_targets/smbios.rs"
+test = false
+doc = false
+bench = false

@@ -1,0 +1,7 @@
+{
+          "schema_version": 1, "revision": 3,
+          "general": { "cycle_ms": 1000, "history_minutes": 60 },
+          "controls": {
+            "lpc/x/control/1": { "params": { "step_up": 0.1, "step_down": 0.1 } }
+          }
+        }
