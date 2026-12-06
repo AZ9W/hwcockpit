@@ -41,7 +41,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install the tool
         run: |
           rustup component add llvm-tools-preview
@@ -72,7 +72,7 @@ jobs:
       # the property, which `ci.yml` checks with the full count.
       PROPTEST_CASES: "4"
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Nightly with Miri
         run: |
           rustup toolchain install nightly --component miri
@@ -92,7 +92,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 360
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install the tool
         run: cargo install cargo-mutants --version 27.1.0 --locked
       - name: Mutation tests
@@ -114,7 +114,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 360
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install the tool
         run: cargo install cargo-mutants --version 27.1.0 --locked
       - name: Mutation tests (service)
@@ -152,7 +152,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 90
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Nightly and cargo-fuzz
         run: |
           rustup toolchain install nightly --profile minimal
@@ -185,7 +185,7 @@ jobs:
     env:
       HWCOCKPIT_DISPATCH_CASES: "20000"
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Dispatcher
         run: cargo test --locked --release -p hwcockpitd ipc::tests::no_request_makes_the_dispatcher_panic -- --exact
 
@@ -197,7 +197,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 60
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Install the tool
         run: cargo install cargo-geiger --version 0.14.0 --locked
       - name: Inventory of the service
@@ -211,7 +211,7 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 30
     steps:
-      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - name: Regulation
         run: cargo bench --locked -p hwcockpit-engine --bench regulation
       - name: Decoding
