@@ -193,7 +193,7 @@ Write-Host 'Checking the list of third parties ...'
 . (Join-Path $PSScriptRoot 'build-paths.ps1')
 
 $triple = Get-HostTriple
-Write-Host "Zielsystem: $triple"
+Write-Host "Target: $triple"
 
 # The paths of this machine stay on it (ADR-0196): the programs that are
 # published and the symbols that are kept name no path under the building
@@ -391,7 +391,7 @@ if ($Release) {
 
 Write-Host ''
 Write-Host "Done: $(($programs | ForEach-Object { "$_.exe" }) -join ', ') in $releaseDir"
-Write-Host "Paket:   $setup"
+Write-Host "Package: $setup"
 Write-Host "         $([math]::Round((Get-Item $setup).Length / 1MB, 1)) MB, SHA-256 $setupDigest (SHA256SUMS beside it)"
 Write-Host "List:    $sbom"
 Write-Host "Symbols: $symbols"

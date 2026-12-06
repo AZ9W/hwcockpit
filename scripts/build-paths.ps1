@@ -131,7 +131,7 @@ function Initialize-BuildPaths {
             "[target.$Triple]"
             "rustflags = [$($rustflags -join ', ')]"
         ), [Text.UTF8Encoding]::new($false))
-    Write-Host 'Pfade im Build: Arbeitsbaum -> hwcockpit, Cargo -> cargo, Toolchain -> rust.'
+    Write-Host 'Paths in the build: working tree -> hwcockpit, cargo home -> cargo, toolchain -> rust.'
 
     [PSCustomObject]@{ Config = $config; CargoHome = $cargoLink; Temp = $temp }
 }

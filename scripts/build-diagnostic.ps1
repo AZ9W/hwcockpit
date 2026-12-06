@@ -89,7 +89,7 @@ if ($Release) {
 $pawnio = Assert-PawnIOSetup -Root $root
 
 $triple = Get-HostTriple
-Write-Host "Zielsystem: $triple"
+Write-Host "Target: $triple"
 $buildPaths = Initialize-BuildPaths -Root $root -Triple $triple
 $pathConfig = $buildPaths.Config
 
