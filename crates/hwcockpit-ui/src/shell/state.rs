@@ -34,7 +34,7 @@ use crate::notify::Press;
 use crate::preferences::{LogStrip, Notifications, Preferences, SensorMarks, SensorTree};
 use crate::requests::{Answer, Reply, Requests};
 use crate::words::Speech;
-use crate::words::locale::{Language, Unit, display_tag};
+use crate::words::locale::{Language, Unit, windows_display};
 
 /// A choice that is to be stored in `ui.json`.
 #[derive(Debug, Clone, PartialEq)]
@@ -488,8 +488,7 @@ impl State {
     pub(crate) fn choose_language(&mut self, language: Language) {
         let locale = *self.speech.locale();
         if language != locale.language {
-            let display = display_tag(hwcockpit_platform::desktop::language::display_language());
-            self.speech = Speech::new(locale.speaking(language, display));
+            self.speech = Speech::new(locale.speaking(language, windows_display()));
             self.kept.push(Keep::Language(language));
         }
     }

@@ -211,6 +211,25 @@ pub(crate) fn display_tag(id: Option<u16>) -> &'static str {
     }
 }
 
+/// The display language a test reads in place of the one Windows reports,
+/// so that a test reads the same words on every Windows - an English one
+/// included, such as the CI's.
+#[cfg(test)]
+pub(crate) const TEST_DISPLAY: &str = "de-DE";
+
+/// The display language of this Windows, as a tag ([`display_tag`]); in a
+/// test, `TEST_DISPLAY`, which only a test build holds.
+pub(crate) fn windows_display() -> &'static str {
+    #[cfg(not(test))]
+    {
+        display_tag(hwcockpit_platform::desktop::language::display_language())
+    }
+    #[cfg(test)]
+    {
+        TEST_DISPLAY
+    }
+}
+
 /// What a shown temperature is rounded to (`Places`): whole by default.
 #[derive(Debug, Clone, Copy, PartialEq, Eq, Default)]
 pub(crate) struct Places {
@@ -533,7 +552,7 @@ impl Locale {
         Self::restore(
             preferences.language.as_deref(),
             preferences.temperature_unit.as_deref(),
-            display_tag(hwcockpit_platform::desktop::language::display_language()),
+            windows_display(),
         )
     }
 

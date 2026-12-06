@@ -45,6 +45,13 @@ fn an_unknown_first_argument_is_logged_as_unknown_and_not_as_typed() {
     let said = String::from_utf8_lossy(&ended.stderr);
     assert_eq!(ended.status.code(), Some(MISUSE), "{said}");
     assert!(said.contains(typed), "said to the person as typed: {said}");
+    // An elevated run - a CI's, for one - keeps no file in the user's
+    // profile, nor one that cannot tell (`hwcockpit_platform::userlog`):
+    // there it is that nothing was logged that holds.
+    if !matches!(hwcockpit_platform::is_elevated(), Ok(false)) {
+        assert!(logged.is_empty(), "{logged}");
+        return;
+    }
     assert!(logged.contains("command=\"unknown\""), "{logged}");
     assert!(!logged.contains("beispiel-konto"), "{logged}");
 }

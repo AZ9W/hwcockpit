@@ -1,4 +1,4 @@
-Status: Valid | Updated: 2026-12-05
+Status: Valid | Updated: 2026-12-06
 
 # Tests of the UI
 
@@ -14,6 +14,8 @@ Two runs of one crate, both in `scripts/test.ps1`:
 With the feature the crate had 3331 tests and 2 ignored on 2026-11-08. The two ignored ones are the products of their own scripts, not checks: `every_picture_beside_an_earlier_one` in `crates/hwcockpit-ui/src/pictures.rs` (run by `scripts/compare-pictures.ps1`) and `pictures_of_the_user_guide` in `crates/hwcockpit-ui/src/pictures/guide.rs` (run by `scripts/guide-screenshots.ps1`).
 
 The made-up service never ships: `mock.rs`, `testing.rs` and `pictures.rs` are compiled only with the feature (`#[cfg(feature = "mock")]` at their `mod` lines in `crates/hwcockpit-ui/src/window.rs`; the feature's comment in `crates/hwcockpit-ui/Cargo.toml`), and `scripts/build-installer.ps1` builds the window without it.
+
+**The same on every Windows.** Every test reads the display language as German, `de-DE`, in place of the one Windows reports (`TEST_DISPLAY` and `windows_display` in `crates/hwcockpit-ui/src/words/locale.rs`), and a test whose instant is read as a time of day pins the zone on its thread (`pin_zone`; `a_value_that_went_stale_before_midnight_says_the_day_as_well` in `crates/hwcockpit-ui/src/pages/sensors/cases.rs`, the kept pictures in `crates/hwcockpit-ui/src/pictures/kept.rs`). So the window's tests read the same on an English Windows in UTC, as the CI's runner is (`05-development/build.md`).
 
 ## The logic, beside its subject
 

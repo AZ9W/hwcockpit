@@ -1,4 +1,4 @@
-Status: Draft | Updated: 2026-11-19
+Status: Draft | Updated: 2026-12-06
 
 # Build
 
@@ -7,8 +7,8 @@ Status: Draft | Updated: 2026-11-19
 ## Already settled
 - Toolchain, workspace manifests, lints, CI commands and build profiles: `rust-guidelines.md`.
 - Workspace layout: `02-architecture/components.md`.
-- CI: `.github/workflows/ci.yml` on GitHub Actions, on the hosted Windows runner (`windows-latest`).
-- Code signing: `scripts\build-installer.ps1 -Thumbprint <SHA-1>` or the environment variable `HWCOCKPIT_SIGN_THUMBPRINT`. The three programs, the uninstaller and the setup package are signed; without a certificate they stay unsigned, with a warning at the end of the run. A package for others is built with `-Release`, which refuses to build without a certificate or from a working tree with changes and checks every signature before `SHA256SUMS` is written (ADR-0227; `07-operations/installer.md`, "Building").
+- CI: `.github/workflows/ci.yml` on GitHub Actions, on the hosted Windows runner (`windows-latest`): a Windows in English, in UTC, that runs every step with administrator rights. The tests take none of it for granted - the window's read German and a zone of their own (`06-quality/ui-tests.md`, "How they run"), and the command line's test of its log holds for an elevated run, which keeps no log in the profile (`crates/hwcockpit/tests/unknown_command.rs`).
+- Code signing: `scripts\build-installer.ps1 -Thumbprint <SHA-1>` or the environment variable `HWCOCKPIT_SIGN_THUMBPRINT`. The three programs, the uninstaller and the setup package are signed; without a certificate they stay unsigned, with a warning at the end of the run. A package for others is built with `-Release`, which refuses to build from a working tree with changes; without a certificate it builds unsigned and says so (ADR-0274), with one it checks every signature before `SHA256SUMS` is written (ADR-0227; `07-operations/installer.md`, "Building").
 - SBOM: every package run writes `HardwareCockpit_<version>_sbom.cdx.json` beside the package, a CycloneDX list of the crates in the three programs, from `cargo metadata` and `Cargo.lock` by `scripts\write-sbom.ps1` - no tool added for it (ADR-0227).
 - Debug symbols: the same run builds with `--remap-path-prefix`, so that no build path under a user's profile ends up in a program or a PDB, and packs the three PDBs into `target\release\bundle\symbols\HardwareCockpit_<version>_symbols.zip` with its SHA-256 (ADR-0196). How, and what becomes of the archive: `07-operations/release-process.md`, section 2. The rewriting and the check are in `scripts\build-paths.ps1`, which `build-installer.ps1` and `build-diagnostic.ps1` (the service of the diagnostic bundle, `07-operations/support.md`) both dot-source.
 

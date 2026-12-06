@@ -123,8 +123,9 @@ pub(crate) const CTRL: Modifiers = Modifiers {
 };
 
 /// The display language the pictures are taken in, so that a test reads
-/// the same words on every Windows.
-pub(crate) const DISPLAY: &str = "de-DE";
+/// the same words on every Windows: the one every test reads in place of
+/// Windows' own (`TEST_DISPLAY`).
+pub(crate) const DISPLAY: &str = crate::words::locale::TEST_DISPLAY;
 
 /// Where and how the window opens.
 #[derive(Debug, Clone)]

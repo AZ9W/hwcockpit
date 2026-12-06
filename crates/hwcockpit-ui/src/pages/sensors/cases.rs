@@ -1644,6 +1644,9 @@ mod in_the_window {
     /// tag and its sentence half a minute into the next day.
     #[test]
     fn a_value_that_went_stale_before_midnight_says_the_day_as_well() {
+        // The instant is just past midnight in summer time two hours ahead of
+        // UTC; read there on every machine, a CI's in UTC included.
+        let _zone = crate::words::locale::pin_zone(2 * 3_600_000);
         let mut window = Opening {
             instant: JUST_PAST_MIDNIGHT,
             ..Opening::default()
